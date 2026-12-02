@@ -1,0 +1,69 @@
+# CivilView 3D
+
+Turns screenshots or notes from heavy-civil 2D drawings into accurate, interactive 3D presentation visuals.
+
+- **Four disciplines**: Roadway (typical sections and grading), MPT (MUTCD lane and shoulder closures), Utilities (gravity runs, trench details, crossings), Structures (cantilever walls, box culverts, bridge abutments).
+- **Drawing → 3D**: drop or paste a PNG/JPG detail, or paste spec callouts. Claude reads the discipline, dimensions, elevations and slopes into editable fields. A green dot marks a value read from the drawing; an amber dot marks a default you should verify.
+- **Sample presets** for every discipline and subtype, so the 3D engine works without a drawing.
+- **Viewport**: orbit, shadows, an architectural scale grid, engineering materials, 3D dimension callouts and elevation tags you can toggle, vertical exaggeration for profiles, and Isometric / Plan / Section / Eye-Level cameras.
+- **Export Presentation PNG** at HD, 1440p, 4K or 11×8.5 @ 300 dpi, with a customizable title block in any corner.
+
+US customary units only; 1 Three.js unit = 1 ft. Exports carry "for presentation only — not for construction" by default.
+
+## Running it
+
+### In a Claude cloud session (no local install)
+
+```bash
+npm install
+```
+
+```bash
+npm run artifact
+```
+
+Then ask Claude to publish `dist/artifact.html` as an Artifact, with `dist/assets/*.js` as supporting files and the capabilities `sample` (with images) and `downloads`. Open the Artifact link in your browser. Extraction there runs through claude.ai, so no API key is needed.
+
+### Locally (optional)
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Presets, editing and export all work locally. The "Extract with Claude" button only works inside the claude.ai Artifact, because extraction goes through claude.ai rather than a direct API call (see `docs/SPEC.md`).
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server |
+| `npm test` | Vitest: engineering math in `derive()`, every preset builds without warnings, extraction parsing |
+| `npm run typecheck` | `tsc --noEmit` (strict) |
+| `npm run check` | typecheck + tests + production build (the quality gate) |
+| `npm run artifact` | build, then write `dist/artifact.html` for publishing |
+
+## Code layout
+
+```
+src/
+  core/         types (SceneSpec, Subtype), field metadata, geometry helpers, earthwork bodies
+  modules/      one file per discipline: zod schema + presets + derive() math + build() geometry
+    roadway.ts  mpt.ts  utilities.ts  structures.ts  index.ts (registry + evaluate)
+  extraction/   prompt built from the schemas, response validation, claude.ai sample extractor
+  render/       generic SceneSpec → three.js renderer, materials, canvas labels, viewport/cameras/export
+  ui/           parameter form generated from the schema, extraction panel, title block
+tests/          module math and preset tests, extraction parsing tests
+docs/SPEC.md    the product spec
+```
+
+Each discipline module is pure data and math. `build()` returns a plain `SceneSpec` (solids, dimensions, tags, bounds), and one renderer draws every discipline. To add a subtype, write a zod schema, presets, `derive()` and `build()`, then add it to the module's `types`.
+
+## Engineering references (verify for your agency)
+
+- MPT: MUTCD 2009 Table 6C-3 taper lengths (L = WS²/60 at 40 mph or less, L = WS at 45 mph and up), Table 6C-2 buffer lengths, Table 6C-1 sign spacing, channelizing-device spacing of S in tapers and 2S in tangents. Barrier flare rates are approximate AASHTO Roadside Design Guide values.
+- Utilities: OSHA 29 CFR 1926.652 protective systems at 5 ft and deeper. Pipe outside diameters are approximations (RCP uses ASTM C76 Wall B).
+- Check state supplements (for example NYSDOT) before relying on presets.

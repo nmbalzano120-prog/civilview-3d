@@ -1,0 +1,440 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { MODULES, getModule, getSubtype, evaluate, type Evaluated } from './modules';
+import type { DisciplineId, Params, ParamValue } from './core/types';
+import type { ExtractionResult, FieldSource } from './extraction/extract';
+import { Viewport, gridSpacing, type CameraPreset, type ViewportHandle } from './render/Viewport';
+import { ParamForm } from './ui/ParamForm';
+import { ExtractionPanel } from './ui/ExtractionPanel';
+import { loadTitleBlock, saveTitleBlock, drawTitleBlock, type TitleBlock, type Corner } from './ui/titleBlock';
+import { LEGEND, materialColor } from './render/materials';
+import { exaggerate } from './core/geom';
+
+interface Saved {
+  discipline: DisciplineId;
+  type: string;
+  params: Params;
+}
+const STATE_KEY = 'civilview3d.state.v1';
+
+function initial(): Saved & { presetId: string } {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw) as Saved;
+      const mod = getModule(s.discipline);
+      const sub = getSubtype(mod, s.type);
+      if (sub.schema.safeParse(s.params).success) return { ...s, presetId: '' };
+    }
+  } catch {
+    /* ignore */
+  }
+  const p = MODULES[0]!.presets[0]!;
+  return { discipline: MODULES[0]!.id, type: p.type, params: structuredClone(p.params), presetId: p.id };
+}
+
+const CAMERAS: { id: CameraPreset; label: string }[] = [
+  { id: 'iso', label: 'Isometric' },
+  { id: 'plan', label: 'Plan' },
+  { id: 'section', label: 'Section' },
+  { id: 'eye', label: 'Eye-Level' },
+];
+
+const RESOLUTIONS = [
+  { id: '1920x1080', w: 1920, h: 1080, label: '1920 × 1080 (HD)' },
+  { id: '2560x1440', w: 2560, h: 1440, label: '2560 × 1440' },
+  { id: '3840x2160', w: 3840, h: 2160, label: '3840 × 2160 (4K)' },
+  { id: '3300x2550', w: 3300, h: 2550, label: '3300 × 2550 (11×8.5 @300)' },
+];
+
+export default function App() {
+  const init = useMemo(initial, []);
+  const [discipline, setDiscipline] = useState<DisciplineId>(init.discipline);
+  const [typeId, setTypeId] = useState(init.type);
+  const [params, setParams] = useState<Params>(init.params);
+  const [presetId, setPresetId] = useState(init.presetId);
+  const [sources, setSources] = useState<Record<string, FieldSource>>({});
+  const [extraction, setExtraction] = useState<ExtractionResult | null>(null);
+  const [showDims, setShowDims] = useState(true);
+  const [showTags, setShowTags] = useState(true);
+  const [showGrid, setShowGrid] = useState(true);
+  const [camera, setCamera] = useState<{ preset: CameraPreset; nonce: number }>({ preset: 'iso', nonce: 1 });
+  const [tb, setTb] = useState<TitleBlock>(loadTitleBlock);
+  const [showTb, setShowTb] = useState(false);
+  const [res, setRes] = useState(RESOLUTIONS[0]!.id);
+  const [exportMsg, setExportMsg] = useState<string | null>(null);
+  const [panel, setPanel] = useState<'inputs' | 'results'>('inputs');
+  const [ve, setVe] = useState(() => {
+    const r = evaluate(getSubtype(getModule(init.discipline), init.type), init.params);
+    return r.ok ? (r.scene.suggestedVE ?? 1) : 1;
+  });
+  const viewport = useRef<ViewportHandle>(null);
+
+  const mod = getModule(discipline);
+  const sub = getSubtype(mod, typeId);
+  const result = useMemo(() => evaluate(sub, params), [sub, params]);
+  const lastGood = useRef<Evaluated | null>(null);
+  if (result.ok) lastGood.current = result;
+  const shown = result.ok ? result : lastGood.current;
+  const displayScene = useMemo(() => (shown ? exaggerate(shown.scene, ve) : null), [shown, ve]);
+  const invalidPaths = useMemo(() => new Set(result.ok ? [] : result.issues.map((i) => i.path.split('.')[0]!)), [result]);
+
+  useEffect(() => saveTitleBlock(tb), [tb]);
+  useEffect(() => {
+    if (!result.ok) return;
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify({ discipline, type: typeId, params }));
+    } catch {
+      /* ignore */
+    }
+  }, [discipline, typeId, params, result.ok]);
+
+  const reframe = (preset: CameraPreset = 'iso') => setCamera((c) => ({ preset, nonce: c.nonce + 1 }));
+  const applySuggestedVE = (d: DisciplineId, t: string, prm: Params) => {
+    const r = evaluate(getSubtype(getModule(d), t), prm);
+    setVe(r.ok ? (r.scene.suggestedVE ?? 1) : 1);
+  };
+
+  const loadPreset = (d: DisciplineId, id: string) => {
+    const m = getModule(d);
+    const p = m.presets.find((x) => x.id === id) ?? m.presets[0]!;
+    setDiscipline(d);
+    setTypeId(p.type);
+    setParams(structuredClone(p.params));
+    setPresetId(p.id);
+    setSources({});
+    setExtraction(null);
+    applySuggestedVE(d, p.type, p.params);
+    reframe('iso');
+  };
+
+  const switchType = (t: string) => {
+    const p = mod.presets.find((x) => x.type === t);
+    if (p) loadPreset(discipline, p.id);
+  };
+
+  const setField = (key: string, v: ParamValue) => {
+    setParams((prev) => ({ ...prev, [key]: v }));
+    setSources((s) => ({ ...s, [key]: 'user' }));
+    setPresetId('');
+  };
+
+  const onExtract = (r: ExtractionResult) => {
+    setDiscipline(r.discipline);
+    setTypeId(r.type);
+    setParams(r.params);
+    setSources(r.sources);
+    setExtraction(r);
+    setPresetId('');
+    setPanel('inputs');
+    applySuggestedVE(r.discipline, r.type, r.params);
+    reframe('iso');
+  };
+
+  const scaleNote = shown ? `Grid ${gridSpacing(shown.scene).section}' major / ${gridSpacing(shown.scene).cell}' minor${ve !== 1 ? ` — VERT. EXAG. ${ve}×` : ''}` : '';
+
+  const doExport = async () => {
+    const r = RESOLUTIONS.find((x) => x.id === res)!;
+    const frame = viewport.current?.capture(r.w, r.h);
+    if (!frame) {
+      setExportMsg('Capture failed.');
+      return;
+    }
+    const ctx = frame.getContext('2d')!;
+    drawTitleBlock(ctx, r.w, r.h, tb, { discipline: `${mod.label} — ${sub.label}`, scaleNote });
+    const blob = await new Promise<Blob | null>((ok) => frame.toBlob(ok, 'image/png'));
+    if (!blob) {
+      setExportMsg('PNG encoding failed.');
+      return;
+    }
+    const safe = (tb.project || 'civilview').replace(/[^\w-]+/g, '_').slice(0, 40);
+    const filename = `${safe}_${discipline}_${camera.preset}_${r.w}x${r.h}.png`;
+    try {
+      const downloads = (await window.claude?.use('downloads')) as { save(req: { filename: string; data: Blob }): Promise<unknown> } | null | undefined;
+      if (downloads) {
+        await downloads.save({ filename, data: blob });
+        setExportMsg(`Saved ${filename}`);
+        return;
+      }
+    } catch (e) {
+      const code = e && typeof e === 'object' && 'code' in e ? String((e as { code: unknown }).code) : '';
+      if (code) {
+        setExportMsg(code === 'declined' || code === 'dismissed' ? 'Download cancelled.' : `Download failed (${code}).`);
+        return;
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    setExportMsg(`Downloaded ${filename}`);
+  };
+
+  const presetsForDiscipline = mod.presets;
+
+  return (
+    <div className="flex h-full min-h-0 flex-col bg-slate-950 text-slate-100 md:flex-row">
+      {/* Sidebar */}
+      <aside className="order-2 flex min-h-0 w-full flex-col border-slate-800 md:order-1 md:h-full md:w-[380px] md:shrink-0 md:border-r">
+        <header className="flex items-center gap-2 border-b border-slate-800 px-4 py-3">
+          <div className="grid h-8 w-8 place-items-center rounded bg-orange-500 font-black text-slate-950">CV</div>
+          <div>
+            <h1 className="text-base font-bold leading-tight">CivilView 3D</h1>
+            <p className="text-[11px] text-slate-400">2D civil details → 3D presentation visuals</p>
+          </div>
+        </header>
+        <nav className="grid grid-cols-4 gap-1 border-b border-slate-800 p-2" aria-label="Discipline">
+          {MODULES.map((m) => (
+            <button
+              key={m.id}
+              onClick={() => loadPreset(m.id, m.presets[0]!.id)}
+              className={`rounded px-1 py-1.5 text-xs font-semibold ${m.id === discipline ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </nav>
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+          <section className="space-y-2">
+            <label className="block text-xs text-slate-400">
+              Load sample preset
+              <select
+                className="mt-1 w-full rounded border border-slate-600 bg-slate-900 px-2 py-1.5 text-sm text-slate-100"
+                value={presetId}
+                onChange={(e) => e.target.value && loadPreset(discipline, e.target.value)}
+              >
+                <option value="">— custom / extracted —</option>
+                {presetsForDiscipline.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-xs text-slate-400">
+              Type
+              <select className="mt-1 w-full rounded border border-slate-600 bg-slate-900 px-2 py-1.5 text-sm text-slate-100" value={typeId} onChange={(e) => switchType(e.target.value)}>
+                {mod.types.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </section>
+
+          <ExtractionPanel onResult={onExtract} />
+
+          {extraction && (extraction.assumptions.length > 0 || extraction.unmapped.length > 0 || extraction.issues.length > 0) && (
+            <section className="space-y-1 rounded border border-slate-700 bg-slate-900/60 p-2 text-[11px] text-slate-300">
+              {extraction.issues.map((s, i) => (
+                <p key={`i${i}`} className="text-amber-300">
+                  ⚠ {s}
+                </p>
+              ))}
+              {extraction.assumptions.map((s, i) => (
+                <p key={`a${i}`}>• Assumed: {s}</p>
+              ))}
+              {extraction.unmapped.map((s, i) => (
+                <p key={`u${i}`} className="text-slate-400">
+                  • Not modeled: {s}
+                </p>
+              ))}
+            </section>
+          )}
+
+          <div className="flex gap-1 rounded bg-slate-800 p-1 text-xs">
+            {(['inputs', 'results'] as const).map((p) => (
+              <button key={p} onClick={() => setPanel(p)} className={`flex-1 rounded py-1 font-semibold ${panel === p ? 'bg-slate-950 text-white' : 'text-slate-400'}`}>
+                {p === 'inputs' ? 'Parameters' : `Computed${shown && shown.derived.warnings.length ? ` (${shown.derived.warnings.length}⚠)` : ''}`}
+              </button>
+            ))}
+          </div>
+
+          {!result.ok && (
+            <div className="rounded border border-red-700 bg-red-950/60 p-2 text-[11px] text-red-200">
+              {result.issues.map((i, k) => (
+                <p key={k}>
+                  {i.path || 'Input'}: {i.message}
+                </p>
+              ))}
+              <p className="mt-1 text-red-300/80">Showing the last valid model.</p>
+            </div>
+          )}
+
+          {panel === 'inputs' ? (
+            <ParamForm schema={sub.schema} params={params} onChange={setField} sources={sources} invalidPaths={invalidPaths} />
+          ) : (
+            shown && (
+              <section className="space-y-2">
+                {shown.derived.warnings.map((w, i) => (
+                  <p key={i} className="rounded border border-amber-700 bg-amber-950/50 p-2 text-[11px] text-amber-200">
+                    ⚠ {w}
+                  </p>
+                ))}
+                <table className="w-full text-xs">
+                  <tbody>
+                    {shown.derived.rows.map((r) => (
+                      <tr key={r.key} className="border-b border-slate-800">
+                        <td className="py-1 pr-2 text-slate-400">{r.label}</td>
+                        <td className="py-1 text-right font-mono text-slate-100">
+                          {r.value}
+                          {r.unit ? ` ${r.unit}` : ''}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
+            )
+          )}
+        </div>
+      </aside>
+
+      {/* Viewport */}
+      <main className="relative order-1 h-[62vh] min-h-[320px] w-full md:order-2 md:h-full md:flex-1">
+        {displayScene ? (
+          <Viewport ref={viewport} scene={displayScene} showDims={showDims} showTags={showTags} showGrid={showGrid} camera={camera} />
+        ) : (
+          <div className="grid h-full place-items-center text-slate-400">Fix the highlighted inputs to build the model.</div>
+        )}
+
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start gap-2 p-2">
+          <div className="pointer-events-auto flex overflow-hidden rounded-md border border-slate-300 bg-white/95 text-xs shadow">
+            {CAMERAS.map((c) => (
+              <button key={c.id} onClick={() => reframe(c.id)} className={`px-2.5 py-1.5 font-semibold ${camera.preset === c.id ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'}`}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+          <div className="pointer-events-auto flex overflow-hidden rounded-md border border-slate-300 bg-white/95 text-xs shadow">
+            {(
+              [
+                ['Dims', showDims, setShowDims],
+                ['Elev. tags', showTags, setShowTags],
+                ['Grid', showGrid, setShowGrid],
+              ] as const
+            ).map(([label, on, set]) => (
+              <button key={label} onClick={() => set(!on)} aria-pressed={on} className={`px-2.5 py-1.5 font-semibold ${on ? 'bg-sky-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
+                {label}
+              </button>
+            ))}
+            <select
+              className="border-l border-slate-300 bg-transparent px-1 font-semibold text-slate-700"
+              value={ve}
+              onChange={(e) => {
+                setVe(Number(e.target.value));
+                setCamera((c) => ({ ...c, nonce: c.nonce + 1 }));
+              }}
+              aria-label="Vertical exaggeration"
+              title="Vertical exaggeration"
+            >
+              {[1, 2, 5, 10].map((v) => (
+                <option key={v} value={v}>
+                  V.E. {v}×
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="pointer-events-auto ml-auto flex overflow-hidden rounded-md border border-slate-300 bg-white/95 text-xs shadow">
+            <button onClick={() => setShowTb((v) => !v)} className="px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100">
+              Title block
+            </button>
+            <select className="border-l border-slate-300 bg-transparent px-1 text-slate-700" value={res} onChange={(e) => setRes(e.target.value)} aria-label="Export resolution">
+              {RESOLUTIONS.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.label}
+                </option>
+              ))}
+            </select>
+            <button onClick={doExport} className="bg-orange-500 px-3 py-1.5 font-bold text-white hover:bg-orange-400">
+              Export Presentation PNG
+            </button>
+          </div>
+        </div>
+
+        {showTb && (
+          <div className="absolute right-2 top-12 z-10 w-[300px] max-w-[calc(100%-1rem)] space-y-1.5 rounded-md border border-slate-300 bg-white p-3 text-xs text-slate-800 shadow-lg">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold">Title block</h3>
+              <button className="text-slate-500" onClick={() => setShowTb(false)} aria-label="Close">
+                ✕
+              </button>
+            </div>
+            {(
+              [
+                ['project', 'Project name'],
+                ['contractNo', 'Contract / project no.'],
+                ['sheet', 'Sheet / detail'],
+                ['preparedBy', 'Prepared by'],
+                ['company', 'Company'],
+                ['date', 'Date'],
+                ['note', 'Note'],
+              ] as const
+            ).map(([k, label]) => (
+              <label key={k} className="block text-[11px] text-slate-500">
+                {label}
+                <input className="mt-0.5 w-full rounded border border-slate-300 px-2 py-1 text-xs text-slate-900" value={tb[k]} onChange={(e) => setTb({ ...tb, [k]: e.target.value })} />
+              </label>
+            ))}
+            <label className="block text-[11px] text-slate-500">
+              Corner
+              <select className="mt-0.5 w-full rounded border border-slate-300 px-2 py-1 text-xs text-slate-900" value={tb.corner} onChange={(e) => setTb({ ...tb, corner: e.target.value as Corner })}>
+                <option value="bottom-right">Bottom right</option>
+                <option value="bottom-left">Bottom left</option>
+                <option value="top-right">Top right</option>
+                <option value="top-left">Top left</option>
+              </select>
+            </label>
+          </div>
+        )}
+
+        {/* Live title block preview, mirrors the export */}
+        <TitlePreview tb={tb} discipline={`${mod.label} — ${sub.label}`} scaleNote={scaleNote} />
+
+        <div className="pointer-events-none absolute bottom-2 left-2 hidden flex-wrap gap-2 rounded bg-white/85 px-2 py-1 text-[10px] text-slate-700 shadow sm:flex">
+          {LEGEND.map((l) => (
+            <span key={l.key} className="flex items-center gap-1">
+              <span className="inline-block h-2.5 w-2.5 rounded-sm border border-slate-400" style={{ background: materialColor(l.key) }} />
+              {l.label}
+            </span>
+          ))}
+        </div>
+        {exportMsg && (
+          <button className="absolute bottom-10 left-1/2 -translate-x-1/2 rounded bg-slate-900/90 px-3 py-1.5 text-xs text-white shadow" onClick={() => setExportMsg(null)}>
+            {exportMsg}
+          </button>
+        )}
+      </main>
+    </div>
+  );
+}
+
+function TitlePreview({ tb, discipline, scaleNote }: { tb: TitleBlock; discipline: string; scaleNote: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const parent = c.parentElement!;
+    const draw = () => {
+      const w = parent.clientWidth;
+      const h = parent.clientHeight;
+      const dpr = window.devicePixelRatio || 1;
+      c.width = Math.round(w * dpr);
+      c.height = Math.round(h * dpr);
+      c.style.width = `${w}px`;
+      c.style.height = `${h}px`;
+      const ctx = c.getContext('2d')!;
+      ctx.clearRect(0, 0, c.width, c.height);
+      drawTitleBlock(ctx, c.width, c.height, tb, { discipline, scaleNote });
+    };
+    draw();
+    const ro = new ResizeObserver(draw);
+    ro.observe(parent);
+    return () => ro.disconnect();
+  }, [tb, discipline, scaleNote]);
+  return <canvas ref={ref} className="pointer-events-none absolute inset-0" aria-hidden />;
+}

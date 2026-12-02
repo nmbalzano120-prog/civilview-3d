@@ -1,0 +1,173 @@
+# CivilView 3D — Spec
+
+Labels: `ready-for-agent`
+
+## Problem Statement
+
+Heavy civil plans communicate geometry through 2D typical sections, details and notes: roadway sections, MPT layouts, utility profiles, wall and culvert details. Owners, inspectors, the public and even field crews struggle to picture what those drawings describe. Building a 3D model by hand in Civil 3D or SketchUp takes hours per detail, so it rarely happens for presentations, toolbox talks or public meetings.
+
+The user also cannot install software (including Claude Code) on their own computer. Whatever gets built has to be built, run and viewed from a Claude cloud session and a web browser.
+
+## Solution
+
+CivilView 3D is a browser app. You drop in a screenshot of a civil detail sheet, paste spec callouts, or both. Claude reads the drawing, works out the discipline, and fills in an editable parameter form with the exact dimensions, elevations and slopes. The app then builds an accurate, to-scale 3D model of that detail, with dimension callouts, elevation tags, engineering materials, camera presets and a one-click high-resolution PNG export with a project title block.
+
+Four disciplines are supported: Roadway, MPT, Utilities and Structures. Each has realistic sample presets, so the 3D engine works immediately without a drawing.
+
+The app is built with React + Vite + Tailwind + three.js (@react-three/fiber, @react-three/drei) in strict TypeScript, and published as a private claude.ai Artifact so it runs in a browser with nothing installed. The source code goes to a GitHub repo and a zip file.
+
+## User Stories
+
+### Getting started
+1. As a civil engineer, I want to open CivilView 3D from a link in my browser, so that I can use it without installing anything on my computer.
+2. As a user, I want the app to open with a default roadway preset already rendered, so that I see a working 3D model immediately.
+3. As a user, I want a "Load Sample Preset" dropdown for each discipline, so that I can test the 3D engine without uploading a drawing.
+4. As a user, I want at least one realistic preset for every subtype (for example a 2-lane rural section, a 4-lane divided section, a lane closure, a shoulder closure, a storm run, a sanitary run, a cantilever wall, a box culvert and a bridge abutment), so that each geometry generator can be tried.
+5. As a user, I want to switch disciplines with a clear tab or selector, so that I always know which module is active.
+
+### Drawing upload and AI extraction
+6. As a user, I want to drag a PNG or JPG screenshot onto a dropzone in the sidebar, so that I can feed a detail sheet to the app quickly.
+7. As a user, I want to paste images from my clipboard, so that I can snip a region of a PDF plan and paste it straight in.
+8. As a user, I want a text box for spec callouts and notes, so that I can add information the screenshot lacks or use text on its own.
+9. As a user, I want to see a thumbnail of the uploaded image, so that I know the right sheet was attached.
+10. As a user, I want an "Extract" button that sends the image and notes to Claude, so that dimensions are read for me.
+11. As a user, I want Claude to detect the discipline and subtype automatically, so that the correct form and generator are selected.
+12. As a user, I want the extracted values to fill in the editable form fields, so that I can review and correct them before trusting the model.
+13. As a user, I want every value Claude extracted marked as AI-sourced, and values it couldn't find marked as defaults, so that I know what to check against the drawing.
+14. As a user, I want any value that is out of range or inconsistent (for example an invert that runs uphill, or a footing narrower than the stem) flagged with a warning instead of silently breaking the model, so that bad reads are caught.
+15. As a user, I want Claude to return its assumptions and any notes it could not map to a field, so that nothing on the drawing is lost.
+16. As a user, I want a clear message when extraction fails or is unavailable, and the app to keep working with presets and manual entry, so that I am never stuck.
+17. As a user, I want to pick a faster or a more accurate extraction mode, so that I can trade speed against accuracy on hard sheets.
+18. As a user, I want no API key to manage, so that setup is zero and no secret is exposed in a web page.
+
+### Parameter editing
+19. As a user, I want each discipline's form grouped into logical sections (geometry, materials and layers, slopes, elevations), so that long forms stay scannable.
+20. As a user, I want units shown beside every field (ft, in, %, H:V, mph), so that I enter values the way plans show them.
+21. As a user, I want the 3D model to update live as I edit a field, so that I can see the effect of each change.
+22. As a user, I want to reset a field or the whole form to the preset or extracted value, so that I can undo experiments.
+
+### Roadway
+23. As a roadway engineer, I want to set the number of lanes, lane width, and paved and unpaved shoulder widths on each side, so that the typical section matches the plans.
+24. As a roadway engineer, I want to set the pavement layer stack (surface, binder, base, subbase) with thicknesses and materials, so that the pavement box is shown accurately.
+25. As a roadway engineer, I want to set the lane and shoulder cross-slopes in %, crowned or superelevated, so that the drainage geometry is correct.
+26. As a roadway engineer, I want to set cut and fill slopes as H:V, an existing-ground cross-slope and a ditch where relevant, so that the model finds the correct daylight points.
+27. As a roadway engineer, I want an optional median (width, type), so that divided highways can be modeled.
+28. As a viewer, I want translucent earth showing cut versus fill, so that the earthwork is understandable.
+
+### MPT
+29. As an MPT designer, I want to enter the speed limit and have taper lengths calculated per MUTCD (L = WS²/60 at 40 mph or less, L = WS at 45 mph and up), so that the closure is code-based.
+30. As an MPT designer, I want to override any calculated value, such as a 20:1 flare rate or a fixed taper length, so that I can match the plan or agency standards.
+31. As an MPT designer, I want to set the closure length and width, the lanes closed, and the shoulder taper, so that lane and shoulder closures can both be modeled.
+32. As an MPT designer, I want the advance warning area, longitudinal buffer, work area and termination taper laid out in sequence, so that the full temporary traffic control zone is shown.
+33. As an MPT designer, I want drums or cones placed at MUTCD channelizing spacing (or my override), so that device counts look right.
+34. As an MPT designer, I want precast concrete barrier runs with a flared end treatment, so that positive protection can be shown.
+35. As an MPT designer, I want advance warning signs at the correct distances, so that the approach is shown.
+36. As a viewer, I want safety-orange drums and a gray concrete barrier on asphalt with lane striping, so that the scene reads like a real work zone.
+
+### Utilities
+37. As a utility engineer, I want to define a run of pipe segments between structures, with diameter, material, upstream and downstream inverts, length and slope, so that profiles are reproduced.
+38. As a utility engineer, I want the slope calculated from the inverts and length (or an invert calculated from the slope), with a mismatch warning, so that the data stays consistent.
+39. As a utility engineer, I want manholes and catch basins with rim elevations, sizes and sumps, so that the structures appear in place.
+40. As a utility engineer, I want a cut-away of the trench showing the trench width, bedding, haunching, initial backfill and an optional trench box, so that installation details are clear.
+41. As a utility engineer, I want crossing utilities (gas, water, electric, telecom) shown at a given station and elevation with a vertical clearance check, so that conflicts are visible.
+42. As a viewer, I want the existing ground surface shown translucent above the pipes, so that I can see underground.
+
+### Structures
+43. As a structural engineer, I want a cantilever retaining wall with footing width, toe, heel, thickness, stem height, top and bottom stem thickness, batter and key, so that the wall matches the detail.
+44. As a structural engineer, I want a box culvert with span, rise, number of cells, wall, top and bottom slab thicknesses, length, and headwalls or wingwalls, so that culverts can be modeled.
+45. As a structural engineer, I want a bridge abutment with footing, stem, backwall, bridge seat, wingwall length and angle, and the bridge seat elevation, so that abutments can be shown.
+46. As a structural engineer, I want vertical clearance and other clearances shown as dimensions, so that the key design checks are visible.
+47. As a viewer, I want concrete, crushed-stone backfill and earth materials, so that the structure reads realistically.
+
+### Viewport
+48. As a user, I want to orbit, pan and zoom with the mouse, so that I can inspect the model.
+49. As a user, I want directional shadows, so that the model reads with depth.
+50. As a user, I want a scale grid with labeled major and minor lines in feet, so that the size is obvious.
+51. As a user, I want camera presets (Isometric, Plan View, Cross-Section and Driver/Field Eye-Level), so that I get standard views in one click.
+52. As a user, I want dimension callouts (extension lines, dimension lines, arrows and text) in 3D, so that the important values are shown on the model.
+53. As a user, I want elevation tags at key points (top of pavement, inverts, top of wall, footing bottom), so that vertical data is readable.
+54. As a user, I want to toggle dimensions and elevation tags on and off separately, so that I can produce clean renders or annotated ones.
+55. As a user, I want labels that stay readable (face the camera, keep a sensible size), so that callouts work from any angle.
+
+### Presentation export
+56. As a user, I want an "Export Presentation PNG" button, so that I can drop the image into slides or reports.
+57. As a user, I want to choose the export resolution (for example 1920×1080, 3840×2160), so that it looks sharp when projected.
+58. As a user, I want a customizable title block (project name, project or contract number, sheet or detail reference, prepared by, date, company or logo text, and a "not for construction" note), so that exports look professional.
+59. As a user, I want to choose which corner the title block sits in, so that it doesn't cover the model.
+60. As a user, I want the export to match the current camera view and annotation toggles, so that what I see is what I get.
+61. As a user, I want my title block settings remembered between visits, so that I don't retype them.
+
+### Development and delivery
+62. As the owner, I want the source code in a GitHub repo and as a zip, so that I have the code and can share it.
+63. As the owner, I want to rebuild and republish the app from a Claude cloud session, so that I never need a local install.
+64. As the owner, I want type-checking, unit tests and a production build all passing before a publish, so that every published version is sound.
+
+## Implementation Decisions
+
+- **Language and stack:** strict TypeScript, React, Vite, Tailwind, three.js via @react-three/fiber and @react-three/drei, and zod. The user's module names (roadway, mpt, utilities, structures) are kept, as TypeScript files.
+- **Units:** US customary only. 1 world unit = 1 foot. Thicknesses are entered in inches where the plans use inches and converted inside the schema. Cross-slopes are in %, embankment slopes are H:V, and speed is in mph.
+- **Coordinate convention:** +X runs along the alignment (station), +Y is elevation, and +Z is offset (right of centerline is positive). Elevations are real values, and the scene is shifted to a local origin so that geometry near large elevations (for example 1,250 ft) keeps its precision.
+- **Discipline module interface (the core seam).** Each discipline exports one module object:
+  - `id`, `label`, and a list of `types` (subtypes).
+  - `schema`: a zod discriminated union on `type`. Each field carries metadata (label, unit, group, min, max, step, help). This single definition drives the form, the validation of AI output, and the generator inputs.
+  - `presets`: named, realistic parameter sets, at least one per subtype.
+  - `derive(params)`: computed values (MUTCD taper lengths, slope from inverts, daylight points) plus `warnings[]`.
+  - `build(params)`: a **pure function** that returns a plain-data `SceneSpec`. A SceneSpec lists solids (an extruded profile or box/cylinder primitives, each with a material key), dimension annotations (two points, an offset direction and a label), elevation tags (a point and a value), and a suggested bounding box for the cameras.
+  - A registry lists the four modules. The UI and the extraction step never use a discipline-specific API.
+- **Rendering:** one generic renderer turns a SceneSpec into R3F meshes, lines and labels. Discipline modules never import React or touch the scene graph, which keeps them pure and testable.
+- **Material library:** a fixed set of keys (asphalt, concrete, crushed stone, earth-cut, earth-fill, earth-existing (translucent), safety orange, white/yellow striping, steel, pipe materials such as RCP, PVC, DIP and HDPE, and water) mapped to tuned physically based rendering (PBR) materials. Modules refer to materials by key only.
+- **Roadway geometry:** the section is built as 2D polylines (pavement layers, shoulders, foreslope/backslope, existing ground) and extruded along X for the alignment length. Daylight points are where the cut or fill slope line meets the existing ground line.
+- **MPT geometry:** the zone is laid out along X. The taper length L comes from the MUTCD formula using the offset width W and speed S, unless overridden. Device spacing defaults to MUTCD values (spacing in feet ≈ speed in mph in tapers, 2× in tangents) and can be overridden. Precast barrier is modeled as segments of the standard F-shape or New Jersey shape profile (12.5 ft or 20 ft sections).
+- **Utilities geometry:** pipes run between structures at their real inverts. Structures are cylinders or boxes from rim to sump. The trench is a cut-away section showing the bedding and backfill zones, with an optional trench box. Crossings are perpendicular pipes, with clearance dimensions computed outside-diameter to outside-diameter.
+- **Structures geometry:** wall, culvert and abutment profiles are built as 2D polygons and extruded. Wingwalls are separate extrusions rotated to their flare angle.
+- **Extraction uses the claude.ai `sample` capability with image input**, not the Anthropic API directly. This replaces the earlier proxy and `VITE_ANTHROPIC_API_KEY` design, because the app runs as a published claude.ai Artifact and the user cannot run anything locally. There is no API key, no secret in the bundle and no backend.
+  - It sits behind an `Extractor` interface (input: image blob(s) and notes; output: `{discipline, type, params, confidence per field, assumptions[], unmapped[]}`), so that a direct-API extractor could be added later for a local or self-hosted build.
+  - The prompt is generated from the module registry: each discipline's field list, units and conventions. Claude must return strict JSON only. The response is parsed and validated against the chosen module's zod schema. Invalid or missing fields fall back to the preset defaults and are flagged.
+  - Mode selector: "Accurate" (the complex model tier, or Opus 5.5 where the runtime allows naming it) is the default. "Fast" uses the quick tier.
+  - If `sample` is unavailable or the viewer declines it, the extraction panel shows a clear notice. Presets and manual entry still work.
+- **Export:** the WebGL canvas is re-rendered offscreen at the chosen resolution, then composited with an HTML-canvas-drawn title block and scale note. The PNG is saved through the claude.ai `downloads` capability. If that capability is missing, it falls back to a normal browser download link.
+- **Persistence:** the title block settings and the last-used discipline and parameters are kept in browser storage, with every access wrapped in try/catch. No shared state, and no `db` capability.
+- **Hosting:** the production Vite build is published as a private claude.ai Artifact, with built assets passed as supporting files and the capabilities `sample` (images) and `downloads`. The Artifact link is how the user runs the app.
+- **Delivery:** source code is pushed to a GitHub repo (the user supplies or approves the repo name, and the session needs push access attached), and a zip of the source code (without node_modules or dist) is produced in the working directory.
+- **Quality gate:** `tsc --noEmit` (strict), `vitest run` and `vite build` must all pass before any publish or push.
+
+## Testing Decisions
+
+- **Seam (confirmed by the user):** the discipline module interface. Two kinds of test only:
+  1. The engineering math in `derive()`: computed values and warnings for given parameters.
+  2. Every preset passes its schema, and `build()` on it returns a non-empty SceneSpec with no warnings from `derive()`.
+  No React, WebGL, rendering or snapshot-of-mesh tests.
+- **A good test** checks engineering behavior an engineer would recognize, for example:
+  - At 55 mph with a 12 ft offset, the merging taper is 660 ft.
+  - At 35 mph with a 12 ft offset, the merging taper is 245 ft.
+  - With a 20:1 override, the taper is 240 ft for 12 ft.
+  - A 2:1 fill slope on a flat existing ground with a 6 ft fill height daylights 12 ft beyond the shoulder hinge.
+  - An invert drop of 2.00 ft over 200 ft gives 1.00% slope.
+  - An uphill invert produces a warning.
+  - A wall footing narrower than the stem is rejected.
+  - Every preset passes its schema and builds without warnings.
+  - Pavement layer depths in the SceneSpec add up to the entered total.
+- **Extraction tests** sit at the same seam: canned Claude JSON responses (valid, partial, wrong units, unknown discipline, malformed) go through the validator, and the test asserts the resulting form state and flags. The live `sample` call is not exercised in tests.
+- **Prior art:** none. This is a new repo. Vitest becomes the convention.
+
+## Out of Scope
+
+- Horizontal curves, vertical profiles, superelevation transitions along stations, and corridor modeling (alignments are straight runs in v1; see Planned for v2).
+- Metric units.
+- Reading full PDF plan sets, multi-page sheets, or DWG/DXF/LandXML import and export.
+- Structural design checks (stability, reinforcing). Only geometry and clearances are shown.
+- Exporting 3D models (glTF, IFC). Only PNG export.
+- Multi-user collaboration, accounts, and saved projects shared between people.
+- A local-install workflow, or a backend proxy for the Anthropic API.
+- Animated traffic, construction sequencing, and quantity takeoffs.
+
+## Planned for v2
+
+- **Curved alignments:** horizontal curves (PC/PT, radius) and vertical profiles (PVI and vertical curve length), with the typical section swept along the 3D alignment. This includes superelevation transitions on roadway, MPT tapers around curves, and utility runs that follow curved streets. The `build()` output would gain an alignment and its solids would be swept along it rather than extruded straight; the module interface otherwise stays the same.
+
+## Further Notes
+
+- The user confirmed Q1, Q2 and Q4–Q9 at their recommended defaults (strict TS, US customary units, accurate-by-default extraction, zod schemas, subtypes, straight alignments, MUTCD-derived MPT, and Vitest on the math). Q3 (where the API key lives) is superseded by the `sample`-based extraction above.
+- MUTCD values (taper formulas and channelizing-device spacing) should be checked against the current edition and any state supplement (for example NYSDOT) before anyone relies on the presets professionally. Exports carry a "for presentation only — not for construction" note by default.
+- GitHub push currently needs repo access attached to the session (the session's GitHub token is invalid right now). Pushing is the last step, after the user confirms the repo name.
+- There is no issue tracker configured yet. Running `/setup-matt-pocock-skills` after the repo exists would let later specs be filed as issues.
