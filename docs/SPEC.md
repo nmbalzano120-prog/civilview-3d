@@ -40,6 +40,18 @@ The app is built with React + Vite + Tailwind + three.js (@react-three/fiber, @r
 17. As a user, I want to pick a faster or a more accurate extraction mode, so that I can trade speed against accuracy on hard sheets.
 18. As a user, I want no API key to manage, so that setup is zero and no secret is exposed in a web page.
 
+### PDF drawings
+(Stories 65–72 are numbered after the originals so earlier references stay valid.)
+
+65. As a user, I want to drop, browse or paste a PDF (a single detail sheet or a full plan set, vector or scanned) into the same dropzone as images, so that I don't have to screenshot plans first.
+66. As a user, I want page thumbnails with page numbers, rendered only as they scroll into view, so that I can find the sheet in a large set quickly.
+67. As a user, I want to see the chosen page large, zoom in, drag a crop rectangle around the detail or use the whole page, so that a full 22×34 or 24×36 sheet becomes a legible image.
+68. As a user, I want the crop rendered at high resolution (about 200 dpi, reduced only to fit the image limit) and told the resulting dpi, so that small dimension text stays readable.
+69. As a user, I want vector PDFs to send their exact text from inside the crop alongside the image, so that numbers are read exactly rather than by eye.
+70. As a user, I want to send up to two crops from one PDF (for example a typical section and its notes block), so that related information on the same sheet is read together.
+71. As a user, I want to see the crop thumbnails before extracting and remove any of them, so that I know exactly what Claude will read.
+72. As a user, I want clear messages for password-protected PDFs, files that are not valid PDFs, and pages or crops that render blank, so that I know what to do next.
+
 ### Parameter editing
 19. As a user, I want each discipline's form grouped into logical sections (geometry, materials and layers, slopes, elevations), so that long forms stay scannable.
 20. As a user, I want units shown beside every field (ft, in, %, H:V, mph), so that I enter values the way plans show them.
@@ -125,6 +137,13 @@ The app is built with React + Vite + Tailwind + three.js (@react-three/fiber, @r
   - The prompt is generated from the module registry: each discipline's field list, units and conventions. Claude must return strict JSON only. The response is parsed and validated against the chosen module's zod schema. Invalid or missing fields fall back to the preset defaults and are flagged.
   - Mode selector: "Accurate" (the complex model tier, or Opus 5.5 where the runtime allows naming it) is the default. "Fast" uses the quick tier.
   - If `sample` is unavailable or the viewer declines it, the extraction panel shows a clear notice. Presets and manual entry still work.
+- **PDF input (`src/extraction/pdf.ts`, pure math in `pdfGeometry.ts`).** `sample` accepts images only, so PDFs are rasterized in the browser and enter extraction as ordinary image Blobs plus extra prompt text; the `Extractor` interface is unchanged.
+  - pdf.js (`pdfjs-dist`, exact version pinned) is bundled by Vite and loaded lazily on the first PDF, because Artifacts load external scripts only from approved CDNs. The worker is a same-origin bundled asset (`?url` import, emitted as `.js` so any host serves it as JavaScript, and re-printed ASCII-only by terser at build time because the Artifact host rejects files containing the raw control bytes pdf.js embeds in strings). If a Web Worker throws or does not report ready within 8 s, the same worker module is imported onto the main thread (pdf.js "fake worker"): slower, but it works.
+  - Interface: `loadPdf(file)` → page count, lazy thumbnails and pages; `renderRegion(page, rect, targetDpi, maxPx)` → PNG Blob; `textInRegion(page, rect)` → text. Crops are normalized rectangles (0–1 of the displayed, rotation-applied page), so they are independent of display zoom.
+  - Render scale = min(target dpi / 72, (2400 − 2) / crop long side in points, canvas-area cap). The 2 px margin absorbs outward rounding, so a crop never exceeds the image limit and is never re-encoded as JPEG.
+  - Text in a region: pdf.js text items whose centre (rotated text included) falls in the crop, grouped into lines top-to-bottom and left-to-right. It is appended after the user's notes under "Text extracted from the PDF region (exact values)", and the prompt tells Claude this text is authoritative for numbers when it conflicts with the image. An empty text layer (scanned PDF) sends the image only.
+  - At most 2 crops per extraction, and never more than `sample.limits().images.maxCount` (the extractor now errors instead of silently dropping extra images).
+  - Errors: `PasswordException` → password-protected message; any other load failure → not-a-readable-PDF message; a render where every pixel matches the first → blank-page message. Files over 100 MB are refused before reading.
 - **Export:** the WebGL canvas is re-rendered offscreen at the chosen resolution, then composited with an HTML-canvas-drawn title block and scale note. The PNG is saved through the claude.ai `downloads` capability. If that capability is missing, it falls back to a normal browser download link.
 - **Persistence:** the title block settings and the last-used discipline and parameters are kept in browser storage, with every access wrapped in try/catch. No shared state, and no `db` capability.
 - **Hosting:** the production Vite build is published as a private claude.ai Artifact, with built assets passed as supporting files and the capabilities `sample` (images) and `downloads`. The Artifact link is how the user runs the app.
@@ -147,6 +166,7 @@ The app is built with React + Vite + Tailwind + three.js (@react-three/fiber, @r
   - A wall footing narrower than the stem is rejected.
   - Every preset passes its schema and builds without warnings.
   - Pavement layer depths in the SceneSpec add up to the entered total.
+- **PDF tests** cover only the pure math in `pdfGeometry.ts`: dpi/scale choice against the image and area limits, normalized-crop to pixel conversion, drag-to-rectangle, text-in-region filtering and ordering with canned pdf.js-shaped text items (including rotated text), and blank-render detection. A prompt test checks that the PDF text block is present, labeled and marked authoritative. pdf.js rendering itself is checked by hand in headless Chromium, not in Vitest.
 - **Extraction tests** sit at the same seam: canned Claude JSON responses (valid, partial, wrong units, unknown discipline, malformed) go through the validator, and the test asserts the resulting form state and flags. The live `sample` call is not exercised in tests.
 - **Prior art:** none. This is a new repo. Vitest becomes the convention.
 
@@ -154,7 +174,8 @@ The app is built with React + Vite + Tailwind + three.js (@react-three/fiber, @r
 
 - Horizontal curves, vertical profiles, superelevation transitions along stations, and corridor modeling (alignments are straight runs in v1; see Planned for v2).
 - Metric units.
-- Reading full PDF plan sets, multi-page sheets, or DWG/DXF/LandXML import and export.
+- OCR of scanned PDFs beyond what Claude reads from the rendered image, and reading a whole plan set in one pass (the user picks a page and up to two crops).
+- DWG/DXF/LandXML import and export.
 - Structural design checks (stability, reinforcing). Only geometry and clearances are shown.
 - Exporting 3D models (glTF, IFC). Only PNG export.
 - Multi-user collaboration, accounts, and saved projects shared between people.
@@ -169,5 +190,5 @@ The app is built with React + Vite + Tailwind + three.js (@react-three/fiber, @r
 
 - The user confirmed Q1, Q2 and Q4–Q9 at their recommended defaults (strict TS, US customary units, accurate-by-default extraction, zod schemas, subtypes, straight alignments, MUTCD-derived MPT, and Vitest on the math). Q3 (where the API key lives) is superseded by the `sample`-based extraction above.
 - MUTCD values (taper formulas and channelizing-device spacing) should be checked against the current edition and any state supplement (for example NYSDOT) before anyone relies on the presets professionally. Exports carry a "for presentation only — not for construction" note by default.
-- GitHub push currently needs repo access attached to the session (the session's GitHub token is invalid right now). Pushing is the last step, after the user confirms the repo name.
+- The repo is `nmbalzano120-prog/civilview-3d`; a cloud session needs push access attached to push to it.
 - There is no issue tracker configured yet. Running `/setup-matt-pocock-skills` after the repo exists would let later specs be filed as issues.

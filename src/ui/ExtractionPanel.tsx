@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MODULES } from '../modules';
 import { buildPrompt, parseExtraction, sampleExtractor, describeSampleError, type ExtractionResult } from '../extraction/extract';
+import { isPdfFile, loadPdf, type PdfDocument } from '../extraction/pdf';
+import { PdfCropper, type PdfCrop } from './PdfCropper';
+
+/** Crops per PDF extraction (for example a typical section plus its notes block). The sample image limit still applies. */
+const MAX_PDF_CROPS = 2;
 
 export function ExtractionPanel({ onResult }: { onResult: (r: ExtractionResult) => void }) {
   const [image, setImage] = useState<File | null>(null);
+  const [pdf, setPdf] = useState<PdfDocument | null>(null);
+  const [crops, setCrops] = useState<PdfCrop[]>([]);
+  const [picker, setPicker] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
   const [mode, setMode] = useState<'accurate' | 'fast'>('accurate');
@@ -22,15 +30,46 @@ export function ExtractionPanel({ onResult }: { onResult: (r: ExtractionResult) 
     };
   }, []);
 
-  const accept = useCallback((f: File | null | undefined) => {
-    if (!f) return;
-    if (!/^image\/(png|jpe?g|webp)$/.test(f.type)) {
-      setStatus({ kind: 'error', text: 'Use a PNG or JPG image.' });
-      return;
-    }
-    setImage(f);
-    setStatus(null);
+  const clearPdf = useCallback(() => {
+    setPdf((d) => {
+      d?.destroy();
+      return null;
+    });
+    setCrops((cs) => {
+      cs.forEach((c) => URL.revokeObjectURL(c.url));
+      return [];
+    });
+    setPicker(false);
   }, []);
+
+  const accept = useCallback(
+    (f: File | null | undefined) => {
+      if (!f) return;
+      if (isPdfFile(f)) {
+        clearPdf();
+        setImage(null);
+        setStatus({ kind: 'info', text: `Opening ${f.name}…` });
+        loadPdf(f)
+          .then((d) => {
+            setPdf(d);
+            setPicker(true);
+            setStatus(null);
+          })
+          .catch((e: unknown) => setStatus({ kind: 'error', text: describeSampleError(e) }));
+        return;
+      }
+      if (!/^image\/(png|jpe?g|webp)$/.test(f.type)) {
+        setStatus({ kind: 'error', text: 'Use a PNG, JPG or PDF file.' });
+        return;
+      }
+      clearPdf();
+      setImage(f);
+      setStatus(null);
+    },
+    [clearPdf],
+  );
+
+  useEffect(() => clearPdf, [clearPdf]);
 
   useEffect(() => {
     if (!image) {
@@ -44,7 +83,7 @@ export function ExtractionPanel({ onResult }: { onResult: (r: ExtractionResult) 
 
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
-      const item = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith('image/'));
+      const item = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith('image/') || i.type === 'application/pdf');
       if (item) accept(item.getAsFile());
     };
     window.addEventListener('paste', onPaste);
@@ -52,16 +91,22 @@ export function ExtractionPanel({ onResult }: { onResult: (r: ExtractionResult) 
   }, [accept]);
 
   const run = async () => {
-    if (!image && !notes.trim()) {
-      setStatus({ kind: 'error', text: 'Add a drawing image or paste some callouts first.' });
+    if (pdf && !crops.length) {
+      setStatus({ kind: 'error', text: 'Pick a page and add a crop (or use the whole page) first.' });
+      return;
+    }
+    if (!image && !pdf && !notes.trim()) {
+      setStatus({ kind: 'error', text: 'Add a drawing image or PDF, or paste some callouts first.' });
       return;
     }
     setBusy(true);
     setStatus({ kind: 'info', text: 'Reading the drawing…' });
     abort.current = new AbortController();
     try {
-      const prompt = buildPrompt(MODULES, notes, !!image);
-      const text = await sampleExtractor.run(prompt, { images: image ? [image] : [], notes, mode }, undefined, abort.current.signal);
+      const images: Blob[] = image ? [image] : crops.map((c) => c.blob);
+      const pdfText = crops.map((c) => ({ label: c.label, text: c.text }));
+      const prompt = buildPrompt(MODULES, notes, images.length > 0, pdfText);
+      const text = await sampleExtractor.run(prompt, { images, notes, mode }, undefined, abort.current.signal);
       const r = parseExtraction(text, MODULES);
       onResult(r);
       const n = Object.values(r.sources).filter((s) => s === 'ai').length;
@@ -96,7 +141,43 @@ export function ExtractionPanel({ onResult }: { onResult: (r: ExtractionResult) 
           drag ? 'border-sky-400 bg-sky-400/10' : 'border-slate-600 hover:border-slate-400'
         }`}
       >
-        {preview ? (
+        {pdf ? (
+          <div className="w-full space-y-1.5 text-left" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center gap-1">
+              <span className="min-w-0 flex-1 truncate text-slate-300" title={pdf.name}>
+                📄 {pdf.name} · {pdf.pageCount} page{pdf.pageCount === 1 ? '' : 's'}
+              </span>
+              <button className="rounded bg-slate-800 px-1.5 text-[11px] text-slate-200" onClick={clearPdf} aria-label="Remove PDF">
+                ✕
+              </button>
+            </div>
+            {crops.length > 0 && (
+              <div className="grid grid-cols-2 gap-1.5" data-testid="crop-previews">
+                {crops.map((c) => (
+                  <figure key={c.id} className="relative rounded bg-slate-900 p-1">
+                    <img src={c.url} alt={c.label} className="mx-auto max-h-32 rounded bg-white object-contain" />
+                    <figcaption className="mt-0.5 truncate text-[10px] text-slate-400" title={`${c.width}×${c.height}px at ${Math.round(c.dpi)} dpi`}>
+                      {c.label} · {Math.round(c.dpi)} dpi{c.text ? ' · text layer' : ''}
+                    </figcaption>
+                    <button
+                      className="absolute right-1 top-1 rounded bg-slate-900/80 px-1.5 text-[11px] text-slate-200"
+                      aria-label={`Remove ${c.label}`}
+                      onClick={() => {
+                        URL.revokeObjectURL(c.url);
+                        setCrops((cs) => cs.filter((x) => x.id !== c.id));
+                      }}
+                    >
+                      ✕
+                    </button>
+                  </figure>
+                ))}
+              </div>
+            )}
+            <button className="w-full rounded border border-slate-600 px-2 py-1 text-[11px] text-slate-200 hover:border-slate-400" onClick={() => setPicker(true)}>
+              {crops.length ? (crops.length < MAX_PDF_CROPS ? 'Add another crop / change page' : 'View pages') : 'Pick page and crop'}
+            </button>
+          </div>
+        ) : preview ? (
           <div className="relative w-full">
             <img src={preview} alt="Uploaded drawing" className="mx-auto max-h-40 rounded object-contain" />
             <button
@@ -111,12 +192,15 @@ export function ExtractionPanel({ onResult }: { onResult: (r: ExtractionResult) 
           </div>
         ) : (
           <span className="text-slate-400">
-            Drop a PNG/JPG detail sheet, click to browse,
+            Drop a PNG/JPG detail or a PDF sheet/set, click to browse,
             <br />
             or paste a screenshot (Ctrl/⌘+V)
           </span>
         )}
-        <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => accept(e.target.files?.[0])} />
+        <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf" className="hidden" onChange={(e) => {
+            accept(e.target.files?.[0]);
+            e.target.value = '';
+          }} />
       </div>
       <textarea
         className="h-20 w-full resize-y rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
@@ -149,6 +233,18 @@ export function ExtractionPanel({ onResult }: { onResult: (r: ExtractionResult) 
           {busy && <span className="mr-1 inline-block h-2 w-2 animate-pulse rounded-full bg-sky-300" />}
           {status.text}
         </p>
+      )}
+      {pdf && picker && (
+        <PdfCropper
+          doc={pdf}
+          cropCount={crops.length}
+          maxCrops={MAX_PDF_CROPS}
+          onAdd={(c) => {
+            setCrops((cs) => [...cs, c]);
+            if (crops.length + 1 >= MAX_PDF_CROPS) setPicker(false);
+          }}
+          onClose={() => setPicker(false)}
+        />
       )}
     </section>
   );

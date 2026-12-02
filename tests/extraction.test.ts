@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { MODULES, getModule, getSubtype, evaluate } from '../src/modules';
-import { buildPrompt, parseExtraction, extractJson } from '../src/extraction/extract';
+import { buildPrompt, parseExtraction, extractJson, PDF_TEXT_HEADING } from '../src/extraction/extract';
 
 describe('extraction prompt', () => {
   it('lists every discipline, type and field', () => {
@@ -11,6 +11,23 @@ describe('extraction prompt', () => {
     }
     expect(prompt).toContain('"laneWidth"');
     expect(prompt).toContain('8" PVC @ 0.40%');
+  });
+
+  it('includes PDF text-layer regions under a labeled heading and marks them authoritative', () => {
+    const prompt = buildPrompt(MODULES, 'NYSDOT typical', true, [
+      { label: 'Page 3, region 1', text: "12'-0\" LANE\n2.0%" },
+      { label: 'Page 3, region 2', text: '   ' },
+    ]);
+    expect(prompt).toContain(`${PDF_TEXT_HEADING}:`);
+    expect(prompt).toContain("--- Page 3, region 1 ---\n12'-0\" LANE\n2.0%");
+    expect(prompt).not.toContain('Page 3, region 2');
+    expect(prompt).toMatch(/authoritative: when a number there conflicts with what you read from the image, use the number from that text/);
+    expect(prompt.indexOf(PDF_TEXT_HEADING + ':')).toBeGreaterThan(prompt.indexOf('NYSDOT typical'));
+  });
+
+  it('omits the PDF section for images and scanned PDFs', () => {
+    expect(buildPrompt(MODULES, '', true)).not.toContain(PDF_TEXT_HEADING);
+    expect(buildPrompt(MODULES, '', true, [{ label: 'Page 1 (whole page)', text: '' }])).not.toContain(PDF_TEXT_HEADING);
   });
 });
 

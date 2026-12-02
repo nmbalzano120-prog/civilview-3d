@@ -48,7 +48,17 @@ function fieldLine(f: FieldInfo, indent = '    '): string {
   }
 }
 
-export function buildPrompt(modules: DisciplineModule[], notes: string, hasImage: boolean): string {
+/** Text pulled from a PDF's text layer for one crop. */
+export interface PdfTextRegion {
+  /** For example "Page 3, region 1". */
+  label: string;
+  text: string;
+}
+
+export const PDF_TEXT_HEADING = 'Text extracted from the PDF region (exact values)';
+
+export function buildPrompt(modules: DisciplineModule[], notes: string, hasImage: boolean, pdfText: PdfTextRegion[] = []): string {
+  const regions = pdfText.filter((r) => r.text.trim());
   const catalog = modules
     .map((m) => {
       const types = m.types
@@ -59,7 +69,7 @@ export function buildPrompt(modules: DisciplineModule[], notes: string, hasImage
     .join('\n\n');
   return [
     'You are a heavy-civil engineering plan reader. Extract exact geometry from the drawing and notes so it can be modeled in 3D.',
-    hasImage ? 'An image of a civil detail / plan sheet is attached.' : 'No image is attached; use the notes only.',
+    hasImage ? 'One or more images of a civil detail / plan sheet are attached (PDF pages are attached as rendered crops).' : 'No image is attached; use the notes only.',
     '',
     'Rules:',
     '- Pick the ONE discipline and type that best matches the detail.',
@@ -68,6 +78,9 @@ export function buildPrompt(modules: DisciplineModule[], notes: string, hasImage
     '- Read elevations to two decimals exactly as labeled.',
     '- For every field you include, give a confidence of "high" (clearly labeled), "medium" (derived/scaled from other labels), or "low".',
     '- Record any assumption you made, and any callouts you could not map to a field.',
+    ...(regions.length
+      ? [`- The section "${PDF_TEXT_HEADING}" below is the PDF's own text layer for the attached crop(s). It is authoritative: when a number there conflicts with what you read from the image, use the number from that text. Use the image to tell which value belongs to which dimension.`]
+      : []),
     '',
     'Reply with ONLY a JSON object, no prose and no code fences, in exactly this shape:',
     '{"discipline": "<id>", "type": "<type id>", "params": { <field>: <value>, ... }, "confidence": { <field>: "high"|"medium"|"low" }, "assumptions": ["..."], "unmapped": ["..."]}',
@@ -77,6 +90,7 @@ export function buildPrompt(modules: DisciplineModule[], notes: string, hasImage
     '',
     'Notes / spec callouts from the user:',
     notes.trim() ? notes.trim() : '(none)',
+    ...(regions.length ? ['', `${PDF_TEXT_HEADING}:`, ...regions.flatMap((r) => [`--- ${r.label} ---`, r.text.trim()])] : []),
   ].join('\n');
 }
 
@@ -178,9 +192,12 @@ function getSample(): Promise<SampleFn | null> {
   return samplePromise;
 }
 
+/** Long-side pixel limit for images sent to `sample`. PDF crops are rendered to fit within it. */
+export const MAX_IMAGE_DIM = 2400;
+
 /** Downscale large images to keep within upload limits while preserving legibility of small callouts. */
 async function prepareImage(blob: Blob, maxBytes: number): Promise<Blob> {
-  const maxDim = 2400;
+  const maxDim = MAX_IMAGE_DIM;
   const bmp = await createImageBitmap(blob);
   const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
   if (scale === 1 && blob.size <= maxBytes && (blob.type === 'image/png' || blob.type === 'image/jpeg')) return blob;
@@ -215,7 +232,8 @@ export const sampleExtractor: Extractor = {
     if (input.images.length) {
       const lim = (await sample.limits()).images;
       if (!lim) throw new Error('Image input is not available here; paste the callouts as text instead.');
-      const imgs = await Promise.all(input.images.slice(0, lim.maxCount).map((b) => prepareImage(b, lim.maxInputBytes)));
+      if (input.images.length > lim.maxCount) throw new Error(`This view accepts ${lim.maxCount} image${lim.maxCount === 1 ? '' : 's'} per extraction; remove ${input.images.length - lim.maxCount}.`);
+      const imgs = await Promise.all(input.images.map((b) => prepareImage(b, lim.maxInputBytes)));
       opts.images = imgs;
     }
     const res = await sample(prompt, opts);
@@ -225,6 +243,7 @@ export const sampleExtractor: Extractor = {
 };
 
 export function describeSampleError(e: unknown): string {
+  if (e instanceof Error && e.name === 'PdfError') return e.message;
   if (e && typeof e === 'object' && 'code' in e) {
     const code = String((e as { code: unknown }).code);
     const msg = 'message' in e ? String((e as { message: unknown }).message) : '';

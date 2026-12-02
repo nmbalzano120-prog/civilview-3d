@@ -3,7 +3,7 @@
 Turns screenshots or notes from heavy-civil 2D drawings into accurate, interactive 3D presentation visuals.
 
 - **Four disciplines**: Roadway (typical sections and grading), MPT (MUTCD lane and shoulder closures), Utilities (gravity runs, trench details, crossings), Structures (cantilever walls, box culverts, bridge abutments).
-- **Drawing → 3D**: drop or paste a PNG/JPG detail, or paste spec callouts. Claude reads the discipline, dimensions, elevations and slopes into editable fields. A green dot marks a value read from the drawing; an amber dot marks a default you should verify.
+- **Drawing → 3D**: drop or paste a PNG/JPG detail or a PDF (one sheet or a full plan set, vector or scanned), or paste spec callouts. For a PDF you pick the page and drag a crop around the detail (up to 2 crops, for example a section plus its notes); vector PDFs also send their exact text. Claude reads the discipline, dimensions, elevations and slopes into editable fields. A green dot marks a value read from the drawing; an amber dot marks a default you should verify.
 - **Sample presets** for every discipline and subtype, so the 3D engine works without a drawing.
 - **Viewport**: orbit, shadows, an architectural scale grid, engineering materials, 3D dimension callouts and elevation tags you can toggle, vertical exaggeration for profiles, and Isometric / Plan / Section / Eye-Level cameras.
 - **Export Presentation PNG** at HD, 1440p, 4K or 11×8.5 @ 300 dpi, with a customizable title block in any corner.
@@ -22,7 +22,7 @@ npm install
 npm run artifact
 ```
 
-Then ask Claude to publish `dist/artifact.html` as an Artifact, with `dist/assets/*.js` as supporting files and the capabilities `sample` (with images) and `downloads`. Open the Artifact link in your browser. Extraction there runs through claude.ai, so no API key is needed.
+Then ask Claude to publish `dist/artifact.html` as an Artifact, with every `dist/assets/*.js` file as a supporting file (the main bundle, the lazily loaded `pdf-*.js` chunk and the `pdf.worker.min-*.js` worker; the CSS is inlined) and the capabilities `sample` (with images) and `downloads`. Open the Artifact link in your browser. Extraction there runs through claude.ai, so no API key is needed.
 
 ### Locally (optional)
 
@@ -41,7 +41,7 @@ Presets, editing and export all work locally. The "Extract with Claude" button o
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Vite dev server |
-| `npm test` | Vitest: engineering math in `derive()`, every preset builds without warnings, extraction parsing |
+| `npm test` | Vitest: engineering math in `derive()`, every preset builds without warnings, extraction parsing, PDF crop/DPI/text-region math |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
 | `npm run check` | typecheck + tests + production build (the quality gate) |
 | `npm run artifact` | build, then write `dist/artifact.html` for publishing |
@@ -53,14 +53,21 @@ src/
   core/         types (SceneSpec, Subtype), field metadata, geometry helpers, earthwork bodies
   modules/      one file per discipline: zod schema + presets + derive() math + build() geometry
     roadway.ts  mpt.ts  utilities.ts  structures.ts  index.ts (registry + evaluate)
-  extraction/   prompt built from the schemas, response validation, claude.ai sample extractor
+  extraction/   prompt built from the schemas, response validation, claude.ai sample extractor,
+                pdf.ts (pdf.js: load, render crops, text layer) + pdfGeometry.ts (its pure math)
   render/       generic SceneSpec → three.js renderer, materials, canvas labels, viewport/cameras/export
-  ui/           parameter form generated from the schema, extraction panel, title block
-tests/          module math and preset tests, extraction parsing tests
+  ui/           parameter form generated from the schema, extraction panel, PDF page/crop picker, title block
+tests/          module math and preset tests, extraction parsing tests, PDF geometry tests
 docs/SPEC.md    the product spec
 ```
 
 Each discipline module is pure data and math. `build()` returns a plain `SceneSpec` (solids, dimensions, tags, bounds), and one renderer draws every discipline. To add a subtype, write a zod schema, presets, `derive()` and `build()`, then add it to the module's `types`.
+
+## PDF limits
+
+- Files up to 100 MB (`MAX_PDF_BYTES` in `src/extraction/pdf.ts`); there is no page-count limit, since thumbnails render only as they scroll into view.
+- Crops render at 200 dpi, reduced to stay within the 2400 px image limit. A whole 36×24 sheet comes out at about 67 dpi, so crop to the detail; the picker shows the resulting dpi as you drag.
+- Password-protected PDFs must be saved unprotected first. Scanned PDFs send the image only; there is no separate OCR.
 
 ## Engineering references (verify for your agency)
 
