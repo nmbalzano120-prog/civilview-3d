@@ -186,6 +186,71 @@ The app is built with React + Vite + Tailwind + three.js (@react-three/fiber, @r
 
 - **Curved alignments:** horizontal curves (PC/PT, radius) and vertical profiles (PVI and vertical curve length), with the typical section swept along the 3D alignment. This includes superelevation transitions on roadway, MPT tapers around curves, and utility runs that follow curved streets. The `build()` output would gain an alignment and its solids would be swept along it rather than extruded straight; the module interface otherwise stays the same.
 
+## Planned: drawing-faithful modeling
+
+Labels: `needs-decisions` (see Open questions; nothing is built yet).
+
+### Problem
+Extraction can only pick one predefined subtype and fill its fields. Anything outside those fields lands in `unmapped` and shows as "Not modeled". When no subtype fits, Claude forces the nearest one:
+- A permanent barrier end with stone curb and gutter was modeled as an MPT lane closure, the only type with barrier and flare fields.
+- An abutment backwall-repair section lost its approach slab, pedestal, keyway, construction joint, waterstop, saw cut, drill-and-grout bars and reinforcing.
+
+The app can only draw finished products it was programmed to know about. Users need to see whatever the drawing shows, in the state it shows: existing, removal, under construction or finished.
+
+### Direction
+**Drawing-faithful** mode: Claude describes the geometry the drawing shows, rather than choosing a subtype. The generic renderer already draws any `SceneSpec`; extruded profiles are already a solid kind. Subtypes stay as presets and as engineering checks when a drawing genuinely matches one. They stop being the limit on what can be modeled.
+
+### User stories
+73. As a user, I want any section, plan or elevation detail turned into 3D as drawn, even when no preset matches, so that I am never limited to the built-in types.
+74. As a user, I want every region on the drawing (approach slab, existing stem, new backwall, keyway, curb, gutter, bedding) modeled as its own labeled element with its material, so that nothing on the detail is dropped.
+75. As a user, I want each element tagged existing, to remove, new or temporary, and a stage toggle (existing, removals, under construction, finished), so that I can show rehab and construction sequences.
+76. As a user, I want the drawing's construction lines (saw cuts, construction joints, waterstops, centerlines) and its dimension strings shown in 3D, so that the model reads like the sheet.
+77. As a user, I want to set how far a section is extended, or give a plan crop as the path to sweep it along, so that barrier ends, transitions and flares come out right.
+78. As a user, I want my cropped drawing shown in the 3D scene, aligned behind the section, so that I can see at a glance whether the outlines match the linework.
+79. As a user, I want dimension chains checked (segments add up to overall dimensions) and estimated sizes flagged amber, so that bad reads are caught.
+80. As a user, I want to correct any element in an editable table or in plain language ("the curb is 2 in taller"), so that fixing a misread takes seconds.
+81. As a user, I want extraction to say "no matching type" and use drawing-faithful mode, instead of choosing an unrelated preset, so that I never get a wrong model.
+
+### Proposed decisions
+- **Intermediate representation.** Claude returns a list of elements. Each has:
+  - a name;
+  - a material key;
+  - a phase: `existing` | `remove` | `new` | `temporary`;
+  - a closed outline in feet, in the view's own 2D coordinates;
+  - per-edge dimension labels where the drawing shows them;
+  - a confidence: labeled, derived or scaled.
+  
+  It also returns line annotations (saw cut, joint, waterstop, centerline) and dimension strings. A validated, pure converter turns this into a `SceneSpec`, using the same zod and per-field validation approach as today.
+- **View handling:**
+  - **Section:** extrude along a user-set length.
+  - **Plan:** extrude vertically to the given heights and elevations.
+  - **Elevation:** extrude through the stated thickness.
+  - **Section plus plan crop:** sweep the section along the plan path. This shares the sweep work with "Curved alignments" above.
+- **Routing.** Extraction first decides "matches subtype X" or "drawing-faithful". A match below high confidence goes to drawing-faithful. The nearest-preset fallback is removed.
+- **Phases** are a property on each `SceneSpec` solid. The renderer styles them: existing in neutral concrete, remove as ghosted red, new in normal materials, temporary as hatched or translucent. The viewport gets a stage toggle.
+- **Verification overlay.** The crop image is placed as a textured plane in the section plane, scaled using the drawing scale or two known dimensions. Opacity is adjustable.
+- **Checks (pure, unit-tested):** closed and non-self-intersecting outlines; dimension chains add up within tolerance; adjacent regions don't overlap; every labeled dimension matches its outline to ±⅛". Mismatches show as warnings, like today's `derive()` warnings.
+- **Corrections.** An element table (vertices and key dimensions) is editable in the form. A plain-language correction is sent back to `sample` with the current element list and returns a revised list.
+
+### What the user supplies for best results
+- One view per crop, tight, including the view's title and scale.
+- A second crop with the notes, legend or referenced detail (PDF input already allows 2).
+- The view type, the extrusion length and the stage wanted.
+- Vector PDFs over scans where possible: the text layer gives exact numbers.
+
+### Limits
+Reading drawings is not perfect every time:
+- Unlabeled sizes must be scaled.
+- Skewed and warped geometry is harder.
+- Notes referenced but not cropped cannot be read.
+
+The overlay and quick corrections are what make a misread obvious and cheap to fix.
+
+### Open questions (user decisions)
+1. Should reinforcing and drill-and-grout bars be drawn? This reverses "Structural design checks… Only geometry and clearances are shown" in Out of Scope. Presentation-only bars would be drawn at their marks and spacing.
+2. Should drawing-faithful mode replace subtype selection as the default, or be used only when no subtype matches confidently?
+3. Should a dedicated "abutment rehab / backwall replacement" subtype also be added, or is drawing-faithful mode enough for repair details?
+
 ## Further Notes
 
 - The user confirmed Q1, Q2 and Q4–Q9 at their recommended defaults (strict TS, US customary units, accurate-by-default extraction, zod schemas, subtypes, straight alignments, MUTCD-derived MPT, and Vitest on the math). Q3 (where the API key lives) is superseded by the `sample`-based extraction above.
