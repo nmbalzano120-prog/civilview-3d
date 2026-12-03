@@ -156,6 +156,7 @@ export function exaggerate(scene: SceneSpec, ve: number): SceneSpec {
     solids,
     dims: scene.dims.map((x) => ({ ...x, a: P(x.a), b: P(x.b), offset: [x.offset[0], x.offset[1] * ve, x.offset[2]] })),
     tags: scene.tags.map((t) => ({ ...t, at: P(t.at) })),
+    lines: scene.lines?.map((l) => ({ ...l, points: l.points.map(P) })),
     bounds: { min: P(scene.bounds.min), max: P(scene.bounds.max) },
     focus: scene.focus && { min: P(scene.focus.min), max: P(scene.focus.max) },
     eye: { position: P(scene.eye.position), target: P(scene.eye.target) },

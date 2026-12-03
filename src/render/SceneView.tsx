@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { Line } from '@react-three/drei';
-import type { SceneSpec, Solid, Dimension, Tag, Vec3 } from '../core/types';
-import { getMaterial, isTranslucent } from './materials';
+import type { SceneSpec, Solid, Dimension, Tag, Vec3, SceneLine, LineKind } from '../core/types';
+import { getPhasedMaterial, isTranslucent } from './materials';
 import { labelTexture, type LabelStyle } from './labels';
 
 const EXTRUDE_TO_LOCAL = (x1: number) => new THREE.Matrix4().set(0, 0, -1, x1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1);
@@ -55,21 +55,51 @@ function buildGeometry(s: Solid): Built | null {
   }
 }
 
+const EDGE_MAT = new THREE.LineBasicMaterial({ color: '#1f2937', transparent: true, opacity: 0.55 });
+
 function SolidMesh({ s }: { s: Solid }) {
   const built = useMemo(() => buildGeometry(s), [s]);
+  // Drawing-faithful solids carry a phase; outline them so adjoining regions read apart, as on the sheet.
+  const edges = useMemo(() => (built && s.phase ? new THREE.EdgesGeometry(built.geometry, 25) : null), [built, s.phase]);
   if (!built) return null;
-  const translucent = isTranslucent(s.material);
+  const translucent = isTranslucent(s.material, s.phase);
   return (
-    <mesh
-      geometry={built.geometry}
-      position={built.position}
-      rotation={built.quaternion ? undefined : built.rotation}
-      quaternion={built.quaternion}
-      material={getMaterial(s.material)}
-      castShadow={!translucent}
-      receiveShadow
-      renderOrder={translucent ? 2 : 0}
-      userData={{ name: s.name }}
+    <group position={built.position} rotation={built.quaternion ? undefined : built.rotation} quaternion={built.quaternion}>
+      <mesh
+        geometry={built.geometry}
+        material={getPhasedMaterial(s.material, s.phase)}
+        castShadow={!translucent}
+        receiveShadow
+        renderOrder={translucent ? 2 : 0}
+        userData={{ name: s.name }}
+      />
+      {edges && <lineSegments geometry={edges} material={EDGE_MAT} />}
+    </group>
+  );
+}
+
+const LINE_STYLE: Record<LineKind, { color: string; dashed: boolean }> = {
+  groundLine: { color: '#5b4326', dashed: false },
+  centerline: { color: '#1d4ed8', dashed: true },
+  sawCut: { color: '#dc2626', dashed: true },
+  constructionJoint: { color: '#111827', dashed: false },
+  waterstop: { color: '#0f766e', dashed: false },
+  limit: { color: '#7c3aed', dashed: true },
+  other: { color: '#334155', dashed: false },
+};
+
+function LineView({ l, unit }: { l: SceneLine; unit: number }) {
+  const st = LINE_STYLE[l.kind];
+  if (l.points.length < 2) return null;
+  return (
+    <Line
+      points={l.points}
+      color={l.phase === 'remove' ? '#dc2626' : st.color}
+      lineWidth={2}
+      dashed={st.dashed}
+      dashSize={unit * 4}
+      gapSize={unit * 2.5}
+      renderOrder={5}
     />
   );
 }
@@ -136,6 +166,9 @@ export function SceneView({ scene, showDims, showTags }: { scene: SceneSpec; sho
     <group position={[0, -scene.datum, 0]}>
       {scene.solids.map((s, i) => (
         <SolidMesh key={i} s={s} />
+      ))}
+      {(scene.lines ?? []).map((l, i) => (
+        <LineView key={i} l={l} unit={unit} />
       ))}
       {showDims && scene.dims.map((d, i) => <DimensionView key={i} d={d} unit={unit} />)}
       {showTags && scene.tags.map((t, i) => <TagView key={i} t={t} />)}

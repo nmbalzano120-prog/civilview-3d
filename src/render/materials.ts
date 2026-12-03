@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { MaterialKey } from '../core/types';
+import type { MaterialKey, Phase } from '../core/types';
 
 interface MatDef {
   color: string;
@@ -39,6 +39,12 @@ const DEFS: Record<MaterialKey, MatDef> = {
   apwaGreen: { color: '#2f9e44', roughness: 0.5 },
   apwaPurple: { color: '#8a4fbf', roughness: 0.5 },
   workZone: { color: '#ff8a3d', roughness: 1, opacity: 0.35 },
+  stoneFill: { color: '#a29b8f', roughness: 1 },
+  bedding: { color: '#c8b68a', roughness: 1 },
+  repairMortar: { color: '#cbc5b8', roughness: 0.9 },
+  waterstop: { color: '#1f5f5b', roughness: 0.5 },
+  timber: { color: '#b8864b', roughness: 0.9 },
+  generic: { color: '#a3a8b0', roughness: 0.85 },
 };
 
 const cache = new Map<MaterialKey, THREE.MeshStandardMaterial>();
@@ -52,6 +58,10 @@ export function getMaterial(key: MaterialKey): THREE.MeshStandardMaterial {
       roughness: d.roughness ?? 0.8,
       metalness: d.metalness ?? 0,
       emissive: d.emissive ?? '#000000',
+      // Lets construction lines drawn on a face show through without z-fighting.
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
     });
     if (d.opacity !== undefined) {
       m.transparent = true;
@@ -64,8 +74,66 @@ export function getMaterial(key: MaterialKey): THREE.MeshStandardMaterial {
   return m;
 }
 
-export function isTranslucent(key: MaterialKey): boolean {
-  return DEFS[key].opacity !== undefined;
+export function isTranslucent(key: MaterialKey, phase?: Phase): boolean {
+  return phase === 'temporary' || DEFS[key].opacity !== undefined;
+}
+
+/** Phase styles (build Q5): existing muted, remove red and hatched, temporary orange and see-through, new as-is. */
+const PHASE_TINT: Record<Exclude<Phase, 'new'>, { toward: string; amount: number }> = {
+  existing: { toward: '#8b9098', amount: 0.6 },
+  remove: { toward: '#e04646', amount: 0.7 },
+  temporary: { toward: '#ff8a1f', amount: 0.65 },
+};
+
+export const PHASE_SWATCH: Record<Phase, string> = {
+  existing: '#a4a7ab',
+  remove: '#e04646',
+  new: '#d6d3cb',
+  temporary: '#ff8a1f',
+};
+
+const phased = new Map<string, THREE.MeshStandardMaterial>();
+
+/** Diagonal see-through stripes in world space, so a removal reads as hatched from every side. */
+function hatch(m: THREE.MeshStandardMaterial) {
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vHatchPos;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvHatchPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vHatchPos;')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (fract((vHatchPos.x + vHatchPos.y + vHatchPos.z) * 3.0) < 0.42) discard;');
+  };
+  m.customProgramCacheKey = () => 'hatch';
+}
+
+export function getPhasedMaterial(key: MaterialKey, phase: Phase | undefined): THREE.MeshStandardMaterial {
+  if (!phase || phase === 'new') return getMaterial(key);
+  const id = `${key}:${phase}`;
+  let m = phased.get(id);
+  if (!m) {
+    const base = getMaterial(key);
+    m = base.clone();
+    const t = PHASE_TINT[phase];
+    m.color = base.color.clone().lerp(new THREE.Color(t.toward), t.amount);
+    m.emissive = new THREE.Color('#000000');
+    m.polygonOffset = true;
+    m.polygonOffsetFactor = 1;
+    m.polygonOffsetUnits = 1;
+    if (phase === 'existing') m.roughness = 1;
+    if (phase === 'remove') {
+      m.side = THREE.DoubleSide;
+      hatch(m);
+    }
+    if (phase === 'temporary') {
+      m.transparent = true;
+      m.opacity = 0.6;
+      m.depthWrite = false;
+      m.side = THREE.DoubleSide;
+    }
+    phased.set(id, m);
+  }
+  return m;
 }
 
 export const LEGEND: { key: MaterialKey; label: string }[] = [

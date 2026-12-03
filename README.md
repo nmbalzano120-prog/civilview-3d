@@ -55,9 +55,12 @@ src/
     roadway.ts  mpt.ts  utilities.ts  structures.ts  index.ts (registry + evaluate)
   extraction/   prompt built from the schemas, response validation, claude.ai sample extractor,
                 pdf.ts (pdf.js: load, render crops, text layer) + pdfGeometry.ts (its pure math)
+  faithful/     drawing-faithful model: zod schema (ir.ts), arcs and geometry (path.ts), pure checks,
+                converter to SceneSpec, golden samples
   render/       generic SceneSpec → three.js renderer, materials, canvas labels, viewport/cameras/export
   ui/           parameter form generated from the schema, extraction panel, PDF page/crop picker, title block
-tests/          module math and preset tests, extraction parsing tests, PDF geometry tests
+tests/          module math and preset tests, extraction parsing tests, PDF geometry tests,
+                faithful model tests; fixtures/ holds golden faithful models (no drawing images)
 docs/SPEC.md    the product spec
 docs/adr/       architecture decision records
 GLOSSARY.md     domain terms (drawing-faithful modeling)

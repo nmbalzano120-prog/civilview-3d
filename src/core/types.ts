@@ -4,36 +4,48 @@ import type { z } from 'zod';
 export type Vec2 = [number, number];
 export type Vec3 = [number, number, number];
 
-export type MaterialKey =
-  | 'asphalt'
-  | 'binder'
-  | 'base'
-  | 'subbase'
-  | 'concrete'
-  | 'concreteNew'
-  | 'stone'
-  | 'earthCut'
-  | 'earthFill'
-  | 'earthExisting'
-  | 'earthGhost'
-  | 'orange'
-  | 'stripeWhite'
-  | 'stripeYellow'
-  | 'steel'
-  | 'castIron'
-  | 'rcp'
-  | 'pvc'
-  | 'dip'
-  | 'hdpe'
-  | 'water'
-  | 'signFace'
-  | 'apwaRed'
-  | 'apwaYellow'
-  | 'apwaOrange'
-  | 'apwaBlue'
-  | 'apwaGreen'
-  | 'apwaPurple'
-  | 'workZone';
+export const MATERIAL_KEYS = [
+  'asphalt',
+  'binder',
+  'base',
+  'subbase',
+  'concrete',
+  'concreteNew',
+  'stone',
+  'earthCut',
+  'earthFill',
+  'earthExisting',
+  'earthGhost',
+  'orange',
+  'stripeWhite',
+  'stripeYellow',
+  'steel',
+  'castIron',
+  'rcp',
+  'pvc',
+  'dip',
+  'hdpe',
+  'water',
+  'signFace',
+  'apwaRed',
+  'apwaYellow',
+  'apwaOrange',
+  'apwaBlue',
+  'apwaGreen',
+  'apwaPurple',
+  'workZone',
+  'stoneFill',
+  'bedding',
+  'repairMortar',
+  'waterstop',
+  'timber',
+  'generic',
+] as const;
+
+export type MaterialKey = (typeof MATERIAL_KEYS)[number];
+
+/** What state a drawn element is in. Solids and lines without a phase are `new`. */
+export type Phase = 'existing' | 'remove' | 'new' | 'temporary';
 
 /**
  * A 2D profile in a local (u, v) plane, extruded along local +X from x0 to x1,
@@ -51,6 +63,7 @@ export interface ExtrudeSolid {
   rotation?: Vec3;
   material: MaterialKey;
   name?: string;
+  phase?: Phase;
 }
 
 export interface BoxSolid {
@@ -60,6 +73,7 @@ export interface BoxSolid {
   rotationY?: number;
   material: MaterialKey;
   name?: string;
+  phase?: Phase;
 }
 
 /** Cylinder between two points (pipes, drums, posts, manhole barrels). */
@@ -71,6 +85,7 @@ export interface CylinderSolid {
   material: MaterialKey;
   segments?: number;
   name?: string;
+  phase?: Phase;
 }
 
 /** Rectangular beam between two points, `width` measured horizontally perpendicular, `height` vertically. */
@@ -82,6 +97,7 @@ export interface BeamSolid {
   height: number;
   material: MaterialKey;
   name?: string;
+  phase?: Phase;
 }
 
 export type Solid = ExtrudeSolid | BoxSolid | CylinderSolid | BeamSolid;
@@ -92,12 +108,26 @@ export interface Dimension {
   /** Offset vector from the measured points to the dimension line. */
   offset: Vec3;
   label: string;
+  /** Phases of what it measures: shown while any of them is visible. Unset: always shown. */
+  phases?: Phase[];
 }
 
 export interface Tag {
   at: Vec3;
   text: string;
   kind: 'elev' | 'note';
+  /** The phase of what it labels. Unset: always shown. */
+  phase?: Phase;
+}
+
+export type LineKind = 'groundLine' | 'centerline' | 'sawCut' | 'constructionJoint' | 'waterstop' | 'limit' | 'other';
+
+/** A construction line from the drawing (saw cut, joint, centerline...), as a 3D polyline. */
+export interface SceneLine {
+  points: Vec3[];
+  kind: LineKind;
+  /** Unset: a reference line (ground, centerline) shown at every stage. */
+  phase?: Phase;
 }
 
 export interface CameraHint {
@@ -109,6 +139,7 @@ export interface SceneSpec {
   solids: Solid[];
   dims: Dimension[];
   tags: Tag[];
+  lines?: SceneLine[];
   bounds: { min: Vec3; max: Vec3 };
   /** Elevation subtracted from Y when rendering, to keep real elevations precise. */
   datum: number;

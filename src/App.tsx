@@ -6,8 +6,20 @@ import { Viewport, gridSpacing, type CameraPreset, type ViewportHandle } from '.
 import { ParamForm } from './ui/ParamForm';
 import { ExtractionPanel } from './ui/ExtractionPanel';
 import { loadTitleBlock, saveTitleBlock, drawTitleBlock, type TitleBlock, type Corner } from './ui/titleBlock';
-import { LEGEND, materialColor } from './render/materials';
+import { LEGEND, materialColor, PHASE_SWATCH } from './render/materials';
 import { exaggerate } from './core/geom';
+import { evaluateFaithful, type FaithfulEvaluated } from './faithful';
+import { FAITHFUL_SAMPLES } from './faithful/samples';
+import { filterStage, PHASES, PHASE_LABEL, type Stage } from './core/phase';
+import { FaithfulPanel } from './ui/FaithfulPanel';
+
+type FaithfulShown = Extract<FaithfulEvaluated, { ok: true }>;
+
+const STAGES: { id: Stage; label: string }[] = [
+  { id: 'both', label: 'Both' },
+  { id: 'before', label: 'Before' },
+  { id: 'after', label: 'After' },
+];
 
 interface Saved {
   discipline: DisciplineId;
@@ -68,6 +80,9 @@ export default function App() {
     return r.ok ? (r.scene.suggestedVE ?? 1) : 1;
   });
   const viewport = useRef<ViewportHandle>(null);
+  const [faithful, setFaithful] = useState<(FaithfulShown & { sampleId: string }) | null>(null);
+  const [stage, setStage] = useState<Stage>('both');
+  const [faithfulError, setFaithfulError] = useState<string | null>(null);
 
   const mod = getModule(discipline);
   const sub = getSubtype(mod, typeId);
@@ -75,7 +90,11 @@ export default function App() {
   const lastGood = useRef<Evaluated | null>(null);
   if (result.ok) lastGood.current = result;
   const shown = result.ok ? result : lastGood.current;
-  const displayScene = useMemo(() => (shown ? exaggerate(shown.scene, ve) : null), [shown, ve]);
+  const displayScene = useMemo(() => {
+    if (faithful) return exaggerate(filterStage(faithful.scene, stage), ve);
+    return shown ? exaggerate(shown.scene, ve) : null;
+  }, [faithful, stage, shown, ve]);
+  const phasesShown = useMemo(() => (faithful ? PHASES.filter((p) => faithful.scene.solids.some((s) => (s.phase ?? 'new') === p)) : []), [faithful]);
   const invalidPaths = useMemo(() => new Set(result.ok ? [] : result.issues.map((i) => i.path.split('.')[0]!)), [result]);
 
   useEffect(() => saveTitleBlock(tb), [tb]);
@@ -103,7 +122,25 @@ export default function App() {
     setPresetId(p.id);
     setSources({});
     setExtraction(null);
+    setFaithful(null);
     applySuggestedVE(d, p.type, p.params);
+    reframe('iso');
+  };
+
+  const loadFaithfulSample = (id: string) => {
+    const sample = FAITHFUL_SAMPLES.find((x) => x.id === id);
+    if (!sample) return;
+    const r = evaluateFaithful(sample.raw);
+    if (!r.ok) {
+      setFaithfulError(r.issues.join('; '));
+      return;
+    }
+    setFaithfulError(null);
+    setFaithful({ ...r, sampleId: id });
+    setStage('both');
+    setExtraction(null);
+    setPresetId('');
+    setVe(1);
     reframe('iso');
   };
 
@@ -124,13 +161,15 @@ export default function App() {
     setParams(r.params);
     setSources(r.sources);
     setExtraction(r);
+    setFaithful(null);
     setPresetId('');
     setPanel('inputs');
     applySuggestedVE(r.discipline, r.type, r.params);
     reframe('iso');
   };
 
-  const scaleNote = shown ? `Grid ${gridSpacing(shown.scene).section}' major / ${gridSpacing(shown.scene).cell}' minor${ve !== 1 ? ` — VERT. EXAG. ${ve}×` : ''}` : '';
+  const detailLabel = faithful ? `Drawing-faithful — ${faithful.model.title ?? 'detail'}` : `${mod.label} — ${sub.label}`;
+  const scaleNote = faithful ? (ve !== 1 ? `VERT. EXAG. ${ve}×` : 'Not to scale: dimensions as drawn') : shown ? `Grid ${gridSpacing(shown.scene).section}' major / ${gridSpacing(shown.scene).cell}' minor${ve !== 1 ? ` — VERT. EXAG. ${ve}×` : ''}` : '';
 
   const doExport = async () => {
     const r = RESOLUTIONS.find((x) => x.id === res)!;
@@ -140,14 +179,14 @@ export default function App() {
       return;
     }
     const ctx = frame.getContext('2d')!;
-    drawTitleBlock(ctx, r.w, r.h, tb, { discipline: `${mod.label} — ${sub.label}`, scaleNote });
+    drawTitleBlock(ctx, r.w, r.h, tb, { discipline: detailLabel, scaleNote });
     const blob = await new Promise<Blob | null>((ok) => frame.toBlob(ok, 'image/png'));
     if (!blob) {
       setExportMsg('PNG encoding failed.');
       return;
     }
     const safe = (tb.project || 'civilview').replace(/[^\w-]+/g, '_').slice(0, 40);
-    const filename = `${safe}_${discipline}_${camera.preset}_${r.w}x${r.h}.png`;
+    const filename = `${safe}_${faithful ? 'faithful' : discipline}_${camera.preset}_${r.w}x${r.h}.png`;
     try {
       const downloads = (await window.claude?.use('downloads')) as { save(req: { filename: string; data: Blob }): Promise<unknown> } | null | undefined;
       if (downloads) {
@@ -191,7 +230,7 @@ export default function App() {
             <button
               key={m.id}
               onClick={() => loadPreset(m.id, m.presets[0]!.id)}
-              className={`rounded px-1 py-1.5 text-xs font-semibold ${m.id === discipline ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+              className={`rounded px-1 py-1.5 text-xs font-semibold ${m.id === discipline && !faithful ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
             >
               {m.label}
             </button>
@@ -224,6 +263,22 @@ export default function App() {
                 ))}
               </select>
             </label>
+            <label className="block text-xs text-slate-400">
+              Drawing-faithful sample
+              <select
+                className="mt-1 w-full rounded border border-slate-600 bg-slate-900 px-2 py-1.5 text-sm text-slate-100"
+                value={faithful?.sampleId ?? ''}
+                onChange={(e) => e.target.value && loadFaithfulSample(e.target.value)}
+              >
+                <option value="">— none —</option>
+                {FAITHFUL_SAMPLES.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {faithfulError && <p className="text-[11px] text-red-300">{faithfulError}</p>}
           </section>
 
           <ExtractionPanel onResult={onExtract} />
@@ -246,6 +301,10 @@ export default function App() {
             </section>
           )}
 
+          {faithful ? (
+            <FaithfulPanel model={faithful.model} warnings={faithful.warnings} />
+          ) : (
+          <>
           <div className="flex gap-1 rounded bg-slate-800 p-1 text-xs">
             {(['inputs', 'results'] as const).map((p) => (
               <button key={p} onClick={() => setPanel(p)} className={`flex-1 rounded py-1 font-semibold ${panel === p ? 'bg-slate-950 text-white' : 'text-slate-400'}`}>
@@ -291,6 +350,8 @@ export default function App() {
               </section>
             )
           )}
+          </>
+          )}
         </div>
       </aside>
 
@@ -310,6 +371,15 @@ export default function App() {
               </button>
             ))}
           </div>
+          {faithful && (
+            <div className="pointer-events-auto flex overflow-hidden rounded-md border border-slate-300 bg-white/95 text-xs shadow" role="group" aria-label="Before and after">
+              {STAGES.map((st) => (
+                <button key={st.id} onClick={() => setStage(st.id)} aria-pressed={stage === st.id} className={`px-2.5 py-1.5 font-semibold ${stage === st.id ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'}`}>
+                  {st.label}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="pointer-events-auto flex overflow-hidden rounded-md border border-slate-300 bg-white/95 text-xs shadow">
             {(
               [
@@ -393,15 +463,22 @@ export default function App() {
         )}
 
         {/* Live title block preview, mirrors the export */}
-        <TitlePreview tb={tb} discipline={`${mod.label} — ${sub.label}`} scaleNote={scaleNote} />
+        <TitlePreview tb={tb} discipline={detailLabel} scaleNote={scaleNote} />
 
         <div className="pointer-events-none absolute bottom-2 left-2 hidden flex-wrap gap-2 rounded bg-white/85 px-2 py-1 text-[10px] text-slate-700 shadow sm:flex">
-          {LEGEND.map((l) => (
-            <span key={l.key} className="flex items-center gap-1">
-              <span className="inline-block h-2.5 w-2.5 rounded-sm border border-slate-400" style={{ background: materialColor(l.key) }} />
-              {l.label}
-            </span>
-          ))}
+          {faithful
+            ? phasesShown.map((p) => (
+                <span key={p} className="flex items-center gap-1">
+                  <span className="inline-block h-2.5 w-2.5 rounded-sm border border-slate-400" style={{ background: PHASE_SWATCH[p] }} />
+                  {PHASE_LABEL[p]}
+                </span>
+              ))
+            : LEGEND.map((l) => (
+                <span key={l.key} className="flex items-center gap-1">
+                  <span className="inline-block h-2.5 w-2.5 rounded-sm border border-slate-400" style={{ background: materialColor(l.key) }} />
+                  {l.label}
+                </span>
+              ))}
         </div>
         {exportMsg && (
           <button className="absolute bottom-10 left-1/2 -translate-x-1/2 rounded bg-slate-900/90 px-3 py-1.5 text-xs text-white shadow" onClick={() => setExportMsg(null)}>
