@@ -32,7 +32,7 @@ function rectEl(id: string, u0: number, v0: number, u1: number, v1: number, phas
 }
 
 function oneView(view: Partial<View>): FaithfulModel {
-  return { views: [{ id: 'v', type: 'section', elements: [], annotations: [], dimensions: [], flags: [], callouts: [], references: [], ...view }] };
+  return { views: [{ id: 'v', type: 'section', elements: [], annotations: [], dimensions: [], flags: [], callouts: [], references: [], bars: [], levels: [], ...view }] };
 }
 
 const codes = (m: FaithfulModel) => checkModel(m).map((w) => w.code);
@@ -282,7 +282,7 @@ describe('faithful model to SceneSpec', () => {
 
   it('reports views it cannot place yet instead of guessing', () => {
     const m = golden();
-    m.views.push({ id: 'layout', type: 'elevation', elements: [], annotations: [], dimensions: [], flags: [], callouts: [], references: [] });
+    m.views.push({ id: 'layout', type: 'elevation', elements: [], annotations: [], dimensions: [], flags: [], callouts: [], references: [], bars: [], levels: [] });
     const r = toSceneSpec(m);
     expect(r.warnings.map((w) => w.code)).toEqual(['viewNotPlaced']);
     expect(r.warnings[0]!.ids).toEqual(['layout']);

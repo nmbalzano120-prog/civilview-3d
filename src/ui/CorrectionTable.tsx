@@ -104,6 +104,20 @@ export function CorrectionTable({ model, view, onChange }: { model: FaithfulMode
           ))}
         </div>
       )}
+      {view.bars.length > 0 && (
+        <div className="space-y-1">
+          <p className="font-semibold text-slate-400">Bars</p>
+          {view.bars.map((b) => (
+            <div key={b.id} className="flex items-center gap-1">
+              <CommitInput key={b.label ?? b.mark ?? ''} label={`Label of ${b.id}`} value={b.label ?? b.mark ?? ''} onCommit={(t) => (t.trim() ? onChange(rename(model, view.id, b.id, t.trim())) : false)} />
+              {phaseSelect(b.id, b.phase, false)}
+              <button className={del} aria-label={`Delete bar ${b.mark ?? b.label ?? b.id}`} onClick={() => onChange(remove(model, view.id, b.id))}>
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
       {view.flags.length > 0 && (
         <div className="space-y-1">
           <p className="font-semibold text-slate-400">Flags</p>

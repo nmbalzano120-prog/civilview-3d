@@ -36,7 +36,9 @@ export function buildChecklist(model: FaithfulModel): Checklist {
   const counts = { modeled: 0, labeled: 0, flagged: 0 };
   const problems: string[] = [];
   const elements = new Set(model.views.flatMap((v) => v.elements.map((e) => e.id)));
-  const others = new Set(model.views.flatMap((v) => [...v.annotations.map((a) => a.id), ...v.dimensions.map((d) => d.id), ...v.flags.map((f) => f.id)]));
+  const others = new Set(
+    model.views.flatMap((v) => [...v.annotations.map((a) => a.id), ...v.dimensions.map((d) => d.id), ...v.flags.map((f) => f.id), ...v.bars.map((b) => b.id), ...v.levels.map((l) => l.id)]),
+  );
   const views = model.views.map((v): ChecklistView => {
     for (const c of v.callouts) {
       counts[c.status]++;

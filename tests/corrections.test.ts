@@ -62,6 +62,15 @@ describe('correcting a dimension stretches the view along it', () => {
     expect(checkModel(m)).toEqual([]);
   });
 
+  it('moves bars and elevation labels with the stretch', () => {
+    const raw = structuredClone(gutter) as { views: Record<string, unknown>[] };
+    raw.views[0]!.bars = [{ id: 'b1', points: [[3, -0.5]] }];
+    raw.views[0]!.levels = [{ id: 'el', at: [4, 0], label: 'EL. 100.00' }];
+    const m = setDimensionValue(model(raw), V, 'top-chain', 2, 5.5);
+    expect(m.views[0]!.bars[0]!.points[0]).toEqual([3.5, -0.5]);
+    expect(m.views[0]!.levels[0]!.at).toEqual([4.5, 0]);
+  });
+
   it('leaves the original model untouched', () => {
     const m = model(gutter);
     setDimensionValue(m, V, 'top-chain', 2, 5.5);
@@ -89,6 +98,14 @@ describe('relabel, phase, delete', () => {
     expect(row.status).toBe('flagged');
     // the checklist still lists it, so nothing silently disappears
     expect(buildChecklist(m).views[0]!.rows.map((r) => r.text)).toContain('BEDDING MATERIAL ITEM 620.0801');
+  });
+
+  it('deletes and relabels a bar', () => {
+    const raw = structuredClone(gutter) as { views: Record<string, unknown>[] };
+    raw.views[0]!.bars = [{ id: 'b1', mark: '5BAG01', points: [[0.2, -1.5], [0.2, -0.2]] }];
+    const m = model(raw);
+    expect(rename(m, V, 'b1', 'Bar A').views[0]!.bars[0]!.label).toBe('Bar A');
+    expect(remove(m, V, 'b1').views[0]!.bars).toEqual([]);
   });
 
   it('deletes a dimension string or a flag', () => {

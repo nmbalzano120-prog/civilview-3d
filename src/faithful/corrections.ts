@@ -43,6 +43,8 @@ function eachPoint(v: View, f: (p: Vec2) => void, line: (axis: 0 | 1, get: () =>
     }
   }
   for (const fl of v.flags) if (fl.at) f(fl.at);
+  for (const b of v.bars) b.points.forEach(f);
+  for (const l of v.levels) f(l.at);
 }
 
 /**
@@ -88,6 +90,10 @@ export function rename(model: FaithfulModel, viewId: string, id: string, text: s
     if (a) a.label = text;
     const f = v.flags.find((x) => x.id === id);
     if (f) f.text = text;
+    const b = v.bars.find((x) => x.id === id);
+    if (b) b.label = text;
+    const l = v.levels.find((x) => x.id === id);
+    if (l) l.label = text;
   });
 }
 
@@ -97,6 +103,8 @@ export function setPhase(model: FaithfulModel, viewId: string, id: string, phase
     if (e) e.phase = phase;
     const a = v.annotations.find((x) => x.id === id);
     if (a) a.phase = phase;
+    const b = v.bars.find((x) => x.id === id);
+    if (b) b.phase = phase;
   });
 }
 
@@ -107,6 +115,8 @@ export function remove(model: FaithfulModel, viewId: string, id: string): Faithf
     v.annotations = v.annotations.filter((x) => x.id !== id);
     v.dimensions = v.dimensions.filter((x) => x.id !== id);
     v.flags = v.flags.filter((x) => x.id !== id);
+    v.bars = v.bars.filter((x) => x.id !== id);
+    v.levels = v.levels.filter((x) => x.id !== id);
   });
   for (const v of next.views)
     for (const c of v.callouts) {

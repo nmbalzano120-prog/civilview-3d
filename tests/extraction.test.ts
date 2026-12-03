@@ -26,6 +26,11 @@ describe('faithful extraction prompt', () => {
     expect(prompt).toMatch(/every piece of text on each crop/i);
   });
 
+  it('asks for bars with marks decoded from the bar list, elevations, and how two sections of one cut line up', () => {
+    for (const key of ['"bars"', '"mark"', '"decoded"', '"size"', '"spacing"', '"embedment"', '"levels"', '"self"']) expect(prompt).toContain(key);
+    expect(prompt).toMatch(/presentation only/i);
+  });
+
   it('lists every material key and says what to do when none fits', () => {
     for (const k of MATERIAL_KEYS) expect(prompt).toContain(k);
     expect(prompt).toMatch(/drawing's own material text/);

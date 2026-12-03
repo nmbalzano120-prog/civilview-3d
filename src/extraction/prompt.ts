@@ -46,6 +46,7 @@ const SHAPE = `{"model": {
     "title": "<view title as written>", "scale": "<as written, e.g. NOT TO SCALE>",
     "length": {"value": <ft>, "label": "<as written>"},            // only if the drawing states how long a section runs
     "anchor": {"ref": "<plan line or band id>", "endCut": "<plan line id>", "flip": false},   // every view after the first geometric one
+    // two sections of the same cut (existing and proposed): "anchor": {"ref": "<line id in the earlier section>", "self": "<the same line's id in this one>"}
     "elements": [{
       "id": "<id>", "name": "<name as written>", "note": "<pay item or extra callout text>",
       "material": "<material key, or the drawing's own material text>",
@@ -60,6 +61,10 @@ const SHAPE = `{"model": {
     "dimensions": [{"id": "<id>", "axis": "u" | "v" | "aligned" | "radius", "points": [[u, v], ...],
                     "values": [<ft per segment>], "labels": ["<text per segment exactly as written>"],
                     "overall": {"value": <ft>, "label": "<as written>"}, "line": <where the dimension line sits>}],
+    "bars": [{"id": "<id>", "mark": "<bar mark as written>", "label": "<callout when there is no mark>", "decoded": "<meaning from the bar list>",
+              "size": <bar size number>, "points": [[u, v], ...], "endOn": <true when every point is a separate bar seen end-on>, "spacing": {"value": <ft>, "label": "<as written>"},
+              "embedment": {"value": <ft>, "label": "<as written>"}, "phase": "..."}],
+    "levels": [{"id": "<id>", "at": [u, v], "label": "<as written, e.g. EL. 203.28>"}],
     "flags": [{"id": "<id>", "text": "<what is missing or unreadable, and where to find it>", "at": [u, v]}],
     "callouts": [{"text": "<text exactly as written>", "status": "modeled" | "labeled" | "flagged", "ids": ["<ids it became>"]}],
     "references": [{"id": "<id>", "text": "<as written, e.g. SEE NOTE 6>", "target": "<what to crop, e.g. Note 6 on ST-26>", "flag": "<id of its flag>"}]
@@ -88,7 +93,9 @@ export function buildFaithfulPrompt(modules: DisciplineModule[], notes: string, 
     '- An edge that is a circular arc: put a point on the arc, ideally its midpoint, as "arcMid" on the vertex the edge starts from.',
     '- In plan, a strip of constant width (curb, wall, backing) is a "band": "path" is the face line it is measured from, "side" is the side it lies on looking along the path, "offset" is any gap between the path and the band.',
     '- The first section, plan or elevation is the origin; put a plan first when there is one. Every later section or elevation needs "anchor": {"ref": <id of a line or band in that plan>}. A section is swept along that line: its u = 0 lies on the line and +u is to the right looking along the line\'s direction ("flip": true if it is to the left). Give "endCut": <plan line id> when the far end is cut along a plan line rather than square. An elevation is unfolded along the line: its u is the distance along it from its start. A section alone, with no plan, needs no anchor.',
-    '- An element drawn in two views keeps the same id in both.',
+    '- An element drawn in two views keeps the same id in both. Existing and proposed sections of the same cut are two views: anchor the later one to the earlier with "ref" (a line in the earlier view, such as a bearing centerline) and "self" (the same line in this view); the shared element (the stem) keeps one id.',
+    '- Reinforcing and drill-and-grout bars, for presentation only (nothing is designed or checked): one point for a bar seen end-on (a dot), the points of the bar as drawn otherwise. Give the mark as written; "decoded" only from the bar list or its legend on the crops (size, structural unit, coating, sequence), otherwise leave it out and it will be flagged. Give "spacing" and "embedment" only as written.',
+    '- "levels": every elevation written on the drawing, at the point it labels.',
     '- Dimension strings, one entry per chain as drawn: "axis" is "u", "v", "aligned" (point to point) or "radius" (first point is the centre); "points" are witness points on the drawn objects; one value and one label (the text exactly as written, e.g. "1\'-0\\" (MIN.)") per segment; "overall" when the chain has an overall dimension.',
     '- Construction lines go in "annotations". Leave "phase" off reference lines (ground line, centerlines, edges); give the phase of the work a line belongs to (a saw cut belongs to "remove").',
     '- Anything referred to but not on the crops ("SEE NOTE 6", "SEE DWG ST-45"), anything illegible, and any size or length the drawing does not give: add a flag at its location saying what is missing and where it can be found. Never put a guessed value in its place.',

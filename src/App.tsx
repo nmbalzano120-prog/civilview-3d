@@ -486,7 +486,7 @@ export default function App() {
                 ['Dims', 'dims'],
                 ['Labels', 'labels'],
                 ['Elev. tags', 'elev'],
-                ...(faithful ? ([['Phases', 'phases']] as const) : []),
+                ...(faithful ? ([['Phases', 'phases'], ['Rebar', 'rebar']] as const) : []),
               ] as const
             ).map(([label, key]) => (
               <button

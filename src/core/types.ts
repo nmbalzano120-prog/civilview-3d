@@ -66,6 +66,8 @@ export interface ExtrudeSolid {
   phase?: Phase;
   /** Id of the drawing-faithful item it came from (for highlighting). */
   ref?: string;
+  /** Layer it can be hidden with (reinforcing is its own layer, build Q18). */
+  layer?: 'rebar';
 }
 
 export interface BoxSolid {
@@ -78,6 +80,8 @@ export interface BoxSolid {
   phase?: Phase;
   /** Id of the drawing-faithful item it came from (for highlighting). */
   ref?: string;
+  /** Layer it can be hidden with (reinforcing is its own layer, build Q18). */
+  layer?: 'rebar';
 }
 
 /** Cylinder between two points (pipes, drums, posts, manhole barrels). */
@@ -92,6 +96,8 @@ export interface CylinderSolid {
   phase?: Phase;
   /** Id of the drawing-faithful item it came from (for highlighting). */
   ref?: string;
+  /** Layer it can be hidden with (reinforcing is its own layer, build Q18). */
+  layer?: 'rebar';
 }
 
 /** Rectangular beam between two points, `width` measured horizontally perpendicular, `height` vertically. */
@@ -106,6 +112,8 @@ export interface BeamSolid {
   phase?: Phase;
   /** Id of the drawing-faithful item it came from (for highlighting). */
   ref?: string;
+  /** Layer it can be hidden with (reinforcing is its own layer, build Q18). */
+  layer?: 'rebar';
 }
 
 /** A ready-made closed triangle mesh in world coordinates (swept drawing-faithful elements). */
@@ -119,6 +127,8 @@ export interface MeshSolid {
   phase?: Phase;
   /** Id of the drawing-faithful item it came from (for highlighting). */
   ref?: string;
+  /** Layer it can be hidden with (reinforcing is its own layer, build Q18). */
+  layer?: 'rebar';
 }
 
 export type Solid = ExtrudeSolid | BoxSolid | CylinderSolid | BeamSolid | MeshSolid;
@@ -144,6 +154,7 @@ export interface Tag {
   /** The phase of what it labels. Unset: always shown. */
   phase?: Phase;
   ref?: string;
+  layer?: 'rebar';
 }
 
 /** `outline`: a plan element drawn flat because the drawing gives it no height. */

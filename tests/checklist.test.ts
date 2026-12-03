@@ -89,6 +89,14 @@ describe('checklist', () => {
     expect(buildChecklist(m).problems).toEqual(['"KEYWAY" is marked modeled but links to nothing in the section (keyway).']);
   });
 
+  it('counts a callout linked to a bar or an elevation as linked', () => {
+    const m = model({ views: [{ ...base.views[0], bars: [{ id: 'b1', mark: '5BAG01', points: [[0.2, 0], [0.2, 3]] }], levels: [{ id: 'el', at: [0, 3], label: 'EL. 100.00' }], callouts: [
+      { text: '5BAG01', status: 'labeled', ids: ['b1'] },
+      { text: 'EL. 100.00', status: 'labeled', ids: ['el'] },
+    ] }] });
+    expect(buildChecklist(m).problems).toEqual([]);
+  });
+
   it('reports a callout marked modeled that points at a label or flag', () => {
     const m = model(base);
     m.views[0]!.callouts[1]!.status = 'modeled';

@@ -1,0 +1,1523 @@
+{
+  "title": "ST-26 Proposed backwall sections (south abutment)",
+  "views": [
+    {
+      "id": "existing-south",
+      "type": "section",
+      "image": 1,
+      "title": "EXISTING SOUTH ABUTMENT BACKWALL SECTION",
+      "elements": [
+        {
+          "id": "ex-stem",
+          "name": "Existing abutment stem",
+          "material": "concrete",
+          "phase": "existing",
+          "outline": [
+            {
+              "at": [
+                -3.0,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                0.83,
+                0
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                0.83,
+                -0.18
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                1.666667,
+                -0.18
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                1.666667,
+                -2.03
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                -3.0,
+                -2.03
+              ],
+              "conf": "scaled"
+            }
+          ]
+        },
+        {
+          "id": "ex-backwall",
+          "name": "Existing backwall",
+          "note": "ITEM 580.01 REMOVAL OF STRUCTURAL CONCRETE",
+          "material": "concrete",
+          "phase": "remove",
+          "outline": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                0.83,
+                0
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                0.83,
+                -0.18
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                1.666667,
+                -0.18
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                1.666667,
+                6.18
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                0,
+                6.18
+              ],
+              "conf": "labeled"
+            }
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "id": "cl-brg-ex",
+          "kind": "centerline",
+          "label": "℄ bearings",
+          "path": [
+            {
+              "at": [
+                -1.333333,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                -1.333333,
+                2.0
+              ],
+              "conf": "scaled"
+            }
+          ]
+        },
+        {
+          "id": "saw-ex",
+          "kind": "sawCut",
+          "label": "Saw cut line (typ.)",
+          "phase": "remove",
+          "path": [
+            {
+              "at": [
+                0.83,
+                0
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                0.83,
+                -0.18
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                1.666667,
+                -0.18
+              ],
+              "conf": "labeled"
+            }
+          ]
+        }
+      ],
+      "bars": [
+        {
+          "id": "ex-h",
+          "label": "Existing #6 horizontal bars",
+          "size": 6,
+          "phase": "remove",
+          "endOn": true,
+          "points": [
+            [
+              0.21,
+              6.14
+            ],
+            [
+              0.21,
+              5.51
+            ],
+            [
+              0.21,
+              4.88
+            ],
+            [
+              0.21,
+              4.25
+            ],
+            [
+              0.21,
+              3.62
+            ],
+            [
+              0.21,
+              2.99
+            ],
+            [
+              0.21,
+              2.36
+            ],
+            [
+              0.21,
+              1.73
+            ],
+            [
+              0.21,
+              1.1
+            ],
+            [
+              0.21,
+              0.47
+            ],
+            [
+              1.44,
+              6.14
+            ],
+            [
+              1.44,
+              5.51
+            ],
+            [
+              1.44,
+              4.88
+            ],
+            [
+              1.44,
+              4.25
+            ],
+            [
+              1.44,
+              3.62
+            ],
+            [
+              1.44,
+              2.99
+            ],
+            [
+              1.44,
+              2.36
+            ],
+            [
+              1.44,
+              1.73
+            ],
+            [
+              1.44,
+              1.1
+            ],
+            [
+              1.44,
+              0.47
+            ]
+          ]
+        },
+        {
+          "id": "ex-vf-wall",
+          "label": "Existing #6 vertical bars (cut at top of stem)",
+          "size": 6,
+          "phase": "remove",
+          "points": [
+            [
+              0.135,
+              0
+            ],
+            [
+              0.135,
+              6.1
+            ]
+          ]
+        },
+        {
+          "id": "ex-vr-wall",
+          "label": "Existing #6 vertical bars (cut at top of stem)",
+          "size": 6,
+          "phase": "remove",
+          "points": [
+            [
+              1.53,
+              0
+            ],
+            [
+              1.53,
+              6.1
+            ]
+          ]
+        },
+        {
+          "id": "ex-vf-stem",
+          "label": "Existing #6 vertical bars, left in the stem",
+          "size": 6,
+          "phase": "existing",
+          "points": [
+            [
+              0.135,
+              -1.13
+            ],
+            [
+              0.135,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "ex-vr-stem",
+          "label": "Existing #6 vertical bars, left in the stem",
+          "size": 6,
+          "phase": "existing",
+          "points": [
+            [
+              1.53,
+              -1.13
+            ],
+            [
+              1.53,
+              -0.18
+            ]
+          ]
+        }
+      ],
+      "levels": [
+        {
+          "id": "lv-top",
+          "at": [
+            0,
+            6.18
+          ],
+          "label": "EL. 203.28 SOUTH ABUTMENT"
+        },
+        {
+          "id": "lv-seat",
+          "at": [
+            -3.0,
+            0
+          ],
+          "label": "EL. 197.10 SOUTH ABUTMENT"
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "ex-bw-w",
+          "axis": "u",
+          "line": 6.73,
+          "points": [
+            [
+              0,
+              6.18
+            ],
+            [
+              1.666667,
+              6.18
+            ]
+          ],
+          "values": [
+            1.666667
+          ],
+          "labels": [
+            "1'-8\""
+          ]
+        },
+        {
+          "id": "ex-seat",
+          "axis": "u",
+          "line": 1.3,
+          "points": [
+            [
+              -3.0,
+              0
+            ],
+            [
+              -1.333333,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "values": [
+            1.666667,
+            1.333333
+          ],
+          "labels": [
+            "1'-8\"",
+            "1'-4\""
+          ]
+        }
+      ],
+      "callouts": [
+        {
+          "text": "EL. 203.28 SOUTH ABUTMENT",
+          "status": "labeled",
+          "ids": [
+            "lv-top"
+          ]
+        },
+        {
+          "text": "EL. 197.10 SOUTH ABUTMENT",
+          "status": "labeled",
+          "ids": [
+            "lv-seat"
+          ]
+        },
+        {
+          "text": "1'-8\"",
+          "status": "labeled",
+          "ids": [
+            "ex-bw-w"
+          ]
+        },
+        {
+          "text": "1'-8\" 1'-4\"",
+          "status": "labeled",
+          "ids": [
+            "ex-seat"
+          ]
+        },
+        {
+          "text": "℄ BEARINGS",
+          "status": "labeled",
+          "ids": [
+            "cl-brg-ex"
+          ]
+        },
+        {
+          "text": "EXISTING #6 HORIZONTAL BARS",
+          "status": "labeled",
+          "ids": [
+            "ex-h"
+          ]
+        },
+        {
+          "text": "EXISTING #6 VERTICAL BARS CUT AT TOP OF STEM",
+          "status": "labeled",
+          "ids": [
+            "ex-vf-wall",
+            "ex-vr-wall",
+            "ex-vf-stem",
+            "ex-vr-stem"
+          ]
+        },
+        {
+          "text": "SAW CUT LINE (TYP.)",
+          "status": "labeled",
+          "ids": [
+            "saw-ex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "proposed",
+      "type": "section",
+      "image": 2,
+      "title": "PROPOSED ABUTMENT BACKWALL SECTION (SECTION A-A / SECTION B-B)",
+      "anchor": {
+        "ref": "cl-brg-ex",
+        "self": "cl-brg-pr"
+      },
+      "elements": [
+        {
+          "id": "ex-stem",
+          "name": "Existing abutment stem",
+          "material": "concrete",
+          "phase": "existing",
+          "outline": [
+            {
+              "at": [
+                -3.666667,
+                -2.73
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                1.0,
+                -2.73
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                1.0,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                -3.666667,
+                0
+              ],
+              "conf": "labeled"
+            }
+          ]
+        },
+        {
+          "id": "new-backwall",
+          "name": "Replaced abutment backwall",
+          "note": "ITEM 555.09",
+          "material": "concreteNew",
+          "phase": "new",
+          "outline": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                0.3,
+                0
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                0.3,
+                0.29
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                0.67,
+                0.29
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                0.67,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                1.0,
+                0
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                1.0,
+                6.3
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                0,
+                6.3
+              ],
+              "conf": "scaled"
+            }
+          ]
+        },
+        {
+          "id": "pedestal",
+          "name": "New pedestal",
+          "note": "SEE NOTE 3",
+          "material": "concreteNew",
+          "phase": "new",
+          "outline": [
+            {
+              "at": [
+                -3.666667,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                0,
+                0
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                0,
+                1.98
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                -3.666667,
+                1.98
+              ],
+              "conf": "scaled"
+            }
+          ]
+        },
+        {
+          "id": "deck-slab",
+          "name": "Concrete deck slab",
+          "material": "concrete",
+          "phase": "existing",
+          "continues": "start",
+          "outline": [
+            {
+              "at": [
+                -4.25,
+                6.508333
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                -0.49,
+                6.508333
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                -0.25,
+                6.3
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                0.5,
+                6.3
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                0.5,
+                7.3
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                -4.25,
+                7.3
+              ],
+              "conf": "labeled"
+            }
+          ]
+        },
+        {
+          "id": "approach-slab",
+          "name": "New approach slab",
+          "material": "concreteNew",
+          "phase": "new",
+          "continues": "end",
+          "outline": [
+            {
+              "at": [
+                0.5,
+                6.3
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                3.08,
+                6.3
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                3.08,
+                7.3
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                0.5,
+                7.3
+              ],
+              "conf": "labeled"
+            }
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "id": "cl-brg-pr",
+          "kind": "centerline",
+          "label": "℄ expansion bearings",
+          "path": [
+            {
+              "at": [
+                -2.0,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                -2.0,
+                3.3
+              ],
+              "conf": "scaled"
+            }
+          ]
+        },
+        {
+          "id": "cj",
+          "kind": "constructionJoint",
+          "label": "℄ formed construction joint",
+          "path": [
+            {
+              "at": [
+                0.5,
+                6.3
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                0.5,
+                7.3
+              ],
+              "conf": "labeled"
+            }
+          ]
+        },
+        {
+          "id": "strip",
+          "kind": "other",
+          "label": "Hatched strip at the slab underside (not labeled here)",
+          "phase": "new",
+          "path": [
+            {
+              "at": [
+                -0.25,
+                6.34
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                1.37,
+                6.34
+              ],
+              "conf": "scaled"
+            }
+          ]
+        },
+        {
+          "id": "saw-pr",
+          "kind": "sawCut",
+          "label": "Saw cut line (typ.)",
+          "phase": "remove",
+          "path": [
+            {
+              "at": [
+                1.0,
+                0.05
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                1.0,
+                -0.18
+              ],
+              "conf": "scaled"
+            }
+          ]
+        },
+        {
+          "id": "waterstop",
+          "kind": "waterstop",
+          "label": "Type \"D\" waterstop",
+          "path": [
+            {
+              "at": [
+                0.97,
+                0.05
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                0.97,
+                0.2
+              ],
+              "conf": "scaled"
+            }
+          ]
+        }
+      ],
+      "bars": [
+        {
+          "id": "b-4bag03",
+          "mark": "4BAG03",
+          "size": 4,
+          "decoded": "#4, Begin Abutment (south), galvanized, seq. 03 (north abutment: 4EAG03)",
+          "spacing": {
+            "value": 1.0,
+            "label": "1-0\""
+          },
+          "points": [
+            [
+              0.11,
+              5.12
+            ],
+            [
+              0.11,
+              6.12
+            ],
+            [
+              0.87,
+              6.12
+            ],
+            [
+              0.87,
+              5.12
+            ]
+          ]
+        },
+        {
+          "id": "b-5bag01",
+          "mark": "5BAG01",
+          "size": 5,
+          "decoded": "#5, Begin Abutment (south), galvanized, seq. 01 (north abutment: 5EAG01)",
+          "spacing": {
+            "value": 0.75,
+            "label": "0-9\""
+          },
+          "points": [
+            [
+              0.18,
+              0
+            ],
+            [
+              0.18,
+              6.12
+            ]
+          ]
+        },
+        {
+          "id": "b-5bag04",
+          "mark": "5BAG04",
+          "size": 5,
+          "decoded": "#5, Begin Abutment (south), galvanized, seq. 04 (north abutment: 5EAG04)",
+          "endOn": true,
+          "spacing": {
+            "value": 1.0,
+            "label": "1'-0\""
+          },
+          "points": [
+            [
+              0.3,
+              6.03
+            ],
+            [
+              0.3,
+              5.02
+            ],
+            [
+              0.3,
+              4.02
+            ],
+            [
+              0.3,
+              3.02
+            ],
+            [
+              0.3,
+              2.03
+            ],
+            [
+              0.3,
+              1.03
+            ],
+            [
+              0.7,
+              6.03
+            ],
+            [
+              0.7,
+              5.02
+            ],
+            [
+              0.7,
+              4.02
+            ],
+            [
+              0.7,
+              3.02
+            ],
+            [
+              0.7,
+              2.03
+            ],
+            [
+              0.7,
+              1.03
+            ]
+          ]
+        },
+        {
+          "id": "b-7bag02",
+          "mark": "7BAG02",
+          "size": 7,
+          "decoded": "#7, Begin Abutment (south), galvanized, seq. 02 (north abutment: 7EAG02)",
+          "spacing": {
+            "value": 1.0,
+            "label": "1'-0\""
+          },
+          "points": [
+            [
+              0.8,
+              0
+            ],
+            [
+              0.8,
+              6.12
+            ]
+          ]
+        },
+        {
+          "id": "dg-front",
+          "label": "Drill and grout vertical bars (ITEM 586.0201)",
+          "embedment": {
+            "value": 1.75,
+            "label": "1'-9\" (TYP.)"
+          },
+          "points": [
+            [
+              0.18,
+              0
+            ],
+            [
+              0.18,
+              -1.75
+            ]
+          ]
+        },
+        {
+          "id": "dg-rear",
+          "label": "Drill and grout vertical bars with pullout test (ITEM 586.0301)",
+          "embedment": {
+            "value": 1.75,
+            "label": "1'-9\" (TYP.)"
+          },
+          "points": [
+            [
+              0.8,
+              0
+            ],
+            [
+              0.8,
+              -1.75
+            ]
+          ]
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "cj-66",
+          "axis": "u",
+          "line": 7.75,
+          "points": [
+            [
+              0,
+              6.3
+            ],
+            [
+              0.5,
+              6.3
+            ],
+            [
+              1.0,
+              6.3
+            ]
+          ],
+          "values": [
+            0.5,
+            0.5
+          ],
+          "labels": [
+            "6\"",
+            "6\""
+          ]
+        },
+        {
+          "id": "taper-3",
+          "axis": "u",
+          "line": 6.9,
+          "points": [
+            [
+              -0.25,
+              6.3
+            ],
+            [
+              0,
+              6.3
+            ]
+          ],
+          "values": [
+            0.25
+          ],
+          "labels": [
+            "3\""
+          ]
+        },
+        {
+          "id": "deck-95",
+          "axis": "v",
+          "line": -4.0,
+          "points": [
+            [
+              -3.6,
+              6.508333
+            ],
+            [
+              -3.6,
+              7.3
+            ]
+          ],
+          "values": [
+            0.791667
+          ],
+          "labels": [
+            "9½\""
+          ]
+        },
+        {
+          "id": "deck-25",
+          "axis": "v",
+          "line": -1.2,
+          "points": [
+            [
+              -0.49,
+              6.508333
+            ],
+            [
+              -0.25,
+              6.3
+            ]
+          ],
+          "values": [
+            0.208333
+          ],
+          "labels": [
+            "2½\""
+          ]
+        },
+        {
+          "id": "slab-1",
+          "axis": "v",
+          "line": 3.4,
+          "points": [
+            [
+              3.0,
+              6.3
+            ],
+            [
+              3.0,
+              7.3
+            ]
+          ],
+          "values": [
+            1.0
+          ],
+          "labels": [
+            "1'-0\""
+          ]
+        },
+        {
+          "id": "bw-1",
+          "axis": "u",
+          "line": 3.6,
+          "points": [
+            [
+              0,
+              3.32
+            ],
+            [
+              1.0,
+              3.32
+            ]
+          ],
+          "values": [
+            1.0
+          ],
+          "labels": [
+            "1'-0\""
+          ]
+        },
+        {
+          "id": "ped-dims",
+          "axis": "u",
+          "line": 2.75,
+          "points": [
+            [
+              -3.666667,
+              1.98
+            ],
+            [
+              -2.0,
+              1.98
+            ],
+            [
+              0,
+              1.98
+            ]
+          ],
+          "values": [
+            1.666667,
+            2.0
+          ],
+          "labels": [
+            "1'-8\"",
+            "2'-0\""
+          ]
+        },
+        {
+          "id": "dg-emb",
+          "axis": "v",
+          "line": -0.6,
+          "points": [
+            [
+              0.18,
+              0
+            ],
+            [
+              0.18,
+              -1.75
+            ]
+          ],
+          "values": [
+            1.75
+          ],
+          "labels": [
+            "1'-9\" (TYP.)"
+          ]
+        }
+      ],
+      "flags": [
+        {
+          "id": "st45",
+          "at": [
+            0.5,
+            6.95
+          ],
+          "text": "The slab ends, backwall top and the hatched strip inside the dashed box are detailed on DWG ST-45 (jointless abutment, Note 6); the strip isn't labeled on this sheet."
+        },
+        {
+          "id": "keyway",
+          "at": [
+            0.48,
+            0.5
+          ],
+          "text": "Keyway: drawn here about 4\" wide and 3 1/2\" deep (scaled); its dimensions are in the keyway detail on this sheet."
+        },
+        {
+          "id": "pedestal-flag",
+          "at": [
+            -1.8,
+            1.0
+          ],
+          "text": "New pedestal: its height and details are on DWG ST-23 to ST-25 (Note 3); the height here is scaled."
+        },
+        {
+          "id": "waterstop-flag",
+          "at": [
+            1.15,
+            0.3
+          ],
+          "text": "Type \"D\" waterstop: its size is in the Type D waterstop detail on this sheet, so it is drawn as a line."
+        },
+        {
+          "id": "deck-phase",
+          "at": [
+            -2.6,
+            6.95
+          ],
+          "text": "Concrete deck slab: the sheet doesn't say whether it is existing or new; shown as existing."
+        },
+        {
+          "id": "emb-note",
+          "at": [
+            0.5,
+            -1.0
+          ],
+          "text": "The 1'-9\" drill-and-grout embedment is for estimating only; the contractor's engineer sets the development length (Note 7)."
+        }
+      ],
+      "references": [
+        {
+          "id": "ref-st45",
+          "text": "SEE NOTE 6",
+          "target": "Jointless abutment detail, DWG ST-45",
+          "flag": "st45"
+        },
+        {
+          "id": "ref-keyway",
+          "text": "SEE KEYWAY DETAIL",
+          "target": "Keyway detail on ST-26",
+          "flag": "keyway"
+        },
+        {
+          "id": "ref-pedestal",
+          "text": "NEW PEDESTAL (SEE NOTE 3)",
+          "target": "Pedestal details, DWG ST-23 to ST-25",
+          "flag": "pedestal-flag"
+        },
+        {
+          "id": "ref-waterstop",
+          "text": "TYPE \"D\" WATERSTOP",
+          "target": "Type D waterstop detail on ST-26",
+          "flag": "waterstop-flag"
+        }
+      ],
+      "callouts": [
+        {
+          "text": "℄ FORMED CONSTRUCTION JOINT",
+          "status": "labeled",
+          "ids": [
+            "cj"
+          ]
+        },
+        {
+          "text": "CONCRETE DECK SLAB",
+          "status": "modeled",
+          "ids": [
+            "deck-slab",
+            "deck-phase"
+          ]
+        },
+        {
+          "text": "BRIDGE BEGINS/ENDS TOP OF FINISHED ROADWAY EL. VARIES",
+          "status": "labeled",
+          "ids": [
+            "cj"
+          ]
+        },
+        {
+          "text": "NEW APPROACH SLAB",
+          "status": "modeled",
+          "ids": [
+            "approach-slab"
+          ]
+        },
+        {
+          "text": "6\" 6\"",
+          "status": "labeled",
+          "ids": [
+            "cj-66"
+          ]
+        },
+        {
+          "text": "3\"",
+          "status": "labeled",
+          "ids": [
+            "taper-3"
+          ]
+        },
+        {
+          "text": "9½\"",
+          "status": "labeled",
+          "ids": [
+            "deck-95"
+          ]
+        },
+        {
+          "text": "2½\"",
+          "status": "labeled",
+          "ids": [
+            "deck-25"
+          ]
+        },
+        {
+          "text": "1'-0\"",
+          "status": "labeled",
+          "ids": [
+            "slab-1"
+          ]
+        },
+        {
+          "text": "SEE NOTE 6",
+          "status": "flagged",
+          "ids": [
+            "st45"
+          ]
+        },
+        {
+          "text": "4BAG03 @ 1-0\" (SOUTH ABUTMENT) 4EAG03 @ 1-0\" (NORTH ABUTMENT)",
+          "status": "labeled",
+          "ids": [
+            "b-4bag03"
+          ]
+        },
+        {
+          "text": "5BAG01 @ 0-9\" (SOUTH ABUTMENT) 5EAG01 @ 0-9\" (NORTH ABUTMENT)",
+          "status": "labeled",
+          "ids": [
+            "b-5bag01"
+          ]
+        },
+        {
+          "text": "5BAG04 @ 1'-0\" (SOUTH ABUTMENT) 5EAG04 @ 1-0\" (NORTH ABUTMENT)",
+          "status": "labeled",
+          "ids": [
+            "b-5bag04"
+          ]
+        },
+        {
+          "text": "REPLACED ABUTMENT BACKWALL ITEM 555.09",
+          "status": "modeled",
+          "ids": [
+            "new-backwall"
+          ]
+        },
+        {
+          "text": "1'-0\"",
+          "status": "labeled",
+          "ids": [
+            "bw-1"
+          ]
+        },
+        {
+          "text": "℄ EXPANSION BEARINGS",
+          "status": "labeled",
+          "ids": [
+            "cl-brg-pr"
+          ]
+        },
+        {
+          "text": "1'-8\" 2'-0\"",
+          "status": "labeled",
+          "ids": [
+            "ped-dims"
+          ]
+        },
+        {
+          "text": "NEW PEDESTAL (SEE NOTE 3)",
+          "status": "modeled",
+          "ids": [
+            "pedestal",
+            "pedestal-flag"
+          ]
+        },
+        {
+          "text": "7BAG02 @ 1'-0\" (SOUTH ABUTMENT) 7EAG02 @ 1'-0\" (NORTH ABUTMENT)",
+          "status": "labeled",
+          "ids": [
+            "b-7bag02"
+          ]
+        },
+        {
+          "text": "SEE KEYWAY DETAIL",
+          "status": "flagged",
+          "ids": [
+            "keyway",
+            "new-backwall"
+          ]
+        },
+        {
+          "text": "SAW CUT LINE (TYP.)",
+          "status": "labeled",
+          "ids": [
+            "saw-pr"
+          ]
+        },
+        {
+          "text": "TYPE \"D\" WATERSTOP",
+          "status": "flagged",
+          "ids": [
+            "waterstop",
+            "waterstop-flag"
+          ]
+        },
+        {
+          "text": "DRILL AND GROUT VERTICAL BARS WITH PULLOUT TEST (ITEM 586.0301) SEE NOTE 4 & NOTE 7",
+          "status": "labeled",
+          "ids": [
+            "dg-rear"
+          ]
+        },
+        {
+          "text": "1'-9\" (TYP.)",
+          "status": "labeled",
+          "ids": [
+            "dg-emb"
+          ]
+        },
+        {
+          "text": "DRILL AND GROUT VERTICAL BARS (ITEM 586.0201)",
+          "status": "labeled",
+          "ids": [
+            "dg-front"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "type": "notes",
+      "image": 3,
+      "title": "NOTES and LEGEND",
+      "flags": [
+        {
+          "id": "note2",
+          "text": "Abutment reinforcing plans and elevations are on DWG ST-15 and ST-21 (Note 2), not on these crops."
+        }
+      ],
+      "references": [
+        {
+          "id": "ref-note2",
+          "text": "SEE DWG. ST-15, ST-21",
+          "target": "Abutment reinforcing plans and elevations, DWG ST-15 and ST-21",
+          "flag": "note2"
+        }
+      ],
+      "callouts": [
+        {
+          "text": "1. ALL REINFORCEMENT SHOWN TO BE PAID FOR UNDER ITEM 556.0203 - GALVANIZED BAR REINFORCEMENT FOR STRUCTURES UNLESS OTHERWISE NOTED.",
+          "status": "labeled",
+          "ids": [
+            "b-4bag03",
+            "b-5bag01",
+            "b-5bag04",
+            "b-7bag02"
+          ]
+        },
+        {
+          "text": "2. FOR ABUTMENT REINFORCING PLANS AND ELEVATIONS, SEE DWG. ST-15, ST-21.",
+          "status": "flagged",
+          "ids": [
+            "note2"
+          ]
+        },
+        {
+          "text": "3. FOR NEW PEDESTAL DETAILS AND ELEVATIONS, SEE DWG. ST-23, ST-24, ST-25.",
+          "status": "flagged",
+          "ids": [
+            "pedestal-flag"
+          ]
+        },
+        {
+          "text": "4. NEW DRILL AND GROUT VERTICAL REINFORCEMENT AT REAR FACE SHALL BE PLACED BETWEEN EXISTING VERTICAL BARS.",
+          "status": "labeled",
+          "ids": [
+            "dg-rear"
+          ]
+        },
+        {
+          "text": "5. ALL REINFORCEMENT SHALL HAVE 2\" COVER UNLESS OTHERWISE NOTED.",
+          "status": "labeled",
+          "ids": [
+            "b-5bag01",
+            "b-7bag02"
+          ]
+        },
+        {
+          "text": "6. SEE JOINTLESS ABUTMENT DETAIL ON DWG. ST-45.",
+          "status": "flagged",
+          "ids": [
+            "st45"
+          ]
+        },
+        {
+          "text": "7. THE EMBEDMENT DEPTH SHOWN IN THE PLANS FOR DRILLING AND GROUTING IS FOR ESTIMATING PURPOSES ONLY. ...",
+          "status": "flagged",
+          "ids": [
+            "emb-note"
+          ]
+        },
+        {
+          "text": "LEGEND: ITEM 580.01 REMOVAL OF STRUCTURAL CONCRETE",
+          "status": "modeled",
+          "ids": [
+            "ex-backwall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bar-legend",
+      "type": "barList",
+      "image": 4,
+      "title": "EXPLANATION OF BAR MARK (ST-61)",
+      "callouts": [
+        {
+          "text": "THE FIRST CHARACTER (NUMBER) INDICATES BAR SIZE. THE SECOND CHARACTER (ALPHABET) INDICATES STRUCTURAL UNIT. THE FOURTH CHARACTER 'G' DENOTES GALVANIZED REBAR. THE FIFTH CHARACTER (NUMBER) DENOTES SEQUENTIAL LISTING OF BAR MARKS.",
+          "status": "labeled",
+          "ids": [
+            "b-4bag03",
+            "b-5bag01",
+            "b-5bag04",
+            "b-7bag02"
+          ]
+        },
+        {
+          "text": "BA - BEGIN ABUTMENT (SOUTH ABUTMENT)",
+          "status": "labeled",
+          "ids": [
+            "b-4bag03",
+            "b-5bag01",
+            "b-5bag04",
+            "b-7bag02"
+          ]
+        },
+        {
+          "text": "EA - END ABUTMENT (NORTH ABUTMENT)",
+          "status": "labeled",
+          "ids": [
+            "b-4bag03",
+            "b-5bag01",
+            "b-5bag04",
+            "b-7bag02"
+          ]
+        }
+      ]
+    }
+  ]
+}

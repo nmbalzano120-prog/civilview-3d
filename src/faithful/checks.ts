@@ -109,7 +109,7 @@ function checkView(view: View): FaithfulWarning[] {
     }
   }
   const outlines = [...polys.values()];
-  const paths = view.annotations.map((a) => tessellate(a.path, false));
+  const paths = [...view.annotations.map((a) => tessellate(a.path, false)), ...view.bars.filter((b) => !b.endOn && b.points.length > 1).map((b) => b.points)];
   for (const d of view.dimensions) out.push(...checkDimension(d, outlines, paths));
   return out;
 }

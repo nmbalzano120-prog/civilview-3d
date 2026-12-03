@@ -143,16 +143,54 @@ function annotationLabel(a: Annotation): string {
 
 // ---------------------------------------------------------------- standalone section (no plan)
 
-function standaloneSection(out: Out, view: View) {
-  const L = view.length?.value ?? TYPICAL_SLICE_FT;
-  const at = (x: number, [u, v]: Vec2): Vec3 => [x, v, u];
+/** Bar diameter in feet from its size number (#5 = 5/8"). An unstated size is drawn as #4 and flagged. */
+const barRadius = (size: number | undefined) => (size ?? 4) / 8 / 2 / 12;
+
+function addBars(out: Out, view: View, L: number, at: (x: number, p: Vec2) => Vec3) {
+  for (const b of view.bars) {
+    const name = b.mark ?? b.label ?? 'Bar';
+    const base = { kind: 'cylinder' as const, radius: barRadius(b.size), material: 'steel' as const, name, phase: b.phase, ref: b.id, layer: 'rebar' as const, segments: 10 };
+    if (b.endOn || b.points.length === 1) {
+      // seen end-on: each dot is a bar along the whole length
+      for (const p of b.points) out.solids.push({ ...base, start: at(0, p), end: at(L, p) });
+    } else {
+      const xs: number[] = [];
+      if (b.spacing) for (let k = 0; b.spacing.value * (k + 0.5) < L; k++) xs.push(round6(b.spacing.value * (k + 0.5)));
+      else xs.push(L / 2);
+      for (const x of xs) for (let i = 0; i + 1 < b.points.length; i++) out.solids.push({ ...base, start: at(x, b.points[i]!), end: at(x, b.points[i + 1]!) });
+    }
+    const text = `${name}${b.spacing ? ` @ ${b.spacing.label}` : ''}${b.decoded ? ` — ${b.decoded}` : ''}`;
+    const p0 = b.points[0]!;
+    out.tags.push({ at: at(0, p0), text, kind: 'note', phase: b.phase, ref: b.id, layer: 'rebar' });
+    const missing = [...(!b.endOn && b.points.length > 1 && !b.spacing ? ['spacing not shown'] : []), ...(b.size === undefined ? ['size not shown (drawn as #4)'] : [])];
+    if (missing.length) out.tags.push({ at: at(L / 2, p0), text: flagText(`${name}: ${missing.join('; ')}.`), kind: 'flag', ref: b.id, layer: 'rebar' });
+    if (b.mark && !b.decoded) out.tags.push({ at: at(L / 2, p0), text: flagText(`${b.mark}: not decoded; add the bar list (or its legend) as a crop.`), kind: 'flag', ref: b.id, layer: 'rebar' });
+  }
+}
+
+const round6 = (x: number) => Math.round(x * 1e6) / 1e6;
+
+/**
+ * A section extruded on its own (no plan). Several sections of the same cut share the extrusion,
+ * each shifted by its anchor offset; an element already drawn by an earlier one is not drawn again.
+ */
+function standaloneSection(out: Out, view: View, opts: { offset: Vec2; drawn: Set<string>; L: number; first: boolean }) {
+  const { L } = opts;
+  const [du, dv] = opts.offset;
+  const sh = ([u, v]: Vec2): Vec2 => [round6(u + du), round6(v + dv)];
+  const at = (x: number, p: Vec2): Vec3 => {
+    const [u, v] = sh(p);
+    return [x, v, u];
+  };
   const polys: Vec2[][] = [];
   for (const el of view.elements) {
-    const profile = elementPolygon(el);
-    polys.push(profile);
+    const own = elementPolygon(el);
+    polys.push(own);
+    if (opts.drawn.has(el.id)) continue;
+    opts.drawn.add(el.id);
     const material = materialKey(el.material);
-    out.solids.push({ kind: 'extrude', profile, x0: 0, x1: L, material, name: el.name, phase: el.phase, ref: el.id } satisfies ExtrudeSolid);
-    out.tags.push({ at: at(0, labelPoint(profile)), text: elementText(el, material), kind: 'note', phase: el.phase, ref: el.id });
+    out.solids.push({ kind: 'extrude', profile: own.map(sh), x0: 0, x1: L, material, name: el.name, phase: el.phase, ref: el.id } satisfies ExtrudeSolid);
+    out.tags.push({ at: at(0, labelPoint(own)), text: elementText(el, material), kind: 'note', phase: el.phase, ref: el.id });
   }
   for (const a of view.annotations) {
     const pts = tessellate(a.path, false);
@@ -162,13 +200,15 @@ function standaloneSection(out: Out, view: View) {
     const label = annotationLabel(a);
     if (label) out.tags.push({ at: at(0, pts[0]!), text: label, kind: 'note', phase: a.phase, ref: a.id });
   }
+  addBars(out, view, L, at);
+  for (const lv of view.levels) out.tags.push({ at: at(0, lv.at), text: lv.label, kind: 'elev', ref: lv.id });
   const frame: Frame = { at: (p) => at(0, p), uDir: () => [0, 0, 1], vDir: [0, 1, 0] };
   addDims(out, view, frame, polys);
-  const all = polys.flat();
+  const all = polys.flat().map(sh);
   const vMax = Math.max(0, ...all.map((p) => p[1]));
   const us = all.map((p) => p[0]);
   const cu = us.length ? (Math.min(...us) + Math.max(...us)) / 2 : 0;
-  if (!view.length) out.tags.push({ at: [L / 2, vMax + 0.6, cu], text: TYPICAL_SLICE_LABEL, kind: 'note' });
+  if (opts.first && !view.length) out.tags.push({ at: [L / 2, vMax + 0.6, cu], text: TYPICAL_SLICE_LABEL, kind: 'note' });
   addFlags(out, view, frame, [0, vMax + 1, cu]);
 }
 
@@ -353,16 +393,21 @@ function unfolded(out: Out, view: View, p: Placement & { kind: 'unfolded' }) {
 export function toSceneSpec(model: FaithfulModel): { scene: SceneSpec; warnings: FaithfulWarning[] } {
   const { placements, warnings } = placeViews(model);
   const out: Out = { solids: [], tags: [], dims: [], lines: [], warnings };
+  const drawn = new Set<string>();
   for (const view of model.views) {
     const p = placements.get(view.id);
     if (!p) continue;
-    if (p.kind === 'standalone') standaloneSection(out, view);
+    if (p.kind === 'standalone' || p.kind === 'aligned') {
+      const base = model.views.find((v) => v.id === (p.kind === 'aligned' ? p.baseId : view.id))!;
+      // sections of one cut share one length: the base section's stated length, else the typical slice
+      standaloneSection(out, view, { offset: p.kind === 'aligned' ? p.offset : [0, 0], drawn, L: base.length?.value ?? TYPICAL_SLICE_FT, first: p.kind === 'standalone' });
+    }
     else if (p.kind === 'plan') plan(out, view, model, placements);
     else if (p.kind === 'swept') {
       const planView = model.views.find((v) => v.id === p.planId);
       const cut = planView?.annotations.find((a) => a.id === view.anchor?.endCut);
       sweptSection(out, view, p, cut ? (cut.label ?? 'the end line') : 'the end line');
-    } else unfolded(out, view, p);
+    } else if (p.kind === 'unfolded') unfolded(out, view, p);
   }
 
   const extra: Vec3[] = [

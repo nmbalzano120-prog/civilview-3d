@@ -14,9 +14,11 @@ export interface Layers {
   labels: boolean;
   /** Phase styling (muted existing, hatched removal, orange temporary); off draws every solid in its material. */
   phases: boolean;
+  /** Reinforcing and drill-and-grout bars, with their labels. */
+  rebar: boolean;
 }
 
-export const ALL_LAYERS: Layers = { dims: true, elev: true, labels: true, phases: true };
+export const ALL_LAYERS: Layers = { dims: true, elev: true, labels: true, phases: true, rebar: true };
 import { labelTexture, type LabelStyle } from './labels';
 
 const EXTRUDE_TO_LOCAL = (x1: number) => new THREE.Matrix4().set(0, 0, -1, x1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1);
@@ -213,13 +215,13 @@ export function SceneView({
   onPick?: (ref: string | null) => void;
 }) {
   const lit = (ref?: string) => !!ref && !!highlight?.has(ref);
-  const tagShown = (t: Tag) => (t.kind === 'elev' ? layers.elev : layers.labels);
+  const tagShown = (t: Tag) => (t.layer === 'rebar' && !layers.rebar ? false : t.kind === 'elev' ? layers.elev : layers.labels);
   const { min, max } = scene.bounds;
   const extent = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
   const unit = Math.max(0.15, Math.min(extent * 0.006, 6));
   return (
     <group position={[0, -scene.datum, 0]}>
-      {scene.solids.map((s, i) => (
+      {scene.solids.filter((s) => layers.rebar || s.layer !== 'rebar').map((s, i) => (
         <SolidMesh key={i} s={s} phases={layers.phases} lit={lit(s.ref)} onPick={onPick} />
       ))}
       {(scene.lines ?? []).map((l, i) => (

@@ -83,6 +83,38 @@ export const flagSchema = z.object({
   at: vec2.optional(),
 });
 
+const measured = z.object({ value: z.number().finite().positive(), label: z.string() });
+
+/**
+ * A reinforcing or drill-and-grout bar, drawn for presentation only (build Q10, ADR 0002).
+ * One point: the bar runs through the section (a dot). Two or more: the bar as drawn in the view, straight legs.
+ */
+export const barSchema = z.object({
+  id: z.string().min(1),
+  /** Bar mark as written, e.g. 5BAG01. */
+  mark: z.string().optional(),
+  /** Callout text when there is no mark, e.g. DRILL AND GROUT VERTICAL BARS (ITEM 586.0201). */
+  label: z.string().optional(),
+  /** The mark's meaning, read from the bar list or its legend, e.g. "#5, Begin (South) Abutment, galvanized, seq. 01". */
+  decoded: z.string().optional(),
+  /** Bar size number (#5 = 5/8" diameter). */
+  size: z.number().int().min(2).max(18).optional(),
+  points: z.array(vec2).min(1),
+  /** Every point is a separate bar seen end-on (rows of dots), rather than one bar drawn through the points. */
+  endOn: z.boolean().default(false),
+  /** Spacing along the run (for a dot, its spacing is drawn in the view itself). */
+  spacing: measured.optional(),
+  embedment: measured.optional(),
+  phase: phaseSchema.default('new'),
+});
+
+/** An elevation written on the drawing, e.g. EL. 203.28, at the point it labels. */
+export const levelSchema = z.object({
+  id: z.string().min(1),
+  at: vec2,
+  label: z.string().min(1),
+});
+
 /** A piece of text on a crop, quoted exactly, with what became of it. */
 export const calloutSchema = z.object({
   text: z.string().min(1),
@@ -107,6 +139,8 @@ export const anchorSchema = z.object({
   ref: z.string().min(1),
   /** Id of a line in that view the far end is cut along. */
   endCut: z.string().optional(),
+  /** Two sections of the same cut: the id of this view's own line that is the same line as "ref". */
+  self: z.string().optional(),
   /** The section's +u points left of the line's direction instead of right. */
   flip: z.boolean().default(false),
 });
@@ -125,6 +159,8 @@ export const viewSchema = z.object({
   anchor: anchorSchema.optional(),
   /** Which attached image (1-based) the view was read from. */
   image: z.number().int().positive().optional(),
+  bars: z.array(barSchema).default([]),
+  levels: z.array(levelSchema).default([]),
   callouts: z.array(calloutSchema).default([]),
   references: z.array(referenceSchema).default([]),
 });
@@ -140,6 +176,8 @@ export type Band = z.infer<typeof bandSchema>;
 export type Flag = z.infer<typeof flagSchema>;
 export type Anchor = z.infer<typeof anchorSchema>;
 export type Callout = z.infer<typeof calloutSchema>;
+export type Bar = z.infer<typeof barSchema>;
+export type Level = z.infer<typeof levelSchema>;
 export type Reference = z.infer<typeof referenceSchema>;
 export type Element = z.infer<typeof elementSchema>;
 export type Annotation = z.infer<typeof annotationSchema>;
