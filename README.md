@@ -59,6 +59,8 @@ src/
   ui/           parameter form generated from the schema, extraction panel, PDF page/crop picker, title block
 tests/          module math and preset tests, extraction parsing tests, PDF geometry tests
 docs/SPEC.md    the product spec
+docs/adr/       architecture decision records
+GLOSSARY.md     domain terms (drawing-faithful modeling)
 ```
 
 Each discipline module is pure data and math. `build()` returns a plain `SceneSpec` (solids, dimensions, tags, bounds), and one renderer draws every discipline. To add a subtype, write a zod schema, presets, `derive()` and `build()`, then add it to the module's `types`.

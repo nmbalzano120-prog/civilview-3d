@@ -188,7 +188,7 @@ The app is built with React + Vite + Tailwind + three.js (@react-three/fiber, @r
 
 ## Planned: drawing-faithful modeling
 
-Labels: `scope-settled`, `needs-build-decisions`. The goal, audience, success and scope below were settled with the user (grilling Q1–Q23, all at the recommended answer). How to build it is not decided yet, and nothing is built.
+Labels: `scope-settled`, `build-decisions-settled`. The goal, audience, success and scope below were settled with the user (grilling Q1–Q23, all at the recommended answer). How to build it was settled in a second round (build Q1–Q24, under "Build decisions (settled)"). Nothing is built yet.
 
 ### Problem
 Extraction can only pick one predefined subtype and fill its fields. Anything outside those fields lands in `unmapped` and shows as "Not modeled". When no subtype fits, Claude forces the nearest one:
@@ -254,32 +254,81 @@ The app can only draw finished products it was programmed to know about. Users n
 ### Out of scope for this work (Q10)
 Structural design and code checks, quantity takeoffs and estimates, CAD or BIM export, whole-sheet or multi-sheet assembly, construction-stage animation, interpreting specs or notes beyond the crops, and freeform 3D editing.
 
-### Proposed build decisions (not yet settled)
-These come from the earlier draft and are the starting point for the next round of build questions.
-- **Intermediate representation.** Claude returns a list of elements. Each has:
-  - a name;
-  - a material key;
-  - a phase: `existing` | `remove` | `new` | `temporary`;
-  - a closed outline in feet, in the view's own 2D coordinates;
-  - per-edge dimension labels where the drawing shows them;
-  - a confidence: labeled, derived or scaled.
-  
-  It also returns line annotations (saw cut, joint, waterstop, centerline), dimension strings, bars, and flagged items. A validated, pure converter turns this into a `SceneSpec`, using the same zod and per-field validation approach as today.
-- **View handling:**
-  - **Section:** extrude along the stated length.
-  - **Plan:** extrude vertically to the given heights and elevations.
-  - **Elevation:** extrude through the stated thickness.
-  - **Section plus plan crop:** sweep the section along the plan path. This shares the sweep work with "Curved alignments" above.
-- **Combining views.** How several crops of one detail are registered to each other (shared dimensions, centerlines, elevations) is open.
-- **Routing.** Extraction first decides "matches subtype X" or "drawing-faithful". A match below high confidence goes to drawing-faithful.
-- **Phases** are a property on each `SceneSpec` solid, and the renderer styles them.
-- **Overlay (optional).** The crop could also be placed as a textured plane in the section plane, scaled using the drawing scale or two known dimensions, with adjustable opacity. This would add to the side-by-side checklist, not replace it.
-- **Checks (pure, unit-tested):** closed and non-self-intersecting outlines; dimension chains add up within tolerance; adjacent regions don't overlap; every labeled dimension matches its outline to ±⅛". Mismatches show as warnings, like today's `derive()` warnings.
-- **Corrections** can be made in an editable element table, or in plain language: the request is sent back to `sample` with the current element list and returns a revised list.
+### Build decisions (settled)
+Settled with the user in a second grilling, build Q1–Q24, all at the recommended answer. Terms are defined in `GLOSSARY.md`. The why is in `docs/adr/0001` (faithful replaces subtype-first) and `docs/adr/0002` (presentation-only rebar).
+
+**Faithful model (the intermediate representation)**
+- **One `View` per crop** (Q1). Each view has its own 2D frame and a view type: `section`, `plan`, `elevation`, or a text-only `notes`, `barList` or `legend` view.
+  - A view holds `Element`s, `Annotation`s, `DimensionString`s, `Bar`s and `Flag`s.
+  - Coordinates are in feet, built from the drawing's dimension strings. Each edge carries a confidence of `labeled`, `derived` or `scaled`.
+  - An element drawn in several views keeps one `id` across them.
+- **Axis mapping by view type** (Q6). The view's (u, v) maps to world axes as follows: section → (Z, Y), plan → (X, Z), elevation → (X, Y). Text-only views carry no geometry. They supply labels, bar-mark decoding and referenced values.
+- **Bars** (Q10). A bar has:
+  - a mark;
+  - its decoded meaning, taken from a cropped bar-list view, otherwise the bare mark plus a flag;
+  - the view it is drawn in;
+  - a straight segment, or a point when the bar runs through the section plane;
+  - its spacing and its extent along the path;
+  - its embedment, where stated.
+
+  It is drawn as a cylinder at the bar size's diameter, repeated at the spacing. Bend shapes come later.
+- **Extraction result** (Q11): `{ mode: 'faithful', model: FaithfulModel, presetSuggestion?: { discipline, type, params } }`.
+  - `unmapped` is removed. Anything not modeled becomes a `Flag`.
+  - `parseExtraction` no longer throws on an unknown discipline and no longer falls back silently to the first type. An invalid preset suggestion is dropped.
+
+**Lining up views, depth and sweeps**
+- **Anchors** (Q7). Each geometric view declares one `Anchor`: a named reference line (for example "℄ of stone gutter", "end of barrier") or an elevation datum.
+  - The first geometric view defines the model origin. Each later view anchors to a reference that an earlier view names.
+  - Shared element ids are cross-checked: widths must agree to ±⅛", otherwise a warning is raised.
+  - A view that cannot be anchored is shown separately and flagged, never placed by guesswork.
+- **Depth, in priority order** (Q8):
+  1. a plan or elevation view containing the same element id;
+  2. a stated length;
+  3. a 2'-0" typical slice labeled "typical section, length not shown on drawing".
+
+  Plan elements take height from section or elevation views, then from stated heights. With neither, they stay flat outlines and are flagged.
+- **Sweeps now** (Q9). Paths are made of lines and circular arcs (center, radius, angle), joined with mitres, plus a piecewise-linear height or elevation profile along the path (Test 2's curb taper). Spirals, stationing and superelevation stay in v2 "Curved alignments", which will reuse this sweep.
+
+**Routing, calls and materials**
+- **Always faithful** (Q2). There is no confidence threshold. A matching subtype is only a "Use preset X" button, and its full params come back in the same call. The old subtype path runs only from that button or when the user picks a preset by hand.
+- **One `sample` call** with all crops (Q15). The cap is `min(4, sample.limits().images.maxCount)`. Invalid or truncated JSON gets one retry asking for compact output, then a clear error.
+- **Materials** (Q16): add `stone`, `stone-fill`, `bedding`, `repair-mortar`, `waterstop`, `timber` and `generic`. Any material not in the set becomes `generic`, labeled with the drawing's material text, and is never mapped to the nearest material.
+
+**Phases, checks and display**
+- **Phase in `SceneSpec`** (Q5). Phase is an optional property on solids and annotations, defaulting to `new`, so existing modules are unchanged. The renderer applies the four styles. `remove` hatching is a shader pattern, not geometry (Q18).
+- **Before/after toggle** (Q5): Both (default) shows all four phases; Before shows `existing` + `remove`; After shows `existing` + `new` + `temporary`.
+- **Checks** (pure, unit-tested):
+  - outlines are closed and don't self-intersect;
+  - dimension strings add up within tolerance;
+  - every labeled dimension matches its outline to ±⅛";
+  - adjacent regions don't overlap. This check runs on the Before set and the After set separately, never across them, and touching edges are allowed (Q12).
+
+  Mismatches show as warnings.
+- **Confidence styling** (Q17): `labeled` values show as written; `derived` values get a "calc" tag; `scaled` values show "≈ value" in amber and get a checklist entry. Elements with a scaled edge are outlined in amber in the table.
+- **Construction lines** (Q18) are drawn on the element surfaces along the full path, labeled at the near end. A waterstop is a thin `waterstop` element when its size is shown, otherwise a labeled line.
+
+**Verification and corrections**
+- **Callout checklist** (Q13). Each crop gets `callouts[]`: the exact text, a status (`modeled` / `labeled` / `flagged`) and the linked ids. Clicking a callout highlights the linked element in 3D, and the reverse. No boxes are drawn on the crop.
+- **References** (Q14). Each reference shows an "Add crop for …" button that opens the page picker. Adding the crop re-runs extraction on all crops and replaces the model, with a warning if corrections would be lost. Declining leaves a flagged label.
+- **Corrections** (Q4): the editable element table only (value, label, phase, delete). Plain-language edits come later.
+- **Overlay** (Q3): deferred until the acceptance tests pass. The checklist is the verification for now.
+- **Persistence and export** (Q21). The last faithful model and its corrections are kept in browser storage. The PNG export gets a legend for the phases present.
+
+**Code, tests and order**
+- **Layout** (Q19): a pure `src/faithful/` folder (`ir.ts`, `convert.ts`, `sweep.ts`, `register.ts`, `checks.ts`), with no React and no three.js. UI goes in the existing `src/ui/`.
+- **Golden IR** (Q20): hand-written faithful-model JSON for Test 1 and Test 2 in `tests/fixtures/`, with dimensions and labels only, and no images, seals or names. It drives the unit tests and is the canned `sample` reply in the browser check. The PDFs stay local.
+- **Build order** (Q22). Each slice ends green on `npm run check` and the browser check.
+  1. IR, converter and checks for a section only (Test 2 gutter section as a typical slice), plus phase styles and the toggle.
+  2. Sweep, anchors and height profile: Test 2 complete on golden IR. **Checkpoint with the user** (Q23).
+  3. Extraction: new prompt and result, preset suggestion, up to 4 crops, retry; `unmapped` and the old "Not modeled" display removed.
+  4. Verification UI: checklist, highlighting, layers, confidence styling, flags and references.
+  5. Corrections table and persistence.
+  6. Test 1 (ST-26 backwall with ST-45 and ST-61/62). **Checkpoint with the user.**
+  7. Generalization pass, PNG legend, docs, and republish to the same artifact URL.
 
 ### What the user supplies for best results
 - Tight crops of each view of the detail, including the view's title and scale.
-- The notes, legend, bar list or referenced detail as extra crops: up to about 4 crops in all.
+- The notes, legend, bar list or referenced detail as extra crops: up to 4 crops in all.
 - Vector PDFs over scans where possible: the text layer gives exact numbers.
 
 ### Limits
