@@ -10,7 +10,8 @@
     "test": "vitest run",
     "preview": "vite preview --host",
     "check": "tsc --noEmit && vitest run && vite build",
-    "artifact": "npm run build && node scripts/artifact-page.mjs"
+    "artifact": "npm run build && node scripts/artifact-page.mjs",
+    "rules:doc": "vite-node scripts/rules-doc.ts"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.3",
