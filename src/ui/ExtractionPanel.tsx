@@ -331,9 +331,7 @@ export function ExtractionPanel({
           {busy ? progressText({ elapsedMs: now - startedAt, chars: reply.length, attempt }) : status.text}
         </p>
       )}
-      {busy && stallHint({ elapsedMs: now - startedAt, chars: reply.length, attempt }) && (
-        <p className="text-[11px] text-amber-300">{stallHint({ elapsedMs: now - startedAt, chars: reply.length, attempt })}</p>
-      )}
+      {busy && timer.current && stallHint(timer.current.sofar()) && <p className="text-[11px] text-amber-300">{stallHint(timer.current.sofar())}</p>}
       {!busy && timing && (
         <p className="text-[11px] text-slate-400" data-testid="read-timing" title={timing.attempts.map((a) => a.retryReason).filter(Boolean).join('\n') || undefined}>
           ⏱ {timingLine(timing)}

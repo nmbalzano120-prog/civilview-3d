@@ -177,7 +177,7 @@ export async function extractFaithful(
   try {
     return parseFaithfulExtraction(await extractor.run(again, input, onText, signal), modules);
   } catch (e) {
-    if (e instanceof TruncatedError) throw new Error('The reply was cut off twice. Try fewer or tighter crops.');
+    if (e instanceof TruncatedError) throw new Error('The reply was cut off twice. Try tighter crops.');
     throw e;
   }
 }

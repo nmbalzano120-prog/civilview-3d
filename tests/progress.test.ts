@@ -21,9 +21,27 @@ describe('reading progress', () => {
   });
 
   it('hints at a stall only when nothing has arrived for a long time', () => {
-    expect(stallHint({ elapsedMs: STALL_MS - 1, chars: 0, attempt: 1 })).toBeNull();
-    expect(stallHint({ elapsedMs: STALL_MS, chars: 0, attempt: 1 })).toMatch(/stalled/);
-    expect(stallHint({ elapsedMs: 10 * 60_000, chars: 5, attempt: 1 })).toBeNull();
+    const c = { t: 0 };
+    const timer = startReadTimer({ mode: 'accurate', crops: 3, now: () => c.t });
+    c.t = STALL_MS - 1;
+    expect(stallHint(timer.sofar())).toBeNull();
+    c.t = STALL_MS;
+    expect(stallHint(timer.sofar())).toMatch(/stalled/);
+    timer.text(5);
+    c.t = 10 * 60_000;
+    expect(stallHint(timer.sofar())).toBeNull();
+  });
+
+  it('times a stall from when Claude was asked again, not from the start of the read', () => {
+    const c = { t: 0 };
+    const timer = startReadTimer({ mode: 'accurate', crops: 3, now: () => c.t });
+    c.t = 4 * 60_000;
+    timer.text(20_000);
+    timer.retry('cut off');
+    c.t = 4 * 60_000 + 30_000;
+    expect(stallHint(timer.sofar())).toBeNull();
+    c.t = 4 * 60_000 + STALL_MS;
+    expect(stallHint(timer.sofar())).toMatch(/stalled/);
   });
 });
 

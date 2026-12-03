@@ -21,10 +21,14 @@ export function progressText({ elapsedMs, chars, attempt }: ReadProgress): strin
   return `${again}${clock(elapsedMs)} · ${got}`;
 }
 
-/** A hint once nothing has arrived for a long time; null while things look normal. */
-export function stallHint({ elapsedMs, chars }: ReadProgress): string | null {
-  if (chars > 0 || elapsedMs < STALL_MS) return null;
-  return 'Nothing has come back yet. It may have stalled: Cancel and try again with fewer or tighter crops.';
+/**
+ * A hint once nothing has arrived for a long time in the current ask; null while things look normal.
+ * Timed from the latest ask, so a slow first reply doesn't make a fresh retry look stalled.
+ */
+export function stallHint(t: ReadTiming): string | null {
+  const ask = t.attempts[t.attempts.length - 1];
+  if (!ask || ask.firstWordsMs !== null || ask.totalMs < STALL_MS) return null;
+  return 'Nothing has come back yet. It may have stalled: Cancel and try again with tighter crops.';
 }
 
 /** One ask to Claude: how long until its first words, how long in all, and how much came back. */
