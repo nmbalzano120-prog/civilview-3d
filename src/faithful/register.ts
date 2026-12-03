@@ -18,7 +18,12 @@ export type Placement =
   /** An elevation unfolded along a plan line or band face: its u is distance along the path. */
   | { kind: 'unfolded'; planId: string; path: Vertex[] }
   /** Another section of the same cut, shifted so its line "self" lands on the earlier view's line "ref". */
-  | { kind: 'aligned'; baseId: string; offset: Vec2 };
+  | { kind: 'aligned'; baseId: string; offset: Vec2 }
+  /**
+   * A later section or elevation that names no anchor: an enlarged detail (ST-32's fascia and stud
+   * details). It is drawn on its own beside the model and labeled so, never fitted into it.
+   */
+  | { kind: 'detail' };
 
 const GEOMETRIC = new Set<View['type']>(['section', 'plan', 'elevation']);
 
@@ -90,7 +95,8 @@ export function placeViews(model: FaithfulModel): { placements: Map<string, Plac
       continue;
     }
     if (!view.anchor) {
-      notPlaced(view, "it doesn't say how it lines up with the other views");
+      if (view.type === 'plan') notPlaced(view, "it doesn't say how it lines up with the other views");
+      else placements.set(view.id, { kind: 'detail' });
       continue;
     }
     const anchor = view.anchor;

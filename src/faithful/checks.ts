@@ -50,9 +50,16 @@ function strictlyInside(p: Vec2, poly: Vec2[]): boolean {
   return distToPolyline(p, poly, true) > TOL && insidePolygon(p, poly);
 }
 
+/**
+ * Edges that cross count only where the crossing goes deeper than the tolerance: a barrier whose base
+ * dips 0.005" into a deck it sits on (rounding) is touching, not overlapping.
+ */
 function overlaps(a: Vec2[], b: Vec2[]): boolean {
   for (let i = 0; i < a.length; i++)
-    for (let j = 0; j < b.length; j++) if (properlyCross(a[i]!, a[(i + 1) % a.length]!, b[j]!, b[(j + 1) % b.length]!)) return true;
+    for (let j = 0; j < b.length; j++) {
+      const [p, q, r, s] = [a[i]!, a[(i + 1) % a.length]!, b[j]!, b[(j + 1) % b.length]!];
+      if (properlyCross(p, q, r, s) && (strictlyInside(p, b) || strictlyInside(q, b) || strictlyInside(r, a) || strictlyInside(s, a))) return true;
+    }
   return probes(a).some((p) => strictlyInside(p, b)) || probes(b).some((p) => strictlyInside(p, a));
 }
 

@@ -345,6 +345,11 @@ Settled with the user in a second grilling, build Q1–Q24, all at the recommend
 - **Tables.** A value that varies by item and is only in a table (pedestal height H) is flagged and drawn at its scaled size, never picked from one row.
 - **Corrections.** Correcting a u or v dimension stretches the view: everything at or beyond the segment's far witness point moves by the change, bars and levels included. Aligned and radius values change only the number. A deleted item's callouts stay on the checklist, unlinked and flagged. The model as extracted is saved too, so "Undo all" works after a reload.
 - **Flags in 3D** show their first ~40 characters; the panel lists them in full.
+- **Details are shown apart.** A later section or elevation with no anchor (an enlarged fascia or stud detail) is drawn beside the model, past its far side, at its own scale, labeled "detail, shown apart (not placed in the model)". This is Q7's "shown separately"; only an unanchored second plan, or a view whose anchor names nothing, is still left out and reported.
+- **Overlap slivers.** Edges that cross count as an overlap only where the crossing goes deeper than ⅛": a barrier dipping 0.005" into the deck it sits on is touching.
+- **Bars count as modeled.** A callout marked modeled may link to a bar, since bars are drawn as solids.
+- **Warnings fold.** More than three warnings of one kind are listed under one expandable heading.
+- **Reading progress and copying.** While Claude reads, the panel shows elapsed time and characters received, says when it asks again, and hints at a stall after 3 minutes with nothing back. "Copy reply so far", "Copy Claude's reply" and "Copy model" let a user hand a run over for checking.
 - **Phase legend** (Q21). The exported PNG gets a "Phases" box in the corner opposite the title block, listing the phases on screen at the current stage (Before has no "New"). Swatches follow the 3D styles: remove hatched, temporary with a dashed edge. The on-screen key follows the stage too.
 
 ### Build status
@@ -371,7 +376,7 @@ What each sheet tests is in `tests/fixtures/README.md`.
   - Extraction: `window.claude.use('sample')` is stubbed through `addInitScript` to record the prompt and images and return a golden model (`tests/fixtures/test2-st55.json` or `test1-st26.json`, wrapped as `{"model": …}`). Slices 3–6 dropped the fixture PDF on the file input and cropped page 5 (ST-55) three times; they checked the retry, the preset button, the checklist, two-way highlighting, layers, "Add crop for …" (re-runs with 4 images), corrections, reload persistence and Undo all. Slice 7 re-ran extraction with a rendered page image and the three built-in samples, with no console errors.
   - Any golden model can be opened directly by writing `{model, original: model, corrections: 0, notes: []}` to localStorage `civilview3d.faithful.v1` before load; the generalization models were checked that way.
   - Export: `downloads` is stubbed to capture the PNG; the legend was checked on Both (ST-27) and After (ST-57).
-- The real Claude call only runs inside claude.ai; the prompt has not yet been tried against it on these sheets.
+- The real Claude call only runs inside claude.ai. The first real run (ST-32, Accurate, three crops) is kept in `tests/fixtures/real/` with `tests/real-replies.test.ts`. It found that witness points were put on dimension lines (prompt fixed), that bar callouts were wrongly reported, that a rounding sliver was reported as an overlap, and that detail views were hidden (all fixed).
 
 ### What the user supplies for best results
 - Tight crops of each view of the detail, including the view's title and scale.

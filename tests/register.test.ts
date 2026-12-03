@@ -54,9 +54,14 @@ describe('placing views', () => {
     expect(warnings[0]!.message).toContain('nowhere');
   });
 
-  it('a later view without an anchor is not placed', () => {
+  it('a later section or elevation without an anchor is a detail, shown apart beside the model', () => {
     const { placements, warnings } = placeViews(model({ views: [plan, { ...section, anchor: undefined }] }));
-    expect(placements.has('sec')).toBe(false);
+    expect(placements.get('sec')).toEqual({ kind: 'detail' });
+    expect(warnings).toEqual([]);
+  });
+
+  it('a later plan without an anchor is still not placed', () => {
+    const { warnings } = placeViews(model({ views: [plan, { ...plan, id: 'plan2' }] }));
     expect(warnings.map((w) => w.code)).toEqual(['viewNotPlaced']);
   });
 
@@ -84,5 +89,26 @@ describe('cross-checking shared element ids', () => {
   it('an elevation may not show an element longer than its plan band', () => {
     const long = { ...elevation, elements: [{ ...elevation.elements[0]!, outline: square(0, -1, 12, 0.5) }] };
     expect(placeViews(model({ views: [plan, long] })).warnings.map((x) => x.code)).toEqual(['lengthMismatch']);
+  });
+});
+
+describe('details shown apart', () => {
+  it('draws an unanchored later section beside the model, labeled, with all its elements', async () => {
+    const { parseFaithful } = await import('../src/faithful/ir');
+    const { toSceneSpec } = await import('../src/faithful/convert');
+    const sq = (u0: number, v0: number, u1: number, v1: number) => [{ at: [u0, v0] }, { at: [u1, v0] }, { at: [u1, v1] }, { at: [u0, v1] }];
+    const r = parseFaithful({
+      views: [
+        { id: 'main', type: 'section', elements: [{ id: 'deck', name: 'Deck', material: 'concrete', outline: sq(0, 0, 50, 1) }] },
+        { id: 'fascia', type: 'section', title: 'FASCIA DETAIL', elements: [{ id: 'deck', name: 'Overhang', material: 'concrete', outline: sq(-5, 0, 0, 1) }] },
+      ],
+    });
+    if (!r.ok) throw new Error(r.issues.join());
+    const { scene, warnings } = toSceneSpec(r.model);
+    expect(warnings).toEqual([]);
+    const over = scene.solids.find((s) => s.name === 'Overhang')!;
+    if (over.kind !== 'extrude') throw new Error('extrude');
+    expect(Math.min(...over.profile.map((p) => p[0]))).toBe(53); // 3 ft past the deck's far side
+    expect(scene.tags.some((t) => t.text === 'FASCIA DETAIL: detail, shown apart (not placed in the model)')).toBe(true);
   });
 });

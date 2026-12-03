@@ -475,6 +475,21 @@ export function toSceneSpec(model: FaithfulModel): { scene: SceneSpec; warnings:
     }
   }
 
+  // Details (views with no anchor after the first) go beside the model, each in its own space past
+  // its far side, at their own scale: shown apart, never fitted in.
+  for (const view of model.views) {
+    if (placements.get(view.id)?.kind !== 'detail') continue;
+    const here = out.solids.length || out.lines.length ? boundsOf(out.solids, out.lines.flatMap((l) => l.points)).max[2] : 0;
+    const polys = view.elements.map((e) => elementPolygon(e));
+    const us = [...polys.flat(), ...view.annotations.flatMap((a) => a.path.map((v) => v.at))].map((p) => p[0]);
+    const u0 = us.length ? Math.min(...us) : 0;
+    const gap = 3;
+    const du = round6(here + gap - u0);
+    standaloneSection(out, view, { offset: [du, 0], drawn: new Set(), L: view.length?.value ?? TYPICAL_SLICE_FT, first: false });
+    const vs = polys.flat().map((p) => p[1]);
+    out.tags.push({ at: [0, (vs.length ? Math.max(...vs) : 0) + 0.8, du + u0], text: `${view.title ?? view.id}: detail, shown apart (not placed in the model)`, kind: 'note' });
+  }
+
   const extra: Vec3[] = [
     ...out.lines.flatMap((l) => l.points),
     ...out.dims.flatMap((d) => [d.a, d.b, [d.a[0] + d.offset[0], d.a[1] + d.offset[1], d.a[2] + d.offset[2]] as Vec3]),

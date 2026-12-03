@@ -35,7 +35,8 @@ const scaledEdges = (path: readonly Vertex[]) => path.filter((v) => v.conf === '
 export function buildChecklist(model: FaithfulModel): Checklist {
   const counts = { modeled: 0, labeled: 0, flagged: 0 };
   const problems: string[] = [];
-  const elements = new Set(model.views.flatMap((v) => v.elements.map((e) => e.id)));
+  // what is drawn as a solid: elements, and bars (drawn as cylinders)
+  const elements = new Set(model.views.flatMap((v) => [...v.elements.map((e) => e.id), ...v.bars.map((b) => b.id)]));
   const others = new Set(
     model.views.flatMap((v) => [...v.annotations.map((a) => a.id), ...v.dimensions.map((d) => d.id), ...v.flags.map((f) => f.id), ...v.bars.map((b) => b.id), ...v.levels.map((l) => l.id)]),
   );

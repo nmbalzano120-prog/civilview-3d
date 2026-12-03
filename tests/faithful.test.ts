@@ -35,6 +35,7 @@ function oneView(view: Partial<View>): FaithfulModel {
   return { views: [{ id: 'v', type: 'section', elements: [], annotations: [], dimensions: [], flags: [], callouts: [], references: [], bars: [], levels: [], ...view }] };
 }
 
+const polyEl = (id: string, name: string, pts: [number, number][]) => ({ id, name, material: 'concrete', phase: 'new' as const, outline: pts.map((at) => ({ at, conf: 'labeled' as const })) });
 const codes = (m: FaithfulModel) => checkModel(m).map((w) => w.code);
 
 describe('faithful model parsing', () => {
@@ -169,6 +170,18 @@ describe('faithful checks', () => {
     expect(checkModel(oneView({ elements: [rectEl('old', 0, 0, 2, 2, 'remove'), rectEl('new', 0, 0, 2, 2, 'new')] }))).toEqual([]);
   });
 
+  it('ignores a sliver thinner than the tolerance where one element sits on another (a real ST-32 reply)', () => {
+    const deck = polyEl('deck', 'Deck', [[0, -0.658], [32.906, 0], [32.906, -0.792], [0, -1.45]]);
+    const barrier = polyEl('bar', 'Barrier', [[0, -0.658], [1.47, -0.629], [0.8, 4.07], [0, 4.07]]);
+    expect(codes(oneView({ elements: [deck, barrier] }))).toEqual([]);
+  });
+
+  it('still flags a crossing that goes deeper than the tolerance', () => {
+    const deck = polyEl('deck', 'Deck', [[0, -0.658], [32.906, 0], [32.906, -0.792], [0, -1.45]]);
+    const barrier = polyEl('bar', 'Barrier', [[0, -0.658], [1.47, -0.7], [0.8, 4.07], [0, 4.07]]);
+    expect(codes(oneView({ elements: [deck, barrier] }))).toEqual(['overlap']);
+  });
+
   it('flags existing-to-remain overlapping existing-to-remove (both are in Before)', () => {
     expect(codes(oneView({ elements: [rectEl('stem', 0, 0, 2, 2, 'existing'), rectEl('cut', 1, 1, 3, 3, 'remove')] }))).toEqual(['overlap']);
   });
@@ -282,7 +295,7 @@ describe('faithful model to SceneSpec', () => {
 
   it('reports views it cannot place yet instead of guessing', () => {
     const m = golden();
-    m.views.push({ id: 'layout', type: 'elevation', elements: [], annotations: [], dimensions: [], flags: [], callouts: [], references: [], bars: [], levels: [] });
+    m.views.push({ id: 'layout', type: 'elevation', anchor: { ref: 'nowhere', flip: false }, elements: [], annotations: [], dimensions: [], flags: [], callouts: [], references: [], bars: [], levels: [] });
     const r = toSceneSpec(m);
     expect(r.warnings.map((w) => w.code)).toEqual(['viewNotPlaced']);
     expect(r.warnings[0]!.ids).toEqual(['layout']);

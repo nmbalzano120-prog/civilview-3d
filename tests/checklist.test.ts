@@ -34,6 +34,13 @@ const base = {
 };
 
 describe('model: callouts, references, crop index', () => {
+  it('accepts a bar as what a "modeled" callout became: bars are drawn as solids', () => {
+    const raw = structuredClone(base) as { views: Record<string, unknown>[] };
+    raw.views[0]!.bars = [{ id: 'b1', mark: '5BAG01', points: [[0.2, 0], [0.2, 3]] }];
+    (raw.views[0]!.callouts as unknown[]).push({ text: '5BAG01 @ 9"', status: 'modeled', ids: ['b1'] });
+    expect(buildChecklist(model(raw)).problems).toEqual([]);
+  });
+
   it('parses callouts, references and the crop a view was read from', () => {
     const m = model(base);
     expect(m.views[0]!.image).toBe(1);

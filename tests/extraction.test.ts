@@ -39,6 +39,11 @@ describe('faithful extraction prompt', () => {
     expect(prompt).toMatch(/projection/i);
   });
 
+  it('puts witness points on the measured objects, not the dimension line, and leaves details unanchored (a real ST-32 reply)', () => {
+    expect(prompt).toMatch(/never on the dimension line itself/);
+    expect(prompt).toMatch(/enlarged detail .* no "anchor"/);
+  });
+
   it('lists every material key and says what to do when none fits', () => {
     for (const k of MATERIAL_KEYS) expect(prompt).toContain(k);
     expect(prompt).toMatch(/drawing's own material text/);

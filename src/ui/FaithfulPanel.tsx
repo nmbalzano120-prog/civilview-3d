@@ -4,6 +4,7 @@ import { buildChecklist } from '../faithful/checklist';
 import { PHASE_LABEL } from '../core/phase';
 import { PHASE_SWATCH } from '../render/materials';
 import { CopyButton } from './CopyButton';
+import { groupWarnings } from '../faithful/warnings';
 import { CorrectionTable } from './CorrectionTable';
 
 export interface CropThumb {
@@ -97,15 +98,28 @@ export function FaithfulPanel({
 
       {warnings.length + list.problems.length > 0 ? (
         <div className="space-y-1">
-          {[...warnings.map((w) => ({ text: w.message, ids: w.ids })), ...list.problems.map((p) => ({ text: p, ids: [] as string[] }))].map((w, i) => (
-            <button
-              key={i}
-              onClick={() => onHighlight(w.ids)}
-              className="block w-full rounded border border-amber-700 bg-amber-950/50 p-2 text-left text-[11px] text-amber-200 hover:bg-amber-900/40"
-            >
-              ⚠ {w.text}
-            </button>
-          ))}
+          {[...groupWarnings(warnings), ...list.problems.map((p) => ({ title: undefined, items: [{ text: p, ids: [] as string[] }] }))].map((g, i) =>
+            g.title ? (
+              <details key={i} className="rounded border border-amber-700 bg-amber-950/50 p-2 text-[11px] text-amber-200">
+                <summary className="cursor-pointer">⚠ {g.title}</summary>
+                <div className="mt-1 space-y-0.5">
+                  {g.items.map((w, j) => (
+                    <button key={j} onClick={() => onHighlight(w.ids)} className="block w-full rounded px-1 py-0.5 text-left hover:bg-amber-900/40">
+                      {w.text}
+                    </button>
+                  ))}
+                </div>
+              </details>
+            ) : (
+              <button
+                key={i}
+                onClick={() => onHighlight(g.items[0]!.ids)}
+                className="block w-full rounded border border-amber-700 bg-amber-950/50 p-2 text-left text-[11px] text-amber-200 hover:bg-amber-900/40"
+              >
+                ⚠ {g.items[0]!.text}
+              </button>
+            ),
+          )}
         </div>
       ) : (
         <p className="rounded border border-emerald-800 bg-emerald-950/40 p-2 text-[11px] text-emerald-200">✓ Outlines, dimensions and callouts agree with each other.</p>
