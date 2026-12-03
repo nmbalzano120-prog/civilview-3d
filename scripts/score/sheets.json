@@ -1,0 +1,13 @@
+{
+  "about": "Sheets a scored run reads (npm run score). Crops are paths under fixtures/ (git-ignored); golden paths are under tests/fixtures/. Synthetic sheets are drawn from their golden model, so it is exact for them (verified). Regenerate them with: python3 -I tests/fixtures/gen_synthetic.py && python3 -I scripts/synth/build.py",
+  "sheets": [
+    { "id": "syn-gutter-clean", "type": "structures", "golden": "test2-gutter-section.json", "crops": ["synthetic/test2-gutter-section-clean.pdf"], "verified": true },
+    { "id": "syn-st24-clean", "type": "structures", "golden": "generalization/st24-pedestal.json", "crops": ["synthetic/st24-pedestal-clean.pdf"], "verified": true },
+    { "id": "syn-st32-clean", "type": "structures", "golden": "generalization/st32-transverse.json", "crops": ["synthetic/st32-transverse-clean.pdf"], "verified": true },
+    { "id": "syn-roadway-clean", "type": "roadway", "golden": "synthetic/roadway-typical.json", "crops": ["synthetic/roadway-typical-clean.pdf"], "verified": true },
+    { "id": "syn-gutter-scan", "type": "scan", "golden": "test2-gutter-section.json", "crops": ["synthetic/test2-gutter-section-scan.png"], "verified": true },
+    { "id": "syn-st24-scan", "type": "scan", "golden": "generalization/st24-pedestal.json", "crops": ["synthetic/st24-pedestal-scan.png"], "verified": true },
+    { "id": "syn-st32-scan", "type": "scan", "golden": "generalization/st32-transverse.json", "crops": ["synthetic/st32-transverse-scan.png"], "verified": true },
+    { "id": "syn-roadway-scan", "type": "scan", "golden": "synthetic/roadway-typical.json", "crops": ["synthetic/roadway-typical-scan.png"], "verified": true }
+  ]
+}

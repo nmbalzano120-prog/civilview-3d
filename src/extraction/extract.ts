@@ -38,6 +38,9 @@ export interface Extractor {
   run(prompt: string, input: ExtractInput, onText?: (t: string) => void, signal?: AbortSignal): Promise<string>;
 }
 
+/** The model Accurate reads use, in the app and in the test-only scoring reads (Q20), named once. */
+export const ACCURATE_MODEL = 'claude-opus-5-5';
+
 /** Crops per extraction (build Q15): up to 4, fewer if the image limit is lower. */
 export const MAX_CROPS = 4;
 
@@ -248,7 +251,7 @@ export const sampleExtractor: Extractor = {
       cache: false,
       onText: onText ? (u: { text: string }) => onText(u.text) : undefined,
     };
-    if (input.mode === 'accurate') opts.model = 'claude-opus-5-5';
+    if (input.mode === 'accurate') opts.model = ACCURATE_MODEL;
     if (input.images.length) {
       const lim = (await sample.limits()).images;
       if (!lim) throw new Error('Image input is not available here; paste the callouts as text instead.');

@@ -3,5 +3,5 @@ dist
 *.zip
 .env
 .env.*
-fixtures/*.pdf
+fixtures/**/*.pdf
 fixtures/synthetic/

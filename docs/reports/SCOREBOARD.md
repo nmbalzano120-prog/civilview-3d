@@ -1,13 +1,20 @@
 # Scoreboard
 
-Agreement with the golden models, per drawing type (SPEC, "Test set, rulebook and agents", Q21). Each sheet is read 3 times and scored on the worst read; unverified golden models don't count. Any silent failure fails the run.
+Agreement with the golden models, per drawing type (SPEC "Test set, rulebook and agents", Q21). Each sheet is read 3 times and scored on its worst read; unverified golden models don't count. Any silent failure fails the run. `npm run score` appends a row per drawing type to the history below; each run's full report is in `docs/reports/<date>-scored-run.md`.
 
-| Drawing type | Sheets (verified) | Last run | Elements found | Dimensions within tolerance | Callouts linked | Silent failures |
+## The test set
+
+| Drawing type | Sheets with a golden model | Source |
+|---|---|---|
+| Structures | 12 hand-read (ST-26, ST-55, 10 generalization; PDFs not in this container), 3 synthetic | user uploads; synthetic drawings |
+| Roadway typical sections | 1 synthetic | synthetic drawings |
+| Standard sheets (NYSDOT BD) | being drafted, unverified | NYSDOT Bridge Detail sheets uploaded by the user |
+| Scans and photos | 4 synthetic scans | synthetic drawings |
+| Work zones (MPT) | 0 | – |
+| Utilities | 0 | – |
+| Drainage | 0 | – |
+
+## History
+
+| Date and type | Sheets | Elements found | Phases right | Dimensions within tolerance | Callouts linked | Silent failures |
 |---|---|---|---|---|---|---|
-| Structures | 12 hand-read in earlier slices (ST-26, ST-55, 10 generalization) | none yet | – | – | – | – |
-| Roadway typical sections | 0 | – | – | – | – | – |
-| Work zones (MPT) | 0 | – | – | – | – | – |
-| Utilities | 0 | – | – | – | – | – |
-| Drainage | 0 | – | – | – | – | – |
-| Standard sheets | 0 | – | – | – | – | – |
-| Scans and photos | 0 | – | – | – | – | – |
