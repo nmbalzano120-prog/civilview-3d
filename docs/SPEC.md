@@ -378,6 +378,23 @@ What each sheet tests is in `tests/fixtures/README.md`.
   - Export: `downloads` is stubbed to capture the PNG; the legend was checked on Both (ST-27) and After (ST-57).
 - The real Claude call only runs inside claude.ai. The first real run (ST-32, Accurate, three crops) is kept in `tests/fixtures/real/` with `tests/real-replies.test.ts`. It found that witness points were put on dimension lines (prompt fixed), that bar callouts were wrongly reported, that a rounding sliver was reported as an overlap, and that detail views were hidden (all fixed).
 
+### Next session: Accurate reads that stall
+**Where we are.** In the live app, the first ST-32 Accurate run took over 5 minutes, then succeeded on a rerun: a good model (see `tests/fixtures/real/`). An ST-21 Accurate run (plan, elevation, notes) sent nothing for 3+ minutes and the stall note appeared. The same ST-21 crops in Fast finished but skimmed:
+- the reply was rejected (a 2-segment dimension with 2 points);
+- the plan had no elements, and about 60 callouts were "labeled" with no links;
+- the new backwall was marked "remove";
+- it said NOT TO SCALE where the sheet says 1" = 10'.
+
+So Fast is not the answer.
+
+**The user's rule:** nothing in the model may be sacrificed to make reads faster or more reliable. Every fix must keep the reply as complete as an Accurate read.
+
+**Options to decide on together** (none started):
+1. Time every run: first words, total time, reply size, retries. No trade-off; do first.
+2. Read one crop at a time, passing each later call the views already read (ids, lines, anchors), so cross-view links are kept. Changes build Q15 (one call with all crops); must not lose cross-view accuracy.
+3. Move the subtype catalog (14k of the prompt's 24k characters) to a small follow-up call, made only when Claude says the detail matches a type. Changes build Q2; the model itself is unaffected.
+4. Re-run ST-32 to see whether the witness-point prompt fix worked, and ST-21 with tighter crops (around the construction joint, plan and elevation).
+
 ### What the user supplies for best results
 - Tight crops of each view of the detail, including the view's title and scale.
 - The notes, legend, bar list or referenced detail as extra crops: up to 4 crops in all.
