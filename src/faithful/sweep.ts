@@ -301,6 +301,59 @@ interface BandLike {
 }
 
 /** Distances along the path fine enough to follow its arcs to the chord tolerance at offset `umax`. */
+/** The part of a polygon where f(p) >= 0, for f linear along each edge (Sutherland-Hodgman). */
+function clipBy(poly: Vec2[], f: (p: Vec2) => number): Vec2[] {
+  const out: Vec2[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const [a, b] = [poly[i]!, poly[(i + 1) % poly.length]!];
+    const [fa, fb] = [f(a), f(b)];
+    if (fa >= 0) out.push(a);
+    if ((fa >= 0) !== (fb >= 0)) {
+      const t = fa / (fa - fb);
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    }
+  }
+  return out;
+}
+
+/**
+ * A plan outline raised between a bottom and top that vary with s(p), its distance along a path:
+ * a pedestal or backwall whose heights are drawn in an elevation. The outline is cut at each station
+ * where the profile bends, so every piece is exact. Positions are (u, v, h) like `sweep`, faces outward.
+ */
+export function profiledPrism(poly: readonly Vec2[], s: (p: Vec2) => number, heights: (s: number) => [number, number], stations: readonly number[] = []): SweptMesh {
+  const ring = signedArea(poly as Vec2[]) < 0 ? [...poly].reverse() : [...poly];
+  let pieces: Vec2[][] = [ring];
+  const cuts = [...new Set(stations)].sort((a, b) => a - b);
+  for (const c of cuts)
+    pieces = pieces.flatMap((pc) => [clipBy(pc, (p) => c - s(p)), clipBy(pc, (p) => s(p) - c)]).filter((pc) => pc.length >= 3 && Math.abs(signedArea(pc)) > 1e-12);
+  const onCut = (a: Vec2, b: Vec2) => cuts.some((c) => Math.abs(s(a) - c) < 1e-9 && Math.abs(s(b) - c) < 1e-9);
+  const positions: number[] = [];
+  const indices: number[] = [];
+  for (const pc of pieces) {
+    const base = positions.length / 3;
+    const n = pc.length;
+    const hs = pc.map((p) => heights(s(p)));
+    for (let k = 0; k < 2; k++) pc.forEach((p, i) => positions.push(p[0], p[1], hs[i]![k]!));
+    const caps = triangulate(pc);
+    for (let k = 0; k < caps.length; k += 3) {
+      const [a, b, c] = [base + caps[k]!, base + caps[k + 1]!, base + caps[k + 2]!];
+      indices.push(n + a, n + b, n + c, c, b, a);
+    }
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      if (onCut(pc[i]!, pc[j]!)) continue; // shared with the next piece: inside the solid
+      indices.push(base + i, base + j, base + n + j, base + i, base + n + j, base + n + i);
+    }
+  }
+  return { positions, indices, uncut: [], length: 0 };
+}
+
+/** A plan outline raised from height `bottom` to `top`. */
+export function prism(poly: readonly Vec2[], bottom: number, top: number): SweptMesh {
+  return profiledPrism(poly, () => 0, () => [bottom, top]);
+}
+
 export function pathStations(path: readonly PathVertex[], umax = 0): number[] {
   const segs = segments(path);
   const out: number[] = [0];

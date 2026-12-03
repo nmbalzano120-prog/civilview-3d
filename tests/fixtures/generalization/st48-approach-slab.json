@@ -1,0 +1,390 @@
+{
+ "title": "Northbound approach slab and sleeper slab (ST-48)",
+ "views": [
+  {
+   "id": "plan",
+   "type": "plan",
+   "image": 1,
+   "title": "NORTHBOUND APPROACH AND SLEEPER REINFORCEMENT",
+   "scale": "NOT TO SCALE",
+   "elements": [
+    {
+     "id": "approach",
+     "name": "Concrete approach slab",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0.0,
+        0.0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        22,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        -4.812073,
+        53.145833
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -26.812073,
+        53.145833
+       ],
+       "conf": "labeled"
+      }
+     ],
+     "note": "ITEM 557.2009"
+    },
+    {
+     "id": "sleeper",
+     "name": "Sleeper slab",
+     "material": "concreteNew",
+     "phase": "new",
+     "band": {
+      "path": [
+       {
+        "at": [
+         0.0,
+         0.0
+        ],
+        "conf": "scaled"
+       },
+       {
+        "at": [
+         -26.812073,
+         53.145833
+        ],
+        "conf": "scaled"
+       }
+      ],
+      "width": 4,
+      "side": "left"
+     }
+    }
+   ],
+   "annotations": [
+    {
+     "id": "joint",
+     "kind": "edge",
+     "label": "Joint line",
+     "path": [
+      {
+       "at": [
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "at": [
+        -26.812073,
+        53.145833
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bl",
+     "kind": "centerline",
+     "label": "NB STATION LINE, HCL, TGL & POR",
+     "path": [
+      {
+       "at": [
+        -15,
+        20.833333
+       ]
+      },
+      {
+       "at": [
+        30,
+        20.833333
+       ]
+      }
+     ]
+    },
+    {
+     "id": "top-edge",
+     "kind": "edge",
+     "label": "Slab edge",
+     "path": [
+      {
+       "at": [
+        -32.812073,
+        53.145833
+       ]
+      },
+      {
+       "at": [
+        3.187927,
+        53.145833
+       ]
+      }
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "len",
+     "axis": "u",
+     "points": [
+      [
+       -10.510417,
+       20.833333
+      ],
+      [
+       11.489583,
+       20.833333
+      ]
+     ],
+     "values": [
+      22
+     ],
+     "labels": [
+      "22'-0\""
+     ],
+     "conf": "labeled",
+     "line": 25
+    },
+    {
+     "id": "w",
+     "axis": "v",
+     "points": [
+      [
+       22,
+       0
+      ],
+      [
+       11.489583,
+       20.833333
+      ],
+      [
+       -4.812073,
+       53.145833
+      ]
+     ],
+     "values": [
+      20.833333,
+      32.3125
+     ],
+     "labels": [
+      "20'-10\"",
+      "32'-3¾\""
+     ],
+     "overall": {
+      "value": 53.104166666666664,
+      "label": "53'-1¼\""
+     },
+     "conf": "labeled",
+     "line": 26
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-thk",
+     "text": "Approach slab thickness isn't on this sheet (see ST-49); drawn flat.",
+     "at": [
+      0,
+      10
+     ]
+    },
+    {
+     "id": "f-start",
+     "text": "The sleeper's near end is drawn square to the joint line; the plan cuts it along the slab edge.",
+     "at": [
+      -1,
+      0
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "22'-0\"",
+     "status": "labeled",
+     "ids": [
+      "len"
+     ]
+    },
+    {
+     "text": "20'-10\"",
+     "status": "labeled",
+     "ids": [
+      "w"
+     ]
+    },
+    {
+     "text": "32'-3¾\"",
+     "status": "labeled",
+     "ids": [
+      "w"
+     ]
+    },
+    {
+     "text": "NB STATION LINE, HCL, TGL & POR",
+     "status": "labeled",
+     "ids": [
+      "bl"
+     ]
+    },
+    {
+     "text": "PAY LIMITS FOR ITEMS 557.2009, 558.02 AND 559.01",
+     "status": "labeled",
+     "ids": [
+      "w"
+     ]
+    },
+    {
+     "text": "53'-1¼\"",
+     "status": "labeled",
+     "ids": [
+      "w"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-st49",
+     "text": "NOTE: FOR ADDITIONAL DETAILS & DIMENSIONS SEE ST-49",
+     "target": "Approach and sleeper slab details, DWG ST-49",
+     "flag": "f-thk"
+    }
+   ]
+  },
+  {
+   "id": "a-a",
+   "type": "section",
+   "image": 2,
+   "title": "SECTION A-A SLEEPER SLAB",
+   "scale": "NOT TO SCALE",
+   "anchor": {
+    "ref": "joint",
+    "endCut": "top-edge"
+   },
+   "elements": [
+    {
+     "id": "sleeper",
+     "name": "Sleeper slab",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -4,
+        -1.0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        -1.0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        -4,
+        0
+       ],
+       "conf": "labeled"
+      }
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "top",
+     "axis": "u",
+     "points": [
+      [
+       -4,
+       0
+      ],
+      [
+       -2,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "values": [
+      2,
+      2
+     ],
+     "labels": [
+      "2'-0\"",
+      "2'-0\""
+     ],
+     "conf": "labeled",
+     "line": 0.6
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-depth",
+     "text": "Sleeper slab depth: see ST-49; drawn at a scaled 1'-0\".",
+     "at": [
+      -2,
+      -1.4
+     ]
+    },
+    {
+     "id": "f-joint",
+     "text": "Modular joint details: see DWG ST-50.",
+     "at": [
+      0,
+      0.5
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "2'-0\"",
+     "status": "labeled",
+     "ids": [
+      "top"
+     ]
+    },
+    {
+     "text": "SEE DWG. ST-50 FOR MODULAR JOINT DETAILS",
+     "status": "flagged",
+     "ids": [
+      "f-joint"
+     ]
+    },
+    {
+     "text": "NOTE: FOR ADDITIONAL DETAILS & DIMENSIONS SEE ST-49",
+     "status": "flagged",
+     "ids": [
+      "f-depth"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-st50",
+     "text": "SEE DWG. ST-50 FOR MODULAR JOINT DETAILS",
+     "target": "Modular joint details, DWG ST-50",
+     "flag": "f-joint"
+    }
+   ]
+  }
+ ]
+}

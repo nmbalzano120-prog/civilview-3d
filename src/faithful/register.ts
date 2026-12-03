@@ -3,7 +3,7 @@ import { fmtFtIn } from '../core/geom';
 import type { Band, FaithfulModel, Vertex, View } from './ir';
 import type { FaithfulWarning } from './checks';
 import { TOL } from './path';
-import { elementPolygon, pathLength } from './sweep';
+import { elementPolygon, pathLength, projectOnPath } from './sweep';
 
 /**
  * Where each view goes in the model (build Q6–Q7). The first geometric view is the origin: a plan,
@@ -31,12 +31,20 @@ function findRef(plan: View, ref: string): { path: Vertex[]; band?: Band } | nul
 
 const extentU = (poly: Vec2[]) => Math.max(...poly.map((p) => p[0])) - Math.min(...poly.map((p) => p[0]));
 
-function crossCheck(view: View, plan: View): FaithfulWarning[] {
+function crossCheck(view: View, plan: View, path: Vertex[]): FaithfulWarning[] {
   const out: FaithfulWarning[] = [];
   for (const el of view.elements) {
+    const span = extentU(elementPolygon(el));
+    const shape = plan.elements.find((x) => x.id === el.id && !x.band);
+    if (shape && view.type === 'elevation') {
+      // A plan shape raised by its elevation: as long along the line in both.
+      const ss = elementPolygon(shape).map((p) => projectOnPath(path, p));
+      const len = Math.max(...ss) - Math.min(...ss);
+      if (Math.abs(span - len) > TOL)
+        out.push({ code: 'lengthMismatch', ids: [el.id], message: `${el.name} runs ${fmtFtIn(span)} in ${view.title ?? view.id} but ${fmtFtIn(len)} in plan.` });
+    }
     const twin = plan.elements.find((x) => x.id === el.id && x.band);
     if (!twin?.band) continue;
-    const span = extentU(elementPolygon(el));
     if (view.type === 'section' && Math.abs(span - twin.band.width) > TOL)
       out.push({ code: 'widthMismatch', ids: [el.id], message: `${el.name} is ${fmtFtIn(span)} wide in ${view.title ?? view.id} but ${fmtFtIn(twin.band.width)} in plan.` });
     const len = pathLength(twin.band.path);
@@ -123,7 +131,7 @@ export function placeViews(model: FaithfulModel): { placements: Map<string, Plac
       }
       placements.set(view.id, { kind: 'swept', planId: plan.id, path: ref.path, endCut, flip: anchor.flip });
     } else placements.set(view.id, { kind: 'unfolded', planId: plan.id, path: ref.path });
-    warnings.push(...crossCheck(view, plan));
+    warnings.push(...crossCheck(view, plan, ref.path));
   }
   return { placements, warnings };
 }

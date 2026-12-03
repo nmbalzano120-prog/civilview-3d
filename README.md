@@ -6,7 +6,7 @@ Turns screenshots or notes from heavy-civil 2D drawings into accurate, interacti
 - **Drawing → 3D**: drop or paste a PNG/JPG detail or a PDF (one sheet or a full plan set, vector or scanned), or paste spec callouts. For a PDF you pick the page and drag a crop around each view of the detail (up to 4 crops: for example a plan, a section, an elevation and the notes); vector PDFs also send their exact text. Claude describes what the drawing shows, element by element, and the app models it as drawn (drawing-faithful): nothing is invented, and missing or referenced information is flagged in place. When the detail genuinely matches a built-in type, a "Use preset instead" button offers that type's editable fields and checks.
 - **Sample presets** for every discipline and subtype, so the 3D engine works without a drawing.
 - **Viewport**: orbit, shadows, an architectural scale grid, engineering materials, 3D dimension callouts and elevation tags you can toggle, vertical exaggeration for profiles, and Isometric / Plan / Section / Eye-Level cameras.
-- **Export Presentation PNG** at HD, 1440p, 4K or 11×8.5 @ 300 dpi, with a customizable title block in any corner.
+- **Export Presentation PNG** at HD, 1440p, 4K or 11×8.5 @ 300 dpi, with a customizable title block in any corner. Drawing-faithful exports add a legend of the phases shown (existing, remove, new, temporary), following the Before/After toggle.
 
 US customary units only; 1 Three.js unit = 1 ft. Exports carry "for presentation only — not for construction" by default.
 
@@ -55,12 +55,16 @@ src/
     roadway.ts  mpt.ts  utilities.ts  structures.ts  index.ts (registry + evaluate)
   extraction/   prompt built from the schemas, response validation, claude.ai sample extractor,
                 pdf.ts (pdf.js: load, render crops, text layer) + pdfGeometry.ts (its pure math)
-  faithful/     drawing-faithful model: zod schema (ir.ts), arcs and geometry (path.ts), pure checks,
-                converter to SceneSpec, golden samples
+  faithful/     drawing-faithful model: zod schema (ir.ts), arcs and geometry (path.ts), sweeps and
+                raised plan shapes (sweep.ts), view placement (register.ts), pure checks, converter
+                to SceneSpec, checklist, corrections, browser storage, golden samples
   render/       generic SceneSpec → three.js renderer, materials, canvas labels, viewport/cameras/export
-  ui/           parameter form generated from the schema, extraction panel, PDF page/crop picker, title block
+  ui/           parameter form generated from the schema, extraction panel, PDF page/crop picker,
+                checklist and corrections panel, title block and phase legend
 tests/          module math and preset tests, extraction parsing tests, PDF geometry tests,
-                faithful model tests; fixtures/ holds golden faithful models (no drawing images)
+                faithful model tests, the two acceptance tests (test1, test2) and the generalization
+                set; fixtures/ holds golden faithful models and the scripts that generate them
+                (no drawing images)
 docs/SPEC.md    the product spec
 docs/adr/       architecture decision records
 GLOSSARY.md     domain terms (drawing-faithful modeling)

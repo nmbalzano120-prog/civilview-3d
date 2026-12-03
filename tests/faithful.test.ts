@@ -446,6 +446,11 @@ describe('plan checks', () => {
     expect(checkModel(m)).toEqual([]);
   });
 
+  it('does not report overlap in an elevation, a projection where a pedestal stands in front of the backwall (ST-21)', () => {
+    const m = oneView({ type: 'elevation', elements: [rectEl('bw', 0, 0, 10, 6), rectEl('ped', 2, 0, 4, 0.5)] });
+    expect(checkModel(m)).toEqual([]);
+  });
+
   it('rejects an element with both an outline and a band', () => {
     const r = parseFaithful({ views: [{ id: 'v', type: 'plan', elements: [{ ...rectEl('a', 0, 0, 1, 1), band: { path: [{ at: [0, 0] }, { at: [1, 0] }], width: 1, side: 'left' } }] }] });
     expect(r.ok).toBe(false);

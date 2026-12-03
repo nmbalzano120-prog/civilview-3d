@@ -1,0 +1,275 @@
+{
+ "title": "Typical barrier section (ST-51)",
+ "views": [
+  {
+   "id": "typ",
+   "type": "section",
+   "image": 1,
+   "title": "TYPICAL BARRIER SECTION",
+   "scale": "NOT TO SCALE",
+   "elements": [
+    {
+     "id": "barrier",
+     "name": "Concrete barrier",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0,
+        -0.083333
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.083333,
+        -0.166667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.666667,
+        -0.166667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.666667,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        1.5,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.833333,
+        3.5
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0.083333,
+        3.5
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0,
+        3.416667
+       ],
+       "conf": "labeled"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "pav",
+     "kind": "groundLine",
+     "label": "TOP OF PAVEMENT OR SHOULDER",
+     "path": [
+      {
+       "at": [
+        1.5,
+        0
+       ]
+      },
+      {
+       "at": [
+        2.5,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "top",
+     "axis": "u",
+     "points": [
+      [
+       0,
+       3.416667
+      ],
+      [
+       0.833333,
+       3.5
+      ],
+      [
+       1.5,
+       0
+      ]
+     ],
+     "values": [
+      0.833333,
+      0.666667
+     ],
+     "labels": [
+      "10\"",
+      "8\""
+     ],
+     "overall": {
+      "value": 1.5,
+      "label": "1'-6\""
+     },
+     "conf": "labeled",
+     "line": 4
+    },
+    {
+     "id": "h",
+     "axis": "v",
+     "points": [
+      [
+       0.833333,
+       0
+      ],
+      [
+       0.833333,
+       3.5
+      ]
+     ],
+     "values": [
+      3.5
+     ],
+     "labels": [
+      "3'-6\""
+     ],
+     "conf": "labeled",
+     "line": 2.2
+    },
+    {
+     "id": "base",
+     "axis": "u",
+     "points": [
+      [
+       0,
+       -0.083333
+      ],
+      [
+       0.666667,
+       -0.166667
+      ]
+     ],
+     "values": [
+      0.666667
+     ],
+     "labels": [
+      "8\""
+     ],
+     "conf": "labeled",
+     "line": -0.6
+    },
+    {
+     "id": "step",
+     "axis": "v",
+     "points": [
+      [
+       0.666667,
+       -0.166667
+      ],
+      [
+       0.666667,
+       0
+      ]
+     ],
+     "values": [
+      0.166667
+     ],
+     "labels": [
+      "2\""
+     ],
+     "conf": "labeled",
+     "line": 1
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-base",
+     "text": "The 3\" at the base is not tied to an edge in this model; check the base key against the crop.",
+     "at": [
+      0.3,
+      -0.5
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "1'-6\"",
+     "status": "labeled",
+     "ids": [
+      "top"
+     ]
+    },
+    {
+     "text": "10\"",
+     "status": "labeled",
+     "ids": [
+      "top"
+     ]
+    },
+    {
+     "text": "8\"",
+     "status": "labeled",
+     "ids": [
+      "top",
+      "base"
+     ]
+    },
+    {
+     "text": "3'-6\"",
+     "status": "labeled",
+     "ids": [
+      "h"
+     ]
+    },
+    {
+     "text": "⅜\" WASH",
+     "status": "labeled",
+     "ids": [
+      "barrier"
+     ]
+    },
+    {
+     "text": "1\"",
+     "status": "labeled",
+     "ids": [
+      "barrier"
+     ]
+    },
+    {
+     "text": "2\"",
+     "status": "labeled",
+     "ids": [
+      "step"
+     ]
+    },
+    {
+     "text": "3\"",
+     "status": "flagged",
+     "ids": [
+      "f-base"
+     ]
+    },
+    {
+     "text": "TOP OF PAVEMENT OR SHOULDER",
+     "status": "labeled",
+     "ids": [
+      "pav"
+     ]
+    }
+   ]
+  }
+ ]
+}

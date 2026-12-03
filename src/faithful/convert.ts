@@ -14,10 +14,10 @@ import {
   type Vec3,
 } from '../core/types';
 import { boundsOf } from '../core/geom';
-import type { Annotation, DimensionString, Element, FaithfulModel, View } from './ir';
+import type { Annotation, Bar, DimensionString, Element, FaithfulModel, View } from './ir';
 import type { FaithfulWarning } from './checks';
 import { TOL, distToPolyline, insidePolygon, tessellate } from './path';
-import { bandOffsets, elementPolygon, pathLength, pathStations, projectOnPath, railPoint, sweep, tangentAt } from './sweep';
+import { bandOffsets, elementPolygon, pathLength, pathStations, profiledPrism, projectOnPath, railPoint, sweep, tangentAt } from './sweep';
 import { placeViews, type Placement } from './register';
 
 /** Length a section is shown at when the drawing states none (build Q8). */
@@ -146,10 +146,24 @@ function annotationLabel(a: Annotation): string {
 /** Bar diameter in feet from its size number (#5 = 5/8"). An unstated size is drawn as #4 and flagged. */
 const barRadius = (size: number | undefined) => (size ?? 4) / 8 / 2 / 12;
 
+function barName(b: Bar): string {
+  return b.mark ?? b.label ?? 'Bar';
+}
+
+/** A bar's label, plus flags for what the drawing leaves open. */
+function barTags(out: Out, b: Bar, labelAt: Vec3, flagAt: Vec3, spacingNeeded: boolean) {
+  const name = barName(b);
+  out.tags.push({ at: labelAt, text: `${name}${b.spacing ? ` @ ${b.spacing.label}` : ''}${b.decoded ? ` — ${b.decoded}` : ''}`, kind: 'note', phase: b.phase, ref: b.id, layer: 'rebar' });
+  const missing = [...(spacingNeeded && !b.spacing ? ['spacing not shown'] : []), ...(b.size === undefined ? ['size not shown (drawn as #4)'] : [])];
+  if (missing.length) out.tags.push({ at: flagAt, text: flagText(`${name}: ${missing.join('; ')}.`), kind: 'flag', ref: b.id, layer: 'rebar' });
+  if (b.mark && !b.decoded) out.tags.push({ at: flagAt, text: flagText(`${b.mark}: not decoded; add the bar list (or its legend) as a crop.`), kind: 'flag', ref: b.id, layer: 'rebar' });
+}
+
+const barBase = (b: Bar) => ({ kind: 'cylinder' as const, radius: barRadius(b.size), material: 'steel' as const, name: barName(b), phase: b.phase, ref: b.id, layer: 'rebar' as const, segments: 10 });
+
 function addBars(out: Out, view: View, L: number, at: (x: number, p: Vec2) => Vec3) {
   for (const b of view.bars) {
-    const name = b.mark ?? b.label ?? 'Bar';
-    const base = { kind: 'cylinder' as const, radius: barRadius(b.size), material: 'steel' as const, name, phase: b.phase, ref: b.id, layer: 'rebar' as const, segments: 10 };
+    const base = barBase(b);
     if (b.endOn || b.points.length === 1) {
       // seen end-on: each dot is a bar along the whole length
       for (const p of b.points) out.solids.push({ ...base, start: at(0, p), end: at(L, p) });
@@ -159,13 +173,29 @@ function addBars(out: Out, view: View, L: number, at: (x: number, p: Vec2) => Ve
       else xs.push(L / 2);
       for (const x of xs) for (let i = 0; i + 1 < b.points.length; i++) out.solids.push({ ...base, start: at(x, b.points[i]!), end: at(x, b.points[i + 1]!) });
     }
-    const text = `${name}${b.spacing ? ` @ ${b.spacing.label}` : ''}${b.decoded ? ` — ${b.decoded}` : ''}`;
     const p0 = b.points[0]!;
-    out.tags.push({ at: at(0, p0), text, kind: 'note', phase: b.phase, ref: b.id, layer: 'rebar' });
-    const missing = [...(!b.endOn && b.points.length > 1 && !b.spacing ? ['spacing not shown'] : []), ...(b.size === undefined ? ['size not shown (drawn as #4)'] : [])];
-    if (missing.length) out.tags.push({ at: at(L / 2, p0), text: flagText(`${name}: ${missing.join('; ')}.`), kind: 'flag', ref: b.id, layer: 'rebar' });
-    if (b.mark && !b.decoded) out.tags.push({ at: at(L / 2, p0), text: flagText(`${b.mark}: not decoded; add the bar list (or its legend) as a crop.`), kind: 'flag', ref: b.id, layer: 'rebar' });
+    barTags(out, b, at(0, p0), at(L / 2, p0), !b.endOn && b.points.length > 1);
   }
+}
+
+/**
+ * Bars in an elevation are drawn once, in the elevation's plane, as drawn. Bars seen end-on there, and
+ * bars in a plan or a swept section, are labeled and flagged rather than drawn: their run isn't shown.
+ */
+function addViewBars(out: Out, view: View, at: (p: Vec2) => Vec3, draw: boolean) {
+  const notDrawn: string[] = [];
+  for (const b of view.bars) {
+    const legs = draw && !b.endOn && b.points.length > 1;
+    if (legs) for (let i = 0; i + 1 < b.points.length; i++) out.solids.push({ ...barBase(b), start: at(b.points[i]!), end: at(b.points[i + 1]!) });
+    else notDrawn.push(barName(b));
+    barTags(out, b, at(b.points[0]!), at(b.points[0]!), false);
+  }
+  if (notDrawn.length)
+    out.tags.push({ at: at(view.bars[0]!.points[0]!), text: flagText(`${notDrawn.join(', ')}: labeled but not drawn; their run isn't shown in this ${view.type}.`), kind: 'flag', layer: 'rebar' });
+}
+
+function addLevels(out: Out, view: View, at: (p: Vec2) => Vec3) {
+  for (const lv of view.levels) out.tags.push({ at: at(lv.at), text: lv.label, kind: 'elev', ref: lv.id });
 }
 
 const round6 = (x: number) => Math.round(x * 1e6) / 1e6;
@@ -201,7 +231,7 @@ function standaloneSection(out: Out, view: View, opts: { offset: Vec2; drawn: Se
     if (label) out.tags.push({ at: at(0, pts[0]!), text: label, kind: 'note', phase: a.phase, ref: a.id });
   }
   addBars(out, view, L, at);
-  for (const lv of view.levels) out.tags.push({ at: at(0, lv.at), text: lv.label, kind: 'elev', ref: lv.id });
+  addLevels(out, view, (p) => at(0, p));
   const frame: Frame = { at: (p) => at(0, p), uDir: () => [0, 0, 1], vDir: [0, 1, 0] };
   addDims(out, view, frame, polys);
   const all = polys.flat().map(sh);
@@ -294,6 +324,23 @@ function plan(out: Out, view: View, model: FaithfulModel, placements: Map<string
         });
       continue;
     }
+    if (!el.band && src) {
+      // A plan shape (a pedestal, a skewed backwall) raised between the bottom and top its elevation draws.
+      const elevPoly = elementPolygon(src.el);
+      const us = elevPoly.map((p) => p[0]);
+      const [s0, s1] = [Math.min(...us), Math.max(...us)];
+      const sOf = (p: Vec2) => projectOnPath(src.path.path, p);
+      const ss = poly.map(sOf);
+      const held = Math.min(...ss) < s0 - TOL || Math.max(...ss) > s1 + TOL;
+      const heights = (x: number): [number, number] => scan(elevPoly, Math.min(s1 - 1e-9, Math.max(s0 + 1e-9, x))) ?? [0, 0];
+      const m = profiledPrism(poly, sOf, heights, us);
+      out.solids.push(meshSolid(m, el, material));
+      const c = labelPoint(poly);
+      const top = heights(sOf(c))[1];
+      out.tags.push({ at: planToWorld(c, top + 0.4), text: elementText(el, material), kind: 'note', phase: el.phase, ref: el.id });
+      if (held) out.tags.push({ at: planToWorld(c, top + 0.9), text: flagText(`${el.name}: the elevation doesn't cover its whole length in plan, so its end heights are carried on.`), kind: 'flag' });
+      continue;
+    }
     // No height anywhere on the drawing: draw it flat on the ground and say so.
     out.lines.push({ points: [...poly, poly[0]!].map((p) => planToWorld(p, 0)), kind: 'outline', phase: el.phase, ref: el.id });
     if (!flatNames.has(el.name)) flatNames.set(el.name, planToWorld(labelPoint(poly), 0));
@@ -306,6 +353,8 @@ function plan(out: Out, view: View, model: FaithfulModel, placements: Map<string
     const label = annotationLabel(a);
     if (label) out.tags.push({ at: planToWorld(pts[0]!, 0), text: label, kind: 'note', phase: a.phase, ref: a.id });
   }
+  addViewBars(out, view, frame.at, false);
+  addLevels(out, view, frame.at);
   addDims(out, view, frame, polys);
   addFlags(out, view, frame, planToWorld([0, 0], 0));
 }
@@ -355,13 +404,15 @@ function sweptSection(out: Out, view: View, p: Placement & { kind: 'swept' }, cu
     const label = annotationLabel(a);
     if (label) out.tags.push({ at: at(pts[0]!), text: label, kind: 'note', phase: a.phase, ref: a.id });
   }
+  addViewBars(out, view, at, false);
+  addLevels(out, view, at);
   addDims(out, view, frame, polys);
   addFlags(out, view, frame, at([0, 1]));
 }
 
 // ---------------------------------------------------------------- elevation unfolded along a plan line
 
-function unfolded(out: Out, view: View, p: Placement & { kind: 'unfolded' }) {
+function unfolded(out: Out, view: View, p: Placement & { kind: 'unfolded' }, planIds: Set<string>) {
   const at = (q: Vec2): Vec3 => planToWorld(railPoint(p.path, q[0], 0), q[1]);
   const uDir = (q: Vec2): Vec3 => planToWorld(tangentAt(p.path, q[0]), 0);
   const frame: Frame = { at, uDir, vDir: [0, 1, 0] };
@@ -377,12 +428,23 @@ function unfolded(out: Out, view: View, p: Placement & { kind: 'unfolded' }) {
     outPts.push(at(pts[pts.length - 1]!));
     return outPts;
   };
+  // An element with no plan shape has no depth to draw: outline it on the elevation and say so.
+  view.elements.forEach((el, i) => {
+    if (planIds.has(el.id)) return;
+    const poly = polys[i]!;
+    out.lines.push({ points: follow([...poly, poly[0]!]), kind: 'outline', phase: el.phase, ref: el.id });
+    const c = labelPoint(poly);
+    out.tags.push({ at: at(c), text: elementText(el, materialKey(el.material)), kind: 'note', phase: el.phase, ref: el.id });
+    out.tags.push({ at: at([c[0], c[1] + 0.5]), text: flagText(`${el.name} is drawn only in the elevation; its plan shape isn't on the crops, so it is outlined, not modeled.`), kind: 'flag' });
+  });
   for (const a of view.annotations) {
     const pts = tessellate(a.path, false);
     out.lines.push({ points: follow(pts), kind: a.kind, phase: a.phase, ref: a.id });
     const label = annotationLabel(a);
     if (label) out.tags.push({ at: at(pts[0]!), text: label, kind: 'note', phase: a.phase, ref: a.id });
   }
+  addViewBars(out, view, at, true);
+  addLevels(out, view, at);
   addDims(out, view, frame, polys);
   addFlags(out, view, frame, at([0, 1]));
 }
@@ -407,7 +469,10 @@ export function toSceneSpec(model: FaithfulModel): { scene: SceneSpec; warnings:
       const planView = model.views.find((v) => v.id === p.planId);
       const cut = planView?.annotations.find((a) => a.id === view.anchor?.endCut);
       sweptSection(out, view, p, cut ? (cut.label ?? 'the end line') : 'the end line');
-    } else if (p.kind === 'unfolded') unfolded(out, view, p);
+    } else if (p.kind === 'unfolded') {
+      const planView = model.views.find((v) => v.id === p.planId)!;
+      unfolded(out, view, p, new Set(planView.elements.map((e) => e.id)));
+    }
   }
 
   const extra: Vec3[] = [

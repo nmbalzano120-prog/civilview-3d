@@ -188,7 +188,7 @@ The app is built with React + Vite + Tailwind + three.js (@react-three/fiber, @r
 
 ## Planned: drawing-faithful modeling
 
-Labels: `scope-settled`, `build-decisions-settled`, `slices-1-6-built`. The goal, audience, success and scope below were settled with the user (grilling Q1–Q23, all at the recommended answer). How to build it was settled in a second round (build Q1–Q24, under "Build decisions (settled)"). Nothing is built yet.
+Labels: `scope-settled`, `build-decisions-settled`, `built`. The goal, audience, success and scope below were settled with the user (grilling Q1–Q23, all at the recommended answer). How to build it was settled in a second round (build Q1–Q24, under "Build decisions (settled)"), and refined while building ("Settled while building"). All seven slices are built; see "Build status".
 
 ### Problem
 Extraction can only pick one predefined subtype and fill its fields. Anything outside those fields lands in `unmapped` and shows as "Not modeled". When no subtype fits, Claude forces the nearest one:
@@ -262,7 +262,7 @@ Settled with the user in a second grilling, build Q1–Q24, all at the recommend
   - A view holds `Element`s, `Annotation`s, `DimensionString`s, `Bar`s and `Flag`s.
   - Coordinates are in feet, built from the drawing's dimension strings. Each edge carries a confidence of `labeled`, `derived` or `scaled`.
   - An element drawn in several views keeps one `id` across them.
-- **Axis mapping by view type** (Q6). The view's (u, v) maps to world axes as follows: section → (Z, Y), plan → (X, Z), elevation → (X, Y). Text-only views carry no geometry. They supply labels, bar-mark decoding and referenced values.
+- **Axis mapping by view type** (Q6). The view's (u, v) maps to world axes as follows: section → (Z, Y), plan → (X, −Z) (not mirrored, see below), elevation → (X, Y). Text-only views carry no geometry. They supply labels, bar-mark decoding and referenced values.
 - **Bars** (Q10). A bar has:
   - a mark;
   - its decoded meaning, taken from a cropped bar-list view, otherwise the bare mark plus a flag;
@@ -301,7 +301,7 @@ Settled with the user in a second grilling, build Q1–Q24, all at the recommend
   - outlines are closed and don't self-intersect;
   - dimension strings add up within tolerance;
   - every labeled dimension matches its outline to ±⅛";
-  - adjacent regions don't overlap. This check runs on the Before set and the After set separately, never across them, and touching edges are allowed (Q12).
+  - adjacent regions don't overlap. This check runs in sections only, on the Before set and the After set separately, never across them, and touching edges are allowed (Q12).
 
   Mismatches show as warnings.
 - **Confidence styling** (Q17): `labeled` values show as written; `derived` values get a "calc" tag; `scaled` values show "≈ value" in amber and get a checklist entry. Elements with a scaled edge are outlined in amber in the table.
@@ -326,33 +326,52 @@ Settled with the user in a second grilling, build Q1–Q24, all at the recommend
   6. Test 1 (ST-26 backwall with ST-45 and ST-61/62). **Checkpoint with the user.**
   7. Generalization pass, PNG legend, docs, and republish to the same artifact URL.
 
-### Build status and decisions made while building
-Slices 1–6 are built and pushed (commits `63f0861` … `eef1408`). Both acceptance tests pass on their golden models. Slice 7 (generalization pass, PNG phase legend, docs, republish) is next.
-
-**Decisions made during the build** (beyond build Q1–Q24; all in code and tests):
+**Settled while building** (beyond build Q1–Q24; all in code and tests)
 - **Plan is not mirrored.** Plan (u, v) maps to world X = u, Z = −v, not (X, Z) as Q6 said, so a plan seen from above reads as on the sheet.
-- **Swept sections' end cut.** Rails that never meet the end-cut line (e.g. the gutter's inner ledges under the curb) stop square to the path where the last rail meets it, and a flag says so.
-- **Elevations unfold along a band.** An elevation anchored to a plan band gives that band its bottom and top along the path (Test 2's curb taper). Past the elevation's extent, the last height holds only if the element has a break line (`continues`); otherwise it is flagged.
+- **Swept sections' end cut.** Rails that never meet the end-cut line (e.g. the gutter's inner ledges under the curb) stop square to the path where the last rail meets it, and a flag says so. Only the far end can be cut; the near end is square.
+- **Elevations give plan elements their heights.**
+  - A plan band with the same id in an elevation is swept with the bottom and top drawn there, along the path (Test 2's curb taper). Past the elevation's extent, the last height holds only if the element has a break line (`continues`); otherwise it is flagged.
+  - A plan outline that is not a band (a pedestal, a skewed backwall) is raised the same way: it is cut at each station where the elevation's profile bends, so a crowned top is followed exactly (ST-21). Its length along the elevation's line is cross-checked against the elevation, and an outline longer than its elevation is flagged.
+  - An element drawn only in an elevation, with no plan shape, is outlined on the elevation and flagged, never dropped (ST-23's pier cap).
 - **Plan elements with no height** (e.g. concrete backing) are drawn flat on the ground as dashed outlines and flagged.
-- **Overlap is checked only in sections and elevations**, never in plan, where elements sit at different heights.
+- **Overlap is checked only in sections.** A plan or an elevation is a projection: elements at different heights or depths overlap as drawn (ST-21's pedestals stand in front of the backwall).
 - **Reference lines.** Annotations with no phase show at every stage. A dimension follows the phases of the elements it measures; reference lines don't count.
 - **Two sections of one cut** (existing and proposed) anchor with `{ref, self}`: the later view's line `self` lands on the earlier view's line `ref` (e.g. bearing centerlines). They share one extrusion; a shared element id is drawn once and its widths are cross-checked.
-- **Bars.** `endOn: true` makes a set of dots one entry with one label. A bar drawn with several points is drawn leg by leg (a U as three straight legs). An unstated size is drawn as #4 and flagged. Bars sit on a Rebar layer. Bars on swept sections are not drawn yet.
-- **Levels.** Written elevations (EL. 203.28) become elevation tags.
+- **Bars.**
+  - `endOn: true` makes a set of dots one entry with one label. A bar drawn with several points is drawn leg by leg (a U as three straight legs). An unstated size is drawn as #4 and flagged. Bars sit on a Rebar layer.
+  - In a section drawn alone, bars repeat along the slice at their spacing. In an elevation they are drawn once, in its plane, as drawn. Bars in a plan or a swept section, and bars seen end-on in an elevation, are labeled and flagged rather than drawn, because their run isn't shown.
+- **Levels.** Written elevations (EL. 203.28) become elevation tags in every kind of view.
+- **Stages are not phases.** STAGE 2 / STAGE 3 lines are `limit` annotations labeled as written; the work keeps its phase.
+- **Tables.** A value that varies by item and is only in a table (pedestal height H) is flagged and drawn at its scaled size, never picked from one row.
 - **Corrections.** Correcting a u or v dimension stretches the view: everything at or beyond the segment's far witness point moves by the change, bars and levels included. Aligned and radius values change only the number. A deleted item's callouts stay on the checklist, unlinked and flagged. The model as extracted is saved too, so "Undo all" works after a reload.
 - **Flags in 3D** show their first ~40 characters; the panel lists them in full.
+- **Phase legend** (Q21). The exported PNG gets a "Phases" box in the corner opposite the title block, listing the phases on screen at the current stage (Before has no "New"). Swatches follow the 3D styles: remove hatched, temporary with a dashed edge. The on-screen key follows the stage too.
 
-**What the acceptance sheets turned up** (reported by the checks, not reconciled):
+### Build status
+All seven slices are built (slices 1–6 in commits `63f0861` … `eef1408`; slice 7 after). Both acceptance tests and all ten generalization sheets pass on their golden models.
+
+**Generalization pass** (slice 7). One detail per sheet of `fixtures/2-generalization-set.pdf` was read by hand into a golden model (`tests/fixtures/generalization/`, generated by `gen_generalization.py`), and each must pass every check with every callout linked (`tests/generalization.test.ts`). The sheets drove these changes:
+- plan outlines raised by their elevation (ST-21, ST-23, ST-24, ST-25);
+- elevation-only elements outlined and flagged instead of dropped (ST-23);
+- overlap checked in sections only (ST-21);
+- bars and levels no longer silently dropped outside sections drawn alone;
+- prompt rules for plan shapes and their elevations, stages and tables.
+
+What each sheet tests is in `tests/fixtures/README.md`.
+
+**What the sheets turned up** (reported by the checks, not reconciled):
 - ST-55: the ordinate dimensions make stone A–B 4'-1.7" against "4'-1" (TYP.)".
 - ST-26: the proposed section draws the keyway about 4" × 3½" (scaled), but the keyway detail says 1½" deep. The deck slab is not marked existing or new; it is shown as existing and flagged.
 - ST-62 (bar list): 7BAG02 is listed as 167 bars, which matches 9" spacing rather than the 1'-0" on ST-26. The verticals (8'-10.3" long) are drawn about 6'-2" in the section. Neither is modeled yet; both are notes for when bar lists are read.
+- ST-48: the width chain 20'-10" + 32'-3¾" makes 53'-1¾", but the overall reads 53'-1¼".
 
 **How it was verified** (rerun before republishing):
 - `npm install`, then `npm run check` (tsc, Vitest, vite build).
-- Browser: `npx vite preview --port 4173`, driven with the preinstalled Playwright and Chromium (launch args `--use-gl=angle --use-angle=swiftshader`). `window.claude.use('sample')` is stubbed through `addInitScript` to record the prompt and images and return a golden model (`tests/fixtures/test2-st55.json` or `test1-st26.json`, wrapped as `{"model": …}`). The fixture PDF is dropped on the file input; the stub reads page 5 (ST-55) with three crops. The run checks the retry, the preset button, the checklist, two-way highlighting, layers, "Add crop for …" (re-runs with 4 images), corrections, reload persistence and Undo all.
-- The real Claude call only runs inside claude.ai; the new prompt has not yet been tried against it.
-
-**Slice 7 still to do:** run the generalization set (`fixtures/2-generalization-set.pdf`, 10 pages) against the model and prompt; add the phase legend to the PNG export (Q21); fold these notes into the decisions above, the glossary and ADRs (bars, levels, references, callouts); update the README; republish to the same artifact URL with every `dist/assets/*.js` file and the `sample` and `downloads` capabilities.
+- Browser: `npx vite preview --port 4173`, driven with the preinstalled Playwright and Chromium (launch args `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`).
+  - Extraction: `window.claude.use('sample')` is stubbed through `addInitScript` to record the prompt and images and return a golden model (`tests/fixtures/test2-st55.json` or `test1-st26.json`, wrapped as `{"model": …}`). Slices 3–6 dropped the fixture PDF on the file input and cropped page 5 (ST-55) three times; they checked the retry, the preset button, the checklist, two-way highlighting, layers, "Add crop for …" (re-runs with 4 images), corrections, reload persistence and Undo all. Slice 7 re-ran extraction with a rendered page image and the three built-in samples, with no console errors.
+  - Any golden model can be opened directly by writing `{model, original: model, corrections: 0, notes: []}` to localStorage `civilview3d.faithful.v1` before load; the generalization models were checked that way.
+  - Export: `downloads` is stubbed to capture the PNG; the legend was checked on Both (ST-27) and After (ST-57).
+- The real Claude call only runs inside claude.ai; the prompt has not yet been tried against it on these sheets.
 
 ### What the user supplies for best results
 - Tight crops of each view of the detail, including the view's title and scale.
@@ -364,6 +383,10 @@ Reading drawings is not perfect every time:
 - Unlabeled sizes must be scaled.
 - Skewed and warped geometry is harder.
 - Notes that are referenced but not cropped cannot be read until they are added.
+- A section that changes along its length (ST-51's barrier transition) is not lofted: each section is its own view.
+- A swept section can only be cut at its far end; the near end is square.
+- A second plan of the same thing (existing and proposed plans side by side) can't be placed yet: plans don't anchor to each other.
+- Bars are drawn only where their run is shown: in sections drawn alone and in elevations.
 
 The checklist and quick corrections are what make a misread obvious and cheap to fix.
 

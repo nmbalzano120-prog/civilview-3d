@@ -54,6 +54,14 @@ _Avoid_: dimension chain, measurement
 A reinforcing or drill-and-grout bar drawn for presentation only, with its mark, decoded meaning, spacing and embedment.
 _Avoid_: rebar element, reinforcement design
 
+**Level**:
+An elevation written on the drawing, such as EL. 203.28, shown as a tag at the point it labels.
+_Avoid_: elevation (alone: an elevation is also a kind of **View**), height
+
+**Construction stage**:
+A step in the order of work, such as STAGE 2 or STAGE 3 reconstruction, drawn as a labeled limit line. It is not a **Phase**: work in every stage is still existing, removed, new or temporary.
+_Avoid_: phase
+
 **Bar mark**:
 The bar list's code for a **Bar**, for example 4BAG03 (#4, Begin Abutment, Galvanized, sequence 03).
 _Avoid_: bar ID, bar code
@@ -75,3 +83,11 @@ _Avoid_: link, cross-reference
 **Typical slice**:
 The 2'-0" length a section is shown at when the drawing states no length, labeled as such.
 _Avoid_: default length, sample length
+
+**Golden model**:
+A **Faithful model** read by hand from a sheet, with dimensions and labels only, used by the tests as the right answer and as the canned reply in browser checks.
+_Avoid_: fixture (alone), expected output
+
+**Phase legend**:
+The key to the **Phase** styles, on screen and in the exported PNG, listing only the phases shown at the current stage of the before/after toggle.
+_Avoid_: material legend (that is the subtype mode's key)

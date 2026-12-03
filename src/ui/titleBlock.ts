@@ -1,3 +1,6 @@
+import type { Phase } from '../core/types';
+import { PHASE_LABEL } from '../core/phase';
+import { PHASE_SWATCH } from '../render/materials';
 export type Corner = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
 
 export interface TitleBlock {
@@ -110,6 +113,65 @@ export function drawTitleBlock(ctx: CanvasRenderingContext2D, W: number, H: numb
   const mark = 'CivilView 3D';
   const mx = tb.corner.endsWith('right') ? margin : W - margin - ctx.measureText(mark).width;
   ctx.fillText(mark, mx, H - margin * 0.6);
+  ctx.restore();
+}
+
+/**
+ * The phase legend on an exported PNG (build Q21), in the corner opposite the title block, above the
+ * CivilView mark. Swatches follow the 3D styles: remove hatched, temporary with a dashed edge.
+ */
+export function drawPhaseLegend(ctx: CanvasRenderingContext2D, W: number, H: number, corner: Corner, phases: readonly Phase[]): void {
+  if (!phases.length) return;
+  const u = (Math.min(W, H * 1.6) / 1600) * 0.85;
+  const pad = Math.round(12 * u);
+  const margin = Math.round(24 * u);
+  const rowH = Math.round(28 * u);
+  const sw = Math.round(18 * u);
+  const headH = Math.round(26 * u);
+  ctx.save();
+  ctx.font = `500 ${Math.round(16 * u)}px system-ui, sans-serif`;
+  const textW = Math.max(...phases.map((p) => ctx.measureText(PHASE_LABEL[p]).width));
+  const bw = Math.round(pad * 3 + sw + textW);
+  const bh = headH + phases.length * rowH + pad;
+  const x = corner.endsWith('right') ? margin : W - bw - margin;
+  const y = corner.startsWith('bottom') ? H - bh - margin * 2.2 : margin;
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  ctx.fillRect(x, y, bw, bh);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = Math.max(1.5, 2 * u);
+  ctx.strokeRect(x, y, bw, bh);
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#64748b';
+  ctx.font = `700 ${Math.round(13 * u)}px system-ui, sans-serif`;
+  ctx.fillText('PHASES', x + pad, y + headH / 2 + 2 * u);
+  phases.forEach((p, i) => {
+    const sy = y + headH + i * rowH + (rowH - sw) / 2;
+    ctx.fillStyle = PHASE_SWATCH[p];
+    ctx.fillRect(x + pad, sy, sw, sw);
+    if (p === 'remove') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x + pad, sy, sw, sw);
+      ctx.clip();
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = Math.max(1, 1.5 * u);
+      ctx.beginPath();
+      for (let k = -sw; k < sw; k += Math.max(4, 5 * u)) {
+        ctx.moveTo(x + pad + k, sy + sw);
+        ctx.lineTo(x + pad + k + sw, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = Math.max(1, 1.5 * u);
+    if (p === 'temporary') ctx.setLineDash([3 * u, 2 * u]);
+    ctx.strokeRect(x + pad, sy, sw, sw);
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = `500 ${Math.round(16 * u)}px system-ui, sans-serif`;
+    ctx.fillText(PHASE_LABEL[p], x + pad * 2 + sw, sy + sw / 2);
+  });
   ctx.restore();
 }
 

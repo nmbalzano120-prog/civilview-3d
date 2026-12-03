@@ -1,0 +1,443 @@
+{
+ "title": "Pedestal G2 through G13, south abutment (ST-24)",
+ "views": [
+  {
+   "id": "plan",
+   "type": "plan",
+   "image": 1,
+   "title": "PLAN (PROPOSED)",
+   "elements": [
+    {
+     "id": "ped",
+     "name": "Proposed pedestal",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -2,
+        -3.666667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        2,
+        -3.666667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        2,
+        0.0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        -2,
+        0.0
+       ],
+       "conf": "labeled"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "cl-brg",
+     "kind": "centerline",
+     "label": "℄ BEARING",
+     "path": [
+      {
+       "at": [
+        -3,
+        -2.0
+       ]
+      },
+      {
+       "at": [
+        3,
+        -2.0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bw",
+     "kind": "edge",
+     "label": "BACKWALL",
+     "path": [
+      {
+       "at": [
+        -3,
+        0
+       ]
+      },
+      {
+       "at": [
+        3,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "seat",
+     "kind": "edge",
+     "label": "BRIDGE SEAT",
+     "path": [
+      {
+       "at": [
+        -3,
+        -4.166667
+       ]
+      },
+      {
+       "at": [
+        3,
+        -4.166667
+       ]
+      }
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "w",
+     "axis": "u",
+     "points": [
+      [
+       -2,
+       -3.666667
+      ],
+      [
+       2,
+       -3.666667
+      ]
+     ],
+     "values": [
+      4
+     ],
+     "labels": [
+      "4'-0\""
+     ],
+     "conf": "labeled",
+     "line": -4.666666666666666
+    },
+    {
+     "id": "left",
+     "axis": "v",
+     "points": [
+      [
+       -2,
+       -3.666667
+      ],
+      [
+       -2,
+       -2.0
+      ],
+      [
+       -2,
+       0.0
+      ]
+     ],
+     "values": [
+      1.666667,
+      2
+     ],
+     "labels": [
+      "1'-8\"",
+      "2'-0\""
+     ],
+     "conf": "labeled",
+     "line": -3
+    },
+    {
+     "id": "right",
+     "axis": "v",
+     "points": [
+      [
+       2,
+       -3.666667
+      ],
+      [
+       2,
+       0.0
+      ]
+     ],
+     "values": [
+      3.666667
+     ],
+     "labels": [
+      "3'-8\""
+     ],
+     "conf": "labeled"
+    }
+   ],
+   "callouts": [
+    {
+     "text": "BACKWALL",
+     "status": "labeled",
+     "ids": [
+      "bw"
+     ]
+    },
+    {
+     "text": "BRIDGE SEAT",
+     "status": "labeled",
+     "ids": [
+      "seat"
+     ]
+    },
+    {
+     "text": "4'-0\"",
+     "status": "labeled",
+     "ids": [
+      "w"
+     ]
+    },
+    {
+     "text": "2'-0\"",
+     "status": "labeled",
+     "ids": [
+      "left"
+     ]
+    },
+    {
+     "text": "1'-8\"",
+     "status": "labeled",
+     "ids": [
+      "left"
+     ]
+    },
+    {
+     "text": "3'-8\"",
+     "status": "labeled",
+     "ids": [
+      "right"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "elev",
+   "type": "elevation",
+   "image": 2,
+   "title": "ELEVATION G2 THROUGH G13 PEDESTAL (SOUTH ABUTMENT)",
+   "anchor": {
+    "ref": "cl-brg"
+   },
+   "elements": [
+    {
+     "id": "ped",
+     "name": "Proposed pedestal",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        1,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        5,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        5,
+        1.0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1,
+        1.0
+       ],
+       "conf": "scaled"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "seat-top",
+     "kind": "edge",
+     "label": "Top of bridge seat",
+     "path": [
+      {
+       "at": [
+        0,
+        0
+       ]
+      },
+      {
+       "at": [
+        6,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "bars": [
+    {
+     "id": "dowels",
+     "mark": "5BAG07",
+     "size": 5,
+     "points": [
+      [
+       1.25,
+       -1.5
+      ],
+      [
+       1.25,
+       0.833333
+      ]
+     ],
+     "embedment": {
+      "value": 1.5,
+      "label": "1'-6\" EMB. (TYP. FOR ABUTMENT)"
+     }
+    },
+    {
+     "id": "hoops",
+     "mark": "6BAG06",
+     "size": 6,
+     "points": [
+      [
+       1.17,
+       0.75
+      ],
+      [
+       4.83,
+       0.75
+      ]
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "emb",
+     "axis": "v",
+     "points": [
+      [
+       1.25,
+       -1.5
+      ],
+      [
+       1.25,
+       0
+      ]
+     ],
+     "values": [
+      1.5
+     ],
+     "labels": [
+      "1'-6\" EMB. (TYP. FOR ABUTMENT)"
+     ],
+     "conf": "labeled"
+    },
+    {
+     "id": "h",
+     "axis": "v",
+     "points": [
+      [
+       5,
+       0
+      ],
+      [
+       5,
+       1.0
+      ]
+     ],
+     "values": [
+      1.0
+     ],
+     "labels": [
+      "H"
+     ],
+     "conf": "scaled"
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-h",
+     "text": "H varies from G2 to G13: see the abutment pedestal elevation table on ST-24. Drawn at a scaled height.",
+     "at": [
+      5.5,
+      1.0
+     ]
+    },
+    {
+     "id": "f-hoops",
+     "text": "Number of hoops: see the pedestal hoop table on ST-24.",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "H (SEE ABUTMENT PEDESTAL ELEVATION TABLE)",
+     "status": "flagged",
+     "ids": [
+      "f-h"
+     ]
+    },
+    {
+     "text": "SEE PEDESTAL HOOP TABLE FOR NUMBER OF HOOPS",
+     "status": "flagged",
+     "ids": [
+      "f-hoops"
+     ]
+    },
+    {
+     "text": "1'-6\" EMB. (TYP. FOR ABUTMENT)",
+     "status": "labeled",
+     "ids": [
+      "emb",
+      "dowels"
+     ]
+    },
+    {
+     "text": "5BAG07",
+     "status": "labeled",
+     "ids": [
+      "dowels"
+     ]
+    },
+    {
+     "text": "6BAG06",
+     "status": "labeled",
+     "ids": [
+      "hoops"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-h",
+     "text": "H (SEE ABUTMENT PEDESTAL ELEVATION TABLE)",
+     "target": "Abutment pedestal elevation table on ST-24",
+     "flag": "f-h"
+    },
+    {
+     "id": "r-hoops",
+     "text": "SEE PEDESTAL HOOP TABLE",
+     "target": "Pedestal hoop table on ST-24",
+     "flag": "f-hoops"
+    }
+   ]
+  }
+ ]
+}

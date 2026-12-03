@@ -31,6 +31,14 @@ describe('faithful extraction prompt', () => {
     expect(prompt).toMatch(/presentation only/i);
   });
 
+  it('covers what the generalization sheets need: plan shapes raised by their elevation, stages, tables', () => {
+    expect(prompt).toMatch(/pedestal/i);
+    expect(prompt).toMatch(/same id in the elevation/i);
+    expect(prompt).toMatch(/stage/i);
+    expect(prompt).toMatch(/table/i);
+    expect(prompt).toMatch(/projection/i);
+  });
+
   it('lists every material key and says what to do when none fits', () => {
     for (const k of MATERIAL_KEYS) expect(prompt).toContain(k);
     expect(prompt).toMatch(/drawing's own material text/);

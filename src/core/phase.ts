@@ -37,3 +37,9 @@ export function filterStage(scene: SceneSpec, stage: Stage): SceneSpec {
     dims: scene.dims.filter((d) => !d.phases || d.phases.some((p) => visibleIn(p, stage))),
   };
 }
+
+/** The phases to put in a legend: those present in the scene and visible at this stage, in a fixed order. */
+export function legendPhases(scene: SceneSpec, stage: Stage): Phase[] {
+  const present = new Set(scene.solids.map((s) => s.phase).filter((p): p is Phase => p !== undefined));
+  return PHASES.filter((p) => present.has(p) && visibleIn(p, stage));
+}

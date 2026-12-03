@@ -5,12 +5,12 @@ import type { FaithfulExtraction, FieldSource, PresetSuggestion } from './extrac
 import { Viewport, gridSpacing, type CameraPreset, type ViewportHandle } from './render/Viewport';
 import { ParamForm } from './ui/ParamForm';
 import { ExtractionPanel } from './ui/ExtractionPanel';
-import { loadTitleBlock, saveTitleBlock, drawTitleBlock, type TitleBlock, type Corner } from './ui/titleBlock';
+import { loadTitleBlock, saveTitleBlock, drawTitleBlock, drawPhaseLegend, type TitleBlock, type Corner } from './ui/titleBlock';
 import { LEGEND, materialColor, PHASE_SWATCH } from './render/materials';
 import { exaggerate } from './core/geom';
 import { evaluateFaithful, type FaithfulEvaluated } from './faithful';
 import { FAITHFUL_SAMPLES } from './faithful/samples';
-import { filterStage, PHASES, PHASE_LABEL, type Stage } from './core/phase';
+import { filterStage, legendPhases, PHASE_LABEL, type Stage } from './core/phase';
 import { FaithfulPanel, type CropThumb } from './ui/FaithfulPanel';
 import type { CropRequest } from './ui/ExtractionPanel';
 import { ALL_LAYERS, type Layers } from './render/SceneView';
@@ -120,7 +120,8 @@ export default function App() {
     if (faithful) return exaggerate(filterStage(faithful.scene, stage), ve);
     return shown ? exaggerate(shown.scene, ve) : null;
   }, [faithful, stage, shown, ve]);
-  const phasesShown = useMemo(() => (faithful ? PHASES.filter((p) => faithful.scene.solids.some((s) => (s.phase ?? 'new') === p)) : []), [faithful]);
+  // The phases on screen at this stage: the on-screen key and the exported PNG's legend (build Q21).
+  const phasesShown = useMemo(() => (faithful ? legendPhases(faithful.scene, stage) : []), [faithful, stage]);
   const invalidPaths = useMemo(() => new Set(result.ok ? [] : result.issues.map((i) => i.path.split('.')[0]!)), [result]);
 
   useEffect(() => saveTitleBlock(tb), [tb]);
@@ -242,6 +243,7 @@ export default function App() {
     }
     const ctx = frame.getContext('2d')!;
     drawTitleBlock(ctx, r.w, r.h, tb, { discipline: detailLabel, scaleNote });
+    drawPhaseLegend(ctx, r.w, r.h, tb.corner, phasesShown);
     const blob = await new Promise<Blob | null>((ok) => frame.toBlob(ok, 'image/png'));
     if (!blob) {
       setExportMsg('PNG encoding failed.');

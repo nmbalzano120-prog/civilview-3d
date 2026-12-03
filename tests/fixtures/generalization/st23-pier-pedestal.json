@@ -1,0 +1,438 @@
+{
+ "title": "Fascia pier pedestal (ST-23)",
+ "views": [
+  {
+   "id": "plan",
+   "type": "plan",
+   "image": 1,
+   "title": "PLAN (FASCIA PEDESTAL)",
+   "elements": [
+    {
+     "id": "ped",
+     "name": "Proposed pedestal",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -2.25,
+        -2
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        2,
+        -2
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        2,
+        2
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        -2.25,
+        2
+       ],
+       "conf": "labeled"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "cl-g",
+     "kind": "centerline",
+     "label": "℄ GIRDER",
+     "path": [
+      {
+       "at": [
+        0,
+        -3
+       ]
+      },
+      {
+       "at": [
+        0,
+        3
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cl-b",
+     "kind": "centerline",
+     "label": "℄ BEARING",
+     "path": [
+      {
+       "at": [
+        -3,
+        0
+       ]
+      },
+      {
+       "at": [
+        3,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "skew",
+     "kind": "other",
+     "label": "25°30'9\" SKEW (TYP.)",
+     "path": [
+      {
+       "at": [
+        0,
+        0
+       ]
+      },
+      {
+       "at": [
+        1.444106,
+        0.688881
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cap",
+     "kind": "edge",
+     "label": "FACE OF PIER CAP",
+     "path": [
+      {
+       "at": [
+        -3,
+        -2.6
+       ]
+      },
+      {
+       "at": [
+        3,
+        -2.6
+       ]
+      }
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "u",
+     "axis": "u",
+     "points": [
+      [
+       -2.25,
+       -2
+      ],
+      [
+       0,
+       -2
+      ],
+      [
+       2,
+       -2
+      ]
+     ],
+     "values": [
+      2.25,
+      2
+     ],
+     "labels": [
+      "2'-3\"",
+      "2'-0\""
+     ],
+     "conf": "labeled",
+     "line": -3.5
+    },
+    {
+     "id": "v",
+     "axis": "v",
+     "points": [
+      [
+       -2.25,
+       -2
+      ],
+      [
+       -2.25,
+       2
+      ]
+     ],
+     "values": [
+      4
+     ],
+     "labels": [
+      "4'-0\""
+     ],
+     "conf": "labeled",
+     "line": -3.2
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-bolts",
+     "text": "Bearing anchor bolts: layout on DWG ST-16 (Note 4).",
+     "at": [
+      1,
+      1
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "2'-3\"",
+     "status": "labeled",
+     "ids": [
+      "u"
+     ]
+    },
+    {
+     "text": "2'-0\"",
+     "status": "labeled",
+     "ids": [
+      "u"
+     ]
+    },
+    {
+     "text": "4'-0\"",
+     "status": "labeled",
+     "ids": [
+      "v"
+     ]
+    },
+    {
+     "text": "℄ BEARING",
+     "status": "labeled",
+     "ids": [
+      "cl-b"
+     ]
+    },
+    {
+     "text": "25°30'9\" SKEW (TYP.)",
+     "status": "labeled",
+     "ids": [
+      "skew"
+     ]
+    },
+    {
+     "text": "PIER CAP",
+     "status": "labeled",
+     "ids": [
+      "cap"
+     ]
+    },
+    {
+     "text": "BEARING ANCHOR BOLT (TYP.) SEE NOTE 4 (TYP. INTERIOR AND FASCIA)",
+     "status": "flagged",
+     "ids": [
+      "f-bolts"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-bolts",
+     "text": "SEE NOTE 4",
+     "target": "Note 4 on ST-23 and the anchor bolt layout on DWG ST-16",
+     "flag": "f-bolts"
+    }
+   ]
+  },
+  {
+   "id": "elev",
+   "type": "elevation",
+   "image": 2,
+   "title": "ELEVATION (FASCIA PEDESTAL)",
+   "anchor": {
+    "ref": "cap"
+   },
+   "elements": [
+    {
+     "id": "ped",
+     "name": "Proposed pedestal",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0.75,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        5,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        5,
+        1.25
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0.75,
+        1.25
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "pier-cap",
+     "name": "Pier cap",
+     "material": "concrete",
+     "phase": "existing",
+     "outline": [
+      {
+       "at": [
+        0,
+        -2.5
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        6,
+        -2.5
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        6,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        0
+       ],
+       "conf": "scaled"
+      }
+     ],
+     "continues": "both"
+    }
+   ],
+   "bars": [
+    {
+     "id": "dowels",
+     "mark": "5P1G03",
+     "size": 5,
+     "points": [
+      [
+       1.2,
+       -1.75
+      ],
+      [
+       1.2,
+       1.0
+      ]
+     ],
+     "embedment": {
+      "value": 1.75,
+      "label": "1'-9\""
+     }
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "emb",
+     "axis": "v",
+     "points": [
+      [
+       1.2,
+       -1.75
+      ],
+      [
+       1.2,
+       0
+      ]
+     ],
+     "values": [
+      1.75
+     ],
+     "labels": [
+      "1'-9\""
+     ],
+     "conf": "labeled"
+    },
+    {
+     "id": "h",
+     "axis": "v",
+     "points": [
+      [
+       5,
+       0
+      ],
+      [
+       5,
+       1.25
+      ]
+     ],
+     "values": [
+      1.25
+     ],
+     "labels": [
+      "H"
+     ],
+     "conf": "scaled"
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-h",
+     "text": "H: see the pier pedestal elevation table on ST-23. Drawn at a scaled height.",
+     "at": [
+      5.5,
+      1.25
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "H (SEE PIER PEDESTAL ELEVATION TABLE)",
+     "status": "flagged",
+     "ids": [
+      "f-h"
+     ]
+    },
+    {
+     "text": "5P1G03 (5P2G03)",
+     "status": "labeled",
+     "ids": [
+      "dowels"
+     ]
+    },
+    {
+     "text": "1'-9\"",
+     "status": "labeled",
+     "ids": [
+      "emb"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-h",
+     "text": "H (SEE PIER PEDESTAL ELEVATION TABLE)",
+     "target": "Pier pedestal elevation table on ST-23",
+     "flag": "f-h"
+    }
+   ]
+  }
+ ]
+}

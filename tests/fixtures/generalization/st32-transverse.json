@@ -1,0 +1,994 @@
+{
+ "title": "Partial transverse bridge section (ST-32)",
+ "views": [
+  {
+   "id": "x",
+   "type": "section",
+   "image": 1,
+   "title": "PARTIAL TRANSVERSE BRIDGE SECTION",
+   "scale": "3/16\" = 1'",
+   "elements": [
+    {
+     "id": "deck",
+     "name": "9 1/2\" superstructure slab",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -1.5,
+        -1.450417
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        31.4375,
+        -0.791667
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        54.9375,
+        -1.261667
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        54.9375,
+        -0.47
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        31.4375,
+        0
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -1.5,
+        -0.65875
+       ],
+       "conf": "scaled"
+      }
+     ],
+     "note": "ITEM 557.0109"
+    },
+    {
+     "id": "barrier-m",
+     "name": "Single slope (half-section) concrete bridge barrier",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -1.5,
+        -0.65875
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        -0.62875
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -0.6,
+        2.87125
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -1.5,
+        2.87125
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "g8",
+     "name": "Existing girder G8",
+     "material": "steel",
+     "phase": "existing",
+     "outline": [
+      {
+       "at": [
+        1.0,
+        -4.900417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.0,
+        -4.900417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.0,
+        -4.817083
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.526042,
+        -4.817083
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.526042,
+        -1.48375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.0,
+        -1.48375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.0,
+        -1.400417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.0,
+        -1.400417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.0,
+        -1.48375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.473958,
+        -1.48375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.473958,
+        -4.817083
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.0,
+        -4.817083
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "g9",
+     "name": "Existing girder G9",
+     "material": "steel",
+     "phase": "existing",
+     "outline": [
+      {
+       "at": [
+        9.5,
+        -4.730417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        10.5,
+        -4.730417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        10.5,
+        -4.647083
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        10.026042,
+        -4.647083
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        10.026042,
+        -1.31375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        10.5,
+        -1.31375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        10.5,
+        -1.230417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        9.5,
+        -1.230417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        9.5,
+        -1.31375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        9.973958,
+        -1.31375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        9.973958,
+        -4.647083
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        9.5,
+        -4.647083
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "g10",
+     "name": "Existing girder G10",
+     "material": "steel",
+     "phase": "existing",
+     "outline": [
+      {
+       "at": [
+        18.0,
+        -4.560417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        19.0,
+        -4.560417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        19.0,
+        -4.477083
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        18.526042,
+        -4.477083
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        18.526042,
+        -1.14375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        19.0,
+        -1.14375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        19.0,
+        -1.060417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        18.0,
+        -1.060417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        18.0,
+        -1.14375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        18.473958,
+        -1.14375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        18.473958,
+        -4.477083
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        18.0,
+        -4.477083
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "g11",
+     "name": "Existing girder G11",
+     "material": "steel",
+     "phase": "existing",
+     "outline": [
+      {
+       "at": [
+        26.5,
+        -4.390417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        27.5,
+        -4.390417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        27.5,
+        -4.307083
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        27.026042,
+        -4.307083
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        27.026042,
+        -0.97375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        27.5,
+        -0.97375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        27.5,
+        -0.890417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        26.5,
+        -0.890417
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        26.5,
+        -0.97375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        26.973958,
+        -0.97375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        26.973958,
+        -4.307083
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        26.5,
+        -4.307083
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "g12",
+     "name": "Existing girder G12",
+     "material": "steel",
+     "phase": "existing",
+     "outline": [
+      {
+       "at": [
+        35.0,
+        -4.382917
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        36.0,
+        -4.382917
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        36.0,
+        -4.299583
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        35.526042,
+        -4.299583
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        35.526042,
+        -0.96625
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        36.0,
+        -0.96625
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        36.0,
+        -0.882917
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        35.0,
+        -0.882917
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        35.0,
+        -0.96625
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        35.473958,
+        -0.96625
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        35.473958,
+        -4.299583
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        35.0,
+        -4.299583
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "g13",
+     "name": "Existing girder G13",
+     "material": "steel",
+     "phase": "existing",
+     "outline": [
+      {
+       "at": [
+        43.5,
+        -4.552917
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        44.5,
+        -4.552917
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        44.5,
+        -4.469583
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        44.026042,
+        -4.469583
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        44.026042,
+        -1.13625
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        44.5,
+        -1.13625
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        44.5,
+        -1.052917
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        43.5,
+        -1.052917
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        43.5,
+        -1.13625
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        43.973958,
+        -1.13625
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        43.973958,
+        -4.469583
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        43.5,
+        -4.469583
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "g14",
+     "name": "Existing girder G14",
+     "material": "steel",
+     "phase": "existing",
+     "outline": [
+      {
+       "at": [
+        52.0,
+        -4.722917
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        53.0,
+        -4.722917
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        53.0,
+        -4.639583
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        52.526042,
+        -4.639583
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        52.526042,
+        -1.30625
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        53.0,
+        -1.30625
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        53.0,
+        -1.222917
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        52.0,
+        -1.222917
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        52.0,
+        -1.30625
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        52.473958,
+        -1.30625
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        52.473958,
+        -4.639583
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        52.0,
+        -4.639583
+       ],
+       "conf": "scaled"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "por",
+     "kind": "centerline",
+     "label": "HCL, TCL, STATION LINE (NB)",
+     "path": [
+      {
+       "at": [
+        31.4375,
+        0
+       ]
+      },
+      {
+       "at": [
+        31.4375,
+        4
+       ]
+      }
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "lanes",
+     "axis": "u",
+     "points": [
+      [
+       0,
+       -0.62875
+      ],
+      [
+       19.4375,
+       -0.24
+      ],
+      [
+       31.4375,
+       -0.0
+      ],
+      [
+       43.4375,
+       -0.24
+      ],
+      [
+       53.4375,
+       -0.44
+      ]
+     ],
+     "values": [
+      19.4375,
+      12.0,
+      12.0,
+      10.0
+     ],
+     "labels": [
+      "19'-5¼\"",
+      "12'-0\"",
+      "12'-0\"",
+      "10'-0\""
+     ],
+     "overall": {
+      "value": 53.4375,
+      "label": "53'-5¼\""
+     },
+     "conf": "labeled",
+     "line": 6
+    },
+    {
+     "id": "girders",
+     "axis": "u",
+     "points": [
+      [
+       1.5,
+       -4.900417
+      ],
+      [
+       10.0,
+       -4.730417
+      ],
+      [
+       18.5,
+       -4.560417
+      ],
+      [
+       27.0,
+       -4.390417
+      ],
+      [
+       35.5,
+       -4.382917
+      ],
+      [
+       44.0,
+       -4.552917
+      ],
+      [
+       52.5,
+       -4.722917
+      ]
+     ],
+     "values": [
+      8.5,
+      8.5,
+      8.5,
+      8.5,
+      8.5,
+      8.5
+     ],
+     "labels": [
+      "8'-6\"",
+      "8'-6\"",
+      "8'-6\"",
+      "8'-6\"",
+      "8'-6\"",
+      "8'-6\""
+     ],
+     "overall": {
+      "value": 51,
+      "label": "6 SPACES @ 8'-6\" = 51'-0\""
+     },
+     "conf": "labeled",
+     "line": -5.5
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-girders",
+     "text": "Girder depth and flange sizes are not given on this sheet; drawn at scaled sizes.",
+     "at": [
+      25,
+      -5
+     ]
+    },
+    {
+     "id": "f-drip",
+     "text": "Drip groove: see the drip groove detail on ST-32.",
+     "at": [
+      -1.5,
+      -1.5
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "MEDIAN",
+     "status": "labeled",
+     "ids": [
+      "lanes"
+     ]
+    },
+    {
+     "text": "TRAVEL LANE",
+     "status": "labeled",
+     "ids": [
+      "lanes"
+     ]
+    },
+    {
+     "text": "SHOULDER",
+     "status": "labeled",
+     "ids": [
+      "lanes"
+     ]
+    },
+    {
+     "text": "19'-5¼\"",
+     "status": "labeled",
+     "ids": [
+      "lanes"
+     ]
+    },
+    {
+     "text": "12'-0\"",
+     "status": "labeled",
+     "ids": [
+      "lanes"
+     ]
+    },
+    {
+     "text": "10'-0\"",
+     "status": "labeled",
+     "ids": [
+      "lanes"
+     ]
+    },
+    {
+     "text": "2% SLOPE",
+     "status": "labeled",
+     "ids": [
+      "deck"
+     ]
+    },
+    {
+     "text": "ITEM 557.0109 9 1/2\" SUPERSTRUCTURE SLAB WITH INTEGRAL WEARING SURFACE",
+     "status": "modeled",
+     "ids": [
+      "deck"
+     ]
+    },
+    {
+     "text": "SINGLE SLOPE (HALF-SECTION) CONCRETE BRIDGE BARRIER (TYP)",
+     "status": "modeled",
+     "ids": [
+      "barrier-m"
+     ]
+    },
+    {
+     "text": "6 SPACES @ 8'-6\" = 51'-0\"",
+     "status": "labeled",
+     "ids": [
+      "girders"
+     ]
+    },
+    {
+     "text": "G8",
+     "status": "modeled",
+     "ids": [
+      "g8"
+     ]
+    },
+    {
+     "text": "G14",
+     "status": "modeled",
+     "ids": [
+      "g14"
+     ]
+    },
+    {
+     "text": "HCL, TCL, STATION LINE (NB)",
+     "status": "labeled",
+     "ids": [
+      "por"
+     ]
+    },
+    {
+     "text": "SEE \"DRIP GROOVE\" DETAIL (TYP. BOTH SIDES)",
+     "status": "flagged",
+     "ids": [
+      "f-drip"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-drip",
+     "text": "SEE \"DRIP GROOVE\" DETAIL",
+     "target": "Drip groove detail on ST-32",
+     "flag": "f-drip"
+    }
+   ]
+  }
+ ]
+}

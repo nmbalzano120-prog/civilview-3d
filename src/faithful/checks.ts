@@ -98,8 +98,9 @@ function checkView(view: View): FaithfulWarning[] {
     polys.set(el, poly);
   }
   const placed = [...polys.keys()];
-  // Overlap only means something in a cut (section, elevation); in plan, elements sit at different heights.
-  const cut = view.type === 'section' || view.type === 'elevation';
+  // Overlap only means something in a cut (a section). A plan or an elevation is a projection, where
+  // elements at different heights or depths overlap as drawn (a pedestal in front of a backwall, ST-21).
+  const cut = view.type === 'section';
   for (let i = 0; cut && i < placed.length; i++) {
     for (let j = i + 1; j < placed.length; j++) {
       const a = placed[i]!;

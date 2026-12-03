@@ -1,0 +1,233 @@
+{
+ "title": "Temporary tie-down, Section A-A (ST-57)",
+ "views": [
+  {
+   "id": "a-a",
+   "type": "section",
+   "image": 1,
+   "title": "SECTION A-A",
+   "scale": "NOT TO SCALE",
+   "elements": [
+    {
+     "id": "seat",
+     "name": "Existing bridge seat",
+     "material": "concrete",
+     "phase": "existing",
+     "outline": [
+      {
+       "at": [
+        -3,
+        -2
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        -2
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -3,
+        0
+       ],
+       "conf": "scaled"
+      }
+     ],
+     "continues": "both"
+    },
+    {
+     "id": "angle",
+     "name": "L6\"x4\"x½\" angle",
+     "material": "steel",
+     "phase": "temporary",
+     "outline": [
+      {
+       "at": [
+        0,
+        -0.5
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.041667,
+        -0.5
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.041667,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.041667,
+        0.041667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        -0.291667,
+        0.041667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        -0.291667,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0,
+        0
+       ],
+       "conf": "labeled"
+      }
+     ]
+    },
+    {
+     "id": "plate",
+     "name": "1\"x4\"x1'-5\" steel plate",
+     "material": "steel",
+     "phase": "temporary",
+     "outline": [
+      {
+       "at": [
+        -0.291667,
+        0.041667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.041667,
+        0.041667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.041667,
+        0.125
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        -0.291667,
+        0.125
+       ],
+       "conf": "labeled"
+      }
+     ]
+    }
+   ],
+   "bars": [
+    {
+     "id": "anchors",
+     "label": "Concrete anchors (typ.)",
+     "points": [
+      [
+       0.041667,
+       -0.25
+      ],
+      [
+       -0.6,
+       -0.25
+      ]
+     ],
+     "phase": "temporary"
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "leg",
+     "axis": "v",
+     "points": [
+      [
+       0.041667,
+       -0.5
+      ],
+      [
+       0.041667,
+       0
+      ]
+     ],
+     "values": [
+      0.5
+     ],
+     "labels": [
+      "6\""
+     ],
+     "conf": "labeled",
+     "line": 0.6
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-anchor",
+     "text": "Anchor size and capacity: Temporary tie-down Notes 3–4 on ST-57.",
+     "at": [
+      -0.3,
+      -0.6
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "L6\"x4\"x½\"",
+     "status": "modeled",
+     "ids": [
+      "angle"
+     ]
+    },
+    {
+     "text": "1\"x4\"x1'-5\" STEEL PLATE",
+     "status": "modeled",
+     "ids": [
+      "plate"
+     ]
+    },
+    {
+     "text": "CONC. ANCHORS (TYP.)",
+     "status": "labeled",
+     "ids": [
+      "anchors"
+     ]
+    },
+    {
+     "text": "TOP OF EXISTING BRIDGE SEAT",
+     "status": "modeled",
+     "ids": [
+      "seat"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-notes",
+     "text": "CONC. ANCHORS (TYP.)",
+     "target": "Temporary tie-down notes on ST-57",
+     "flag": "f-anchor"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,341 @@
+{
+ "title": "Concrete surface repair, Section A-A (ST-27)",
+ "views": [
+  {
+   "id": "a-a",
+   "type": "section",
+   "image": 1,
+   "title": "SECTION A-A",
+   "scale": "NOT TO SCALE",
+   "elements": [
+    {
+     "id": "sound",
+     "name": "Sound concrete",
+     "material": "concrete",
+     "phase": "existing",
+     "outline": [
+      {
+       "at": [
+        0,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0.25,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0.25,
+        0.295
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.75,
+        0.295
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.75,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        4,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        4,
+        1.5
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        1.5
+       ],
+       "conf": "scaled"
+      }
+     ],
+     "continues": "both"
+    },
+    {
+     "id": "unsound",
+     "name": "Unsound concrete",
+     "material": "concrete",
+     "phase": "remove",
+     "outline": [
+      {
+       "at": [
+        0.25,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.75,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.75,
+        0.295
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0.25,
+        0.295
+       ],
+       "conf": "scaled"
+      }
+     ],
+     "note": "REMOVE UNSOUND CONCRETE, ITEM 582.06"
+    },
+    {
+     "id": "repair",
+     "name": "Class 'D' structural concrete",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0.25,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.75,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.75,
+        0.295
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0.25,
+        0.295
+       ],
+       "conf": "scaled"
+      }
+     ],
+     "note": "ITEM 582.06"
+    }
+   ],
+   "annotations": [
+    {
+     "id": "saw-l",
+     "kind": "sawCut",
+     "label": "1 INCH SAWCUT (TYP.)",
+     "phase": "remove",
+     "path": [
+      {
+       "at": [
+        0.25,
+        0
+       ]
+      },
+      {
+       "at": [
+        0.25,
+        0.083333
+       ]
+      }
+     ]
+    },
+    {
+     "id": "saw-r",
+     "kind": "sawCut",
+     "label": "1 INCH SAWCUT (TYP.)",
+     "phase": "remove",
+     "path": [
+      {
+       "at": [
+        3.75,
+        0
+       ]
+      },
+      {
+       "at": [
+        3.75,
+        0.083333
+       ]
+      }
+     ]
+    }
+   ],
+   "bars": [
+    {
+     "id": "ex-bars",
+     "label": "Existing reinforcement",
+     "endOn": true,
+     "points": [
+      [
+       0.7,
+       0.17
+      ],
+      [
+       1.5,
+       0.17
+      ],
+      [
+       3.3,
+       0.17
+      ]
+     ],
+     "phase": "existing"
+    },
+    {
+     "id": "new-bar",
+     "label": "New rebar, where required",
+     "points": [
+      [
+       1.9,
+       0.17
+      ],
+      [
+       3.0,
+       0.17
+      ]
+     ],
+     "phase": "new"
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "cover",
+     "axis": "v",
+     "points": [
+      [
+       2.5,
+       0.17
+      ],
+      [
+       2.5,
+       0.295
+      ]
+     ],
+     "values": [
+      0.125
+     ],
+     "labels": [
+      "1 1/2\" MIN."
+     ],
+     "conf": "labeled"
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-nts",
+     "text": "NOT TO SCALE: the removal depth and cavity edges are scaled; the extent of removal is set in the field (Notes 3 and 4).",
+     "at": [
+      2,
+      -0.4
+     ]
+    },
+    {
+     "id": "f-note6",
+     "text": "Surface cleaning and preparation: Note 6 on ST-27 (not cropped).",
+     "at": [
+      2,
+      0.6
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "REMOVE UNSOUND CONCRETE. REPLACE WITH CLASS 'D' STRUCTURAL CONCRETE, ITEM 582.06.",
+     "status": "modeled",
+     "ids": [
+      "unsound",
+      "repair"
+     ]
+    },
+    {
+     "text": "SOUND CONCRETE",
+     "status": "modeled",
+     "ids": [
+      "sound"
+     ]
+    },
+    {
+     "text": "1 1/2\" MIN.",
+     "status": "labeled",
+     "ids": [
+      "cover"
+     ]
+    },
+    {
+     "text": "EDGES OF CONCRETE REMOVAL SHALL BE \"DOVETAILED\" TO CREATE A GREATER BASE CAVITY.",
+     "status": "flagged",
+     "ids": [
+      "f-nts"
+     ]
+    },
+    {
+     "text": "1 INCH SAWCUT (TYP.) UNDER ITEM 582.06.",
+     "status": "labeled",
+     "ids": [
+      "saw-l",
+      "saw-r"
+     ]
+    },
+    {
+     "text": "NEW REBAR, WHERE REQUIRED, SHALL BE REPLACED OF LIKE SIZE AND GALVANIZED, SPLICED (TIED OR WELDED AOBE) TO EXISTING BARS AND PAID FOR UNDER ITEM 556.0203.",
+     "status": "labeled",
+     "ids": [
+      "new-bar"
+     ]
+    },
+    {
+     "text": "ALL SURFACES SHALL BE CLEANED AND PREPARED AS DESCRIBED IN NOTE #6 BELOW. THE COST FOR THIS WORK TO BE INCLUDED IN THE PRICE BID FOR ITEM 582.06.",
+     "status": "flagged",
+     "ids": [
+      "f-note6"
+     ]
+    },
+    {
+     "text": "EXISTING REINFORCEMENT TO BE CLEANED UNDER ITEM 582.06.",
+     "status": "labeled",
+     "ids": [
+      "ex-bars"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-note6",
+     "text": "NOTE #6 BELOW",
+     "target": "Concrete repair Note 6 on ST-27",
+     "flag": "f-note6"
+    }
+   ]
+  }
+ ]
+}

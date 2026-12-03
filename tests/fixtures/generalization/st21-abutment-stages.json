@@ -1,0 +1,820 @@
+{
+ "title": "North abutment plan and elevation (ST-21)",
+ "views": [
+  {
+   "id": "plan",
+   "type": "plan",
+   "image": 1,
+   "title": "PLAN",
+   "scale": "1\" = 10'",
+   "elements": [
+    {
+     "id": "bw3",
+     "name": "Proposed backwall (Stage 3)",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -47.552083,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0,
+        0
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0,
+        1
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        -48.056581,
+        1
+       ],
+       "conf": "derived"
+      }
+     ],
+     "note": "ITEM 555.09"
+    },
+    {
+     "id": "bw2",
+     "name": "Proposed backwall (Stage 2)",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        38.0,
+        0
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        38.504498,
+        1
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0,
+        1
+       ],
+       "conf": "derived"
+      }
+     ],
+     "note": "ITEM 555.09"
+    },
+    {
+     "id": "g7",
+     "name": "Proposed pedestal G7",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -7.885417,
+        -3.666667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -3.885417,
+        -3.666667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -3.885417,
+        -1.666667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -7.885417,
+        -1.666667
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "g8",
+     "name": "Proposed pedestal G8",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        1.572917,
+        -3.666667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        5.572917,
+        -3.666667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        5.572917,
+        -1.666667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.572917,
+        -1.666667
+       ],
+       "conf": "scaled"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "bw-face",
+     "kind": "edge",
+     "label": "Backwall face",
+     "path": [
+      {
+       "at": [
+        -49.0,
+        0
+       ]
+      },
+      {
+       "at": [
+        39.0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cj",
+     "kind": "constructionJoint",
+     "label": "CONSTRUCTION JOINT",
+     "path": [
+      {
+       "at": [
+        0,
+        0
+       ]
+      },
+      {
+       "at": [
+        0,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "stage",
+     "kind": "limit",
+     "label": "STAGE 3 RECONSTRUCTION | STAGE 2 RECONSTRUCTION",
+     "path": [
+      {
+       "at": [
+        0,
+        1
+       ]
+      },
+      {
+       "at": [
+        0,
+        5
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ws",
+     "kind": "waterstop",
+     "label": "TYPE \"D\" WATERSTOP",
+     "path": [
+      {
+       "at": [
+        0,
+        0.3
+       ]
+      },
+      {
+       "at": [
+        0,
+        0.7
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sb",
+     "kind": "centerline",
+     "label": "SOUTHBOUND STATION LINE, TGL, AND HCL",
+     "path": [
+      {
+       "at": [
+        -40.356282,
+        -4.464076
+       ]
+      },
+      {
+       "at": [
+        -35.852051,
+        4.464076
+       ]
+      }
+     ]
+    },
+    {
+     "id": "skew",
+     "kind": "other",
+     "label": "26°46'15\" SKEW",
+     "path": [
+      {
+       "at": [
+        38.0,
+        0
+       ]
+      },
+      {
+       "at": [
+        39.351269,
+        2.678446
+       ]
+      }
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "bw-thk",
+     "axis": "v",
+     "points": [
+      [
+       20,
+       0
+      ],
+      [
+       20,
+       1
+      ]
+     ],
+     "values": [
+      1
+     ],
+     "labels": [
+      "1'-0\""
+     ],
+     "conf": "labeled"
+    },
+    {
+     "id": "g8-off",
+     "axis": "u",
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       1.572917,
+       -1.666667
+      ]
+     ],
+     "values": [
+      1.572917
+     ],
+     "labels": [
+      "1'-6⅞\""
+     ],
+     "conf": "labeled",
+     "line": -5
+    },
+    {
+     "id": "ped-w",
+     "axis": "u",
+     "points": [
+      [
+       1.572917,
+       -3.666667
+      ],
+      [
+       5.572917,
+       -3.666667
+      ]
+     ],
+     "values": [
+      4
+     ],
+     "labels": [
+      "4'-0\" (TYP.)"
+     ],
+     "conf": "labeled",
+     "line": -5
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-peds",
+     "text": "Pedestals G1–G6 and G9–G14 are drawn like G7 and G8 on the sheet; this model keeps the two either side of the construction joint.",
+     "at": [
+      0,
+      -6
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "STAGE 3 RECONSTRUCTION",
+     "status": "labeled",
+     "ids": [
+      "stage"
+     ]
+    },
+    {
+     "text": "STAGE 2 RECONSTRUCTION",
+     "status": "labeled",
+     "ids": [
+      "stage"
+     ]
+    },
+    {
+     "text": "CONSTRUCTION JOINT",
+     "status": "labeled",
+     "ids": [
+      "cj"
+     ]
+    },
+    {
+     "text": "TYPE \"D\" WATERSTOP",
+     "status": "labeled",
+     "ids": [
+      "ws"
+     ]
+    },
+    {
+     "text": "26°46'15\" SKEW",
+     "status": "labeled",
+     "ids": [
+      "skew"
+     ]
+    },
+    {
+     "text": "SOUTHBOUND STATION LINE, TGL, AND HCL",
+     "status": "labeled",
+     "ids": [
+      "sb"
+     ]
+    },
+    {
+     "text": "1'-0\"",
+     "status": "labeled",
+     "ids": [
+      "bw-thk"
+     ]
+    },
+    {
+     "text": "1'-6⅞\"",
+     "status": "labeled",
+     "ids": [
+      "g8-off"
+     ]
+    },
+    {
+     "text": "4'-0\" (TYP.)",
+     "status": "labeled",
+     "ids": [
+      "ped-w"
+     ]
+    },
+    {
+     "text": "G7",
+     "status": "modeled",
+     "ids": [
+      "g7"
+     ]
+    },
+    {
+     "text": "G8",
+     "status": "modeled",
+     "ids": [
+      "g8"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "elev",
+   "type": "elevation",
+   "image": 1,
+   "title": "ELEVATION",
+   "anchor": {
+    "ref": "bw-face"
+   },
+   "elements": [
+    {
+     "id": "bw3",
+     "name": "Proposed backwall (Stage 3)",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0.943419,
+        0
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        49.0,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        49.0,
+        6.35
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        10.895833,
+        7.16
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        1.447917,
+        6.76
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.943419,
+        6.76
+       ],
+       "conf": "derived"
+      }
+     ]
+    },
+    {
+     "id": "bw2",
+     "name": "Proposed backwall (Stage 2)",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        49.0,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        87.504498,
+        0
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        87.504498,
+        6.36
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        87.0,
+        6.36
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        83.447917,
+        6.87
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        49.0,
+        6.35
+       ],
+       "conf": "labeled"
+      }
+     ]
+    },
+    {
+     "id": "g7",
+     "name": "Proposed pedestal G7",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        41.114583,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        45.114583,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        45.114583,
+        0.42
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        41.114583,
+        0.42
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "g8",
+     "name": "Proposed pedestal G8",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        50.572917,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        54.572917,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        54.572917,
+        0.42
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        50.572917,
+        0.42
+       ],
+       "conf": "scaled"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "cj-e",
+     "kind": "constructionJoint",
+     "label": "CONSTRUCTION JOINT",
+     "path": [
+      {
+       "at": [
+        49.0,
+        0
+       ]
+      },
+      {
+       "at": [
+        49.0,
+        6.35
+       ]
+      }
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "limits",
+     "axis": "u",
+     "points": [
+      [
+       1.447917,
+       6.76
+      ],
+      [
+       10.895833,
+       7.16
+      ],
+      [
+       49.0,
+       6.35
+      ],
+      [
+       83.447917,
+       6.87
+      ],
+      [
+       87.0,
+       6.36
+      ]
+     ],
+     "values": [
+      9.447917,
+      38.104167,
+      34.447917,
+      3.552083
+     ],
+     "labels": [
+      "9'-5⅜\"",
+      "38'-1¼\"",
+      "34'-5⅜\"",
+      "3'-6⅝\""
+     ],
+     "conf": "labeled",
+     "line": 9
+    }
+   ],
+   "levels": [
+    {
+     "id": "el-w",
+     "at": [
+      1.447917,
+      6.76
+     ],
+     "label": "E.L. 201.21"
+    },
+    {
+     "id": "el-sb",
+     "at": [
+      10.895833,
+      7.16
+     ],
+     "label": "CROWN ELEVATION (S.B.) 201.61"
+    },
+    {
+     "id": "el-cj",
+     "at": [
+      49.0,
+      6.35
+     ],
+     "label": "E.L. 200.8"
+    },
+    {
+     "id": "el-nb",
+     "at": [
+      83.447917,
+      6.87
+     ],
+     "label": "CROWN ELEVATION (N.B.) 201.32"
+    },
+    {
+     "id": "el-e",
+     "at": [
+      87.0,
+      6.36
+     ],
+     "label": "E.L. 200.81"
+    },
+    {
+     "id": "el-seat",
+     "at": [
+      50.572917,
+      0
+     ],
+     "label": "EL. 194.45"
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-ped-h",
+     "text": "Pedestal heights are scaled here; the proposed heights are in the pedestal elevation tables (ST-24, ST-25).",
+     "at": [
+      52.572917,
+      1.2
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "LIMITS FOR REMOVAL OF EXISTING BACKWALL ITEM 580.01 AND ITEM 555.09 (PROPOSED BACKWALL) SEE NOTE 5.",
+     "status": "labeled",
+     "ids": [
+      "limits"
+     ]
+    },
+    {
+     "text": "CROWN ELEVATION (S.B.) 201.61",
+     "status": "labeled",
+     "ids": [
+      "el-sb"
+     ]
+    },
+    {
+     "text": "CROWN ELEVATION (N.B.) 201.32",
+     "status": "labeled",
+     "ids": [
+      "el-nb"
+     ]
+    },
+    {
+     "text": "E.L. 201.21",
+     "status": "labeled",
+     "ids": [
+      "el-w"
+     ]
+    },
+    {
+     "text": "E.L. 200.8",
+     "status": "labeled",
+     "ids": [
+      "el-cj"
+     ]
+    },
+    {
+     "text": "E.L. 200.81",
+     "status": "labeled",
+     "ids": [
+      "el-e"
+     ]
+    },
+    {
+     "text": "EL. 194.45",
+     "status": "labeled",
+     "ids": [
+      "el-seat"
+     ]
+    },
+    {
+     "text": "PROPOSED PEDESTAL (TYP.)",
+     "status": "modeled",
+     "ids": [
+      "g7",
+      "g8"
+     ]
+    },
+    {
+     "text": "NEW ABUTMENT BACKWALL",
+     "status": "modeled",
+     "ids": [
+      "bw3",
+      "bw2"
+     ]
+    },
+    {
+     "text": "CONSTRUCTION JOINT",
+     "status": "labeled",
+     "ids": [
+      "cj-e"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-tables",
+     "text": "PROPOSED PEDESTAL (TYP.)",
+     "target": "Pedestal elevation tables, DWG ST-24 and ST-25",
+     "flag": "f-ped-h"
+    }
+   ]
+  }
+ ]
+}

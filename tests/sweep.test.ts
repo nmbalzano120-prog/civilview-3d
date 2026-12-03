@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sweep, triangulate, pathLength, projectOnPath, railPoint, bandPolygon } from '../src/faithful/sweep';
+import { sweep, prism, profiledPrism, triangulate, pathLength, projectOnPath, railPoint, bandPolygon } from '../src/faithful/sweep';
 import { signedArea } from '../src/faithful/path';
 import type { Vec2 } from '../src/core/types';
 
@@ -74,6 +74,31 @@ describe('paths', () => {
     expect(p[0]).toBeCloseTo(12, 9);
     const cw = [{ at: [0, 10] as Vec2, arcMid: [10 * Math.SQRT1_2, 10 * Math.SQRT1_2] as Vec2 }, { at: [10, 0] as Vec2 }];
     expect(railPoint(cw, 0, 2)[1]).toBeCloseTo(8, 9);
+  });
+});
+
+describe('prism', () => {
+  it('raises a plan outline between two heights as a closed solid with outward faces', () => {
+    expect(volume(prism(rect(0, 0, 2, 3), 1, 5))).toBeCloseTo(24, 9);
+    expect(volume(prism(rect(0, 0, 2, 3).reverse(), 1, 5))).toBeCloseTo(24, 9);
+  });
+
+  it('works on a skewed (rotated) outline', () => {
+    const c = Math.cos(0.445), s = Math.sin(0.445);
+    const sq: Vec2[] = [[0, 0], [4 * c, 4 * s], [4 * c - 4 * s, 4 * s + 4 * c], [-4 * s, 4 * c]];
+    expect(volume(prism(sq, 0, 2))).toBeCloseTo(32, 9);
+  });
+
+  it('follows a crowned top when cut at the crown (a backwall under a crowned deck)', () => {
+    const crown = (s: number): [number, number] => [0, 2 - Math.abs(s - 5) / 5];
+    const m = profiledPrism(rect(0, 0, 10, 1), (p) => p[0], crown, [5]);
+    expect(volume(m)).toBeCloseTo(15, 9);
+    expect(Math.max(...m.positions.filter((_, i) => i % 3 === 2))).toBeCloseTo(2, 9);
+  });
+
+  it('cuts a skewed outline at a station and stays closed', () => {
+    const para: Vec2[] = [[0, 0], [10, 0], [10.5, 1], [0.5, 1]];
+    expect(volume(profiledPrism(para, (p) => p[0], () => [0, 3], [2, 5, 10.2]))).toBeCloseTo(30, 9);
   });
 });
 

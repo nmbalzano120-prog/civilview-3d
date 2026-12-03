@@ -1,0 +1,586 @@
+{
+ "title": "Section A-A at approach and sleeper slab (ST-50)",
+ "views": [
+  {
+   "id": "a-a",
+   "type": "section",
+   "image": 1,
+   "title": "SECTION A-A AT APPROACH AND SLEEPER SLAB",
+   "scale": "NOT TO SCALE",
+   "elements": [
+    {
+     "id": "approach",
+     "name": "Concrete approach slab",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -3,
+        -0.875
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2,
+        -0.875
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        2,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        -3,
+        0
+       ],
+       "conf": "scaled"
+      }
+     ],
+     "continues": "start"
+    },
+    {
+     "id": "hdr-l",
+     "name": "Joint header (left)",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        2,
+        -0.875
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        2.8021,
+        -0.875
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        2.8021,
+        -0.5
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.6521,
+        -0.5
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.6521,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2,
+        0
+       ],
+       "conf": "labeled"
+      }
+     ]
+    },
+    {
+     "id": "beam-l",
+     "name": "Edge beam (left)",
+     "material": "steel",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        2.6521,
+        -0.5
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.8021,
+        -0.5
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.8021,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.6521,
+        0
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "seal",
+     "name": "Strip seal",
+     "material": "neoprene seal",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        2.8021,
+        -0.3
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.197933,
+        -0.3
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.197933,
+        -0.1
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.8021,
+        -0.1
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "beam-r",
+     "name": "Edge beam (right)",
+     "material": "steel",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        3.197933,
+        -0.5
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.347933,
+        -0.5
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.347933,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.197933,
+        0
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "hdr-r",
+     "name": "Joint header (right)",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        3.197933,
+        -0.875
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        4,
+        -0.875
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        4,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        3.347933,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.347933,
+        -0.5
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.197933,
+        -0.5
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "roadway",
+     "name": "Roadway section",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        4,
+        -0.875
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        7,
+        -0.875
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        7,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        4,
+        0
+       ],
+       "conf": "labeled"
+      }
+     ],
+     "continues": "end"
+    },
+    {
+     "id": "sleeper",
+     "name": "Sleeper slab",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0,
+        -1.875
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        6,
+        -1.875
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        6,
+        -0.875
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0,
+        -0.875
+       ],
+       "conf": "labeled"
+      }
+     ]
+    }
+   ],
+   "bars": [
+    {
+     "id": "as-bars",
+     "label": "Approach slab reinforcement (typ.)",
+     "endOn": true,
+     "points": [
+      [
+       -2.5,
+       -0.25
+      ],
+      [
+       -1.5,
+       -0.25
+      ],
+      [
+       -0.5,
+       -0.25
+      ],
+      [
+       -2.5,
+       -0.6
+      ],
+      [
+       -1.5,
+       -0.6
+      ],
+      [
+       -0.5,
+       -0.6
+      ]
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "sleeper",
+     "axis": "u",
+     "points": [
+      [
+       0,
+       -1.875
+      ],
+      [
+       2,
+       -0.875
+      ],
+      [
+       4,
+       -0.875
+      ],
+      [
+       6,
+       -1.875
+      ]
+     ],
+     "values": [
+      2,
+      2,
+      2
+     ],
+     "labels": [
+      "2'-0\"",
+      "*2'-0\" (TYP.)",
+      "2'-0\""
+     ],
+     "conf": "labeled",
+     "line": -2.375
+    },
+    {
+     "id": "depth",
+     "axis": "v",
+     "points": [
+      [
+       7,
+       -0.875
+      ],
+      [
+       7,
+       0
+      ]
+     ],
+     "values": [
+      0.875
+     ],
+     "labels": [
+      "*10½\" ASSUMED"
+     ],
+     "conf": "labeled"
+    },
+    {
+     "id": "open",
+     "axis": "u",
+     "points": [
+      [
+       2.8021,
+       -0.2
+      ],
+      [
+       3.197933,
+       -0.2
+      ]
+     ],
+     "values": [
+      0.395833
+     ],
+     "labels": [
+      "4¾\" @ 68°F"
+     ],
+     "conf": "labeled",
+     "line": 0.8
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-anchor",
+     "text": "Anchorage system and spacing to be determined by the manufacturer (typ.); edge beams and seal drawn at scaled sizes.",
+     "at": [
+      3,
+      0.6
+     ]
+    },
+    {
+     "id": "f-noteb",
+     "text": "SEE NOTE \"B\": Note B on ST-50 (not cropped).",
+     "at": [
+      2.4,
+      -0.7
+     ]
+    },
+    {
+     "id": "f-sleeper",
+     "text": "Sleeper slab depth isn't given here (see ST-49); drawn at a scaled 1'-0\".",
+     "at": [
+      3,
+      -2.275
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "ANCHORAGE SYSTEM AND SPACING TO BE DETERMINED BY THE MANUFACTURER (TYP.)",
+     "status": "flagged",
+     "ids": [
+      "f-anchor"
+     ]
+    },
+    {
+     "text": "SEE NOTE \"B\" (TYP.)",
+     "status": "flagged",
+     "ids": [
+      "f-noteb"
+     ]
+    },
+    {
+     "text": "SEAL",
+     "status": "modeled",
+     "ids": [
+      "seal"
+     ]
+    },
+    {
+     "text": "SEPARATION BEAM",
+     "status": "flagged",
+     "ids": [
+      "f-anchor"
+     ]
+    },
+    {
+     "text": "EDGE BEAMS",
+     "status": "modeled",
+     "ids": [
+      "beam-l",
+      "beam-r"
+     ]
+    },
+    {
+     "text": "4¾\" @ 68°F",
+     "status": "labeled",
+     "ids": [
+      "open"
+     ]
+    },
+    {
+     "text": "*10½\" ASSUMED",
+     "status": "labeled",
+     "ids": [
+      "depth"
+     ]
+    },
+    {
+     "text": "CONCRETE FOR JOINT HEADER WILL REPLACE SLEEPER SLAB CONCRETE.",
+     "status": "modeled",
+     "ids": [
+      "hdr-l",
+      "hdr-r"
+     ]
+    },
+    {
+     "text": "ROADWAY SECTION",
+     "status": "modeled",
+     "ids": [
+      "roadway"
+     ]
+    },
+    {
+     "text": "CONCRETE APPROACH SLAB",
+     "status": "modeled",
+     "ids": [
+      "approach"
+     ]
+    },
+    {
+     "text": "SLEEPER SLAB",
+     "status": "modeled",
+     "ids": [
+      "sleeper"
+     ]
+    },
+    {
+     "text": "APPROACH SLAB REINFORCEMENT (TYP.)",
+     "status": "labeled",
+     "ids": [
+      "as-bars"
+     ]
+    },
+    {
+     "text": "2'-0\"",
+     "status": "labeled",
+     "ids": [
+      "sleeper"
+     ]
+    },
+    {
+     "text": "*2'-0\" (TYP.)",
+     "status": "labeled",
+     "ids": [
+      "sleeper"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-noteb",
+     "text": "SEE NOTE \"B\"",
+     "target": "Note B on ST-50",
+     "flag": "f-noteb"
+    },
+    {
+     "id": "r-st49",
+     "text": "SLEEPER SLAB",
+     "target": "Sleeper slab details, DWG ST-49",
+     "flag": "f-sleeper"
+    }
+   ]
+  }
+ ]
+}

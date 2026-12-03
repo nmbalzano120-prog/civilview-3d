@@ -1,0 +1,381 @@
+{
+ "title": "G1 pedestal, north abutment (ST-25)",
+ "views": [
+  {
+   "id": "plan",
+   "type": "plan",
+   "image": 1,
+   "title": "PLAN (PROPOSED)",
+   "elements": [
+    {
+     "id": "ped",
+     "name": "Proposed pedestal G1",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0.0,
+        0.0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.0,
+        3.666667
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -3.317451,
+        5.27669
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -5.364091,
+        1.059592
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -3.145833,
+        0.0
+       ],
+       "conf": "labeled"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "bw",
+     "kind": "edge",
+     "label": "BACKWALL",
+     "path": [
+      {
+       "at": [
+        -6.364091,
+        3.666667
+       ]
+      },
+      {
+       "at": [
+        1.5,
+        3.666667
+       ]
+      }
+     ]
+    },
+    {
+     "id": "seat",
+     "kind": "edge",
+     "label": "BRIDGE SEAT",
+     "path": [
+      {
+       "at": [
+        -6.364091,
+        -0.6
+       ]
+      },
+      {
+       "at": [
+        1.5,
+        -0.6
+       ]
+      }
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "top",
+     "axis": "aligned",
+     "points": [
+      [
+       0.0,
+       3.666667
+      ],
+      [
+       -3.317451,
+       5.27669
+      ]
+     ],
+     "values": [
+      3.6875
+     ],
+     "labels": [
+      "3'-8¼\""
+     ],
+     "conf": "labeled",
+     "line": 0.6
+    },
+    {
+     "id": "left",
+     "axis": "aligned",
+     "points": [
+      [
+       -3.317451,
+       5.27669
+      ],
+      [
+       -5.364091,
+       1.059592
+      ]
+     ],
+     "values": [
+      4.6875
+     ],
+     "labels": [
+      "4'-8¼\""
+     ],
+     "conf": "labeled",
+     "line": 0.6
+    },
+    {
+     "id": "low",
+     "axis": "aligned",
+     "points": [
+      [
+       -5.364091,
+       1.059592
+      ],
+      [
+       -3.145833,
+       0.0
+      ]
+     ],
+     "values": [
+      2.458333
+     ],
+     "labels": [
+      "2'-5½\""
+     ],
+     "conf": "labeled",
+     "line": 0.6
+    },
+    {
+     "id": "bot",
+     "axis": "u",
+     "points": [
+      [
+       -3.145833,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ],
+     "values": [
+      3.145833
+     ],
+     "labels": [
+      "3'-1¾\""
+     ],
+     "conf": "labeled",
+     "line": -1
+    },
+    {
+     "id": "right",
+     "axis": "v",
+     "points": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       3.666667
+      ]
+     ],
+     "values": [
+      3.666667
+     ],
+     "labels": [
+      "3'-8\""
+     ],
+     "conf": "labeled",
+     "line": 1.2
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-bolts",
+     "text": "Bearing anchor bolt layout: see the table on DWG ST-16 (Note 4).",
+     "at": [
+      -1.5,
+      1.5
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "3'-8¼\"",
+     "status": "labeled",
+     "ids": [
+      "top"
+     ]
+    },
+    {
+     "text": "4'-8¼\"",
+     "status": "labeled",
+     "ids": [
+      "left"
+     ]
+    },
+    {
+     "text": "2'-5½\"",
+     "status": "labeled",
+     "ids": [
+      "low"
+     ]
+    },
+    {
+     "text": "3'-1¾\"",
+     "status": "labeled",
+     "ids": [
+      "bot"
+     ]
+    },
+    {
+     "text": "3'-8\"",
+     "status": "labeled",
+     "ids": [
+      "right"
+     ]
+    },
+    {
+     "text": "BACKWALL",
+     "status": "labeled",
+     "ids": [
+      "bw"
+     ]
+    },
+    {
+     "text": "BRIDGE SEAT",
+     "status": "labeled",
+     "ids": [
+      "seat"
+     ]
+    },
+    {
+     "text": "BEARING ANCHOR BOLT (TYP.)",
+     "status": "flagged",
+     "ids": [
+      "f-bolts"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-bolts",
+     "text": "BEARING ANCHOR BOLT (TYP.)",
+     "target": "Anchor bolt layout table, DWG ST-16",
+     "flag": "f-bolts"
+    }
+   ]
+  },
+  {
+   "id": "elev",
+   "type": "elevation",
+   "image": 2,
+   "title": "ELEVATION G1 PEDESTAL (NORTH ABUTMENT)",
+   "anchor": {
+    "ref": "seat"
+   },
+   "elements": [
+    {
+     "id": "ped",
+     "name": "Proposed pedestal G1",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        1.0,
+        0
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        6.364091,
+        0
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        6.364091,
+        1.0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.0,
+        1.0
+       ],
+       "conf": "scaled"
+      }
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "h",
+     "axis": "v",
+     "points": [
+      [
+       6.364091,
+       0
+      ],
+      [
+       6.364091,
+       1.0
+      ]
+     ],
+     "values": [
+      1.0
+     ],
+     "labels": [
+      "H"
+     ],
+     "conf": "scaled"
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-h",
+     "text": "H: see the abutment pedestal elevation table on ST-25. Drawn at a scaled height.",
+     "at": [
+      6.864091,
+      1.0
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "H (SEE ABUTMENT PEDESTAL ELEVATION TABLE) (TYP.)",
+     "status": "flagged",
+     "ids": [
+      "f-h"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-h",
+     "text": "H (SEE ABUTMENT PEDESTAL ELEVATION TABLE)",
+     "target": "Abutment pedestal elevation table on ST-25",
+     "flag": "f-h"
+    }
+   ]
+  }
+ ]
+}
