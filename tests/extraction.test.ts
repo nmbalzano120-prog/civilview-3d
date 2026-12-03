@@ -191,6 +191,17 @@ describe('extractFaithful: one retry, then a clear error', () => {
     expect(prompts).toEqual(['PROMPT']);
   });
 
+  it('says when it is asking again, so the panel can show it', async () => {
+    const { ex } = fake([bad, good]);
+    const why: string[] = [];
+    await extractFaithful(ex, 'PROMPT', input, MODULES, undefined, undefined, (w) => why.push(w));
+    expect(why.length).toBe(1);
+    expect(why[0]).toMatch(/not valid/);
+    const once: string[] = [];
+    await extractFaithful(fake([good]).ex, 'PROMPT', input, MODULES, undefined, undefined, (w) => once.push(w));
+    expect(once).toEqual([]);
+  });
+
   it('asks once more for compact JSON when the reply is invalid, naming what was wrong', async () => {
     const { ex, prompts } = fake([bad, good]);
     const r = await extractFaithful(ex, 'PROMPT', input, MODULES);

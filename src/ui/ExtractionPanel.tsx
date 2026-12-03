@@ -4,6 +4,8 @@ import { extractFaithful, sampleExtractor, describeSampleError, cropLimit, MAX_C
 import { buildFaithfulPrompt } from '../extraction/prompt';
 import { isPdfFile, loadPdf, type PdfDocument } from '../extraction/pdf';
 import { PdfCropper, type PdfCrop } from './PdfCropper';
+import { CopyButton } from './CopyButton';
+import { progressText, stallHint } from '../extraction/progress';
 import type { CropThumb } from './FaithfulPanel';
 
 /** A request from the checklist to crop a referenced note or sheet, then extract again with every crop. */
@@ -36,6 +38,16 @@ export function ExtractionPanel({
   const [maxCrops, setMaxCrops] = useState(MAX_CROPS);
   const [drag, setDrag] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  // Claude's reply as it arrives (and the last one kept), so a read can be followed and copied.
+  const [reply, setReply] = useState('');
+  const [attempt, setAttempt] = useState(1);
+  const [startedAt, setStartedAt] = useState(0);
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    if (!busy) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [busy]);
   const [hint, setHint] = useState<string | undefined>();
   const rerunOnAdd = useRef(false);
   const [rerun, setRerun] = useState(false);
@@ -146,13 +158,20 @@ export function ExtractionPanel({
     }
     setBusy(true);
     setStatus({ kind: 'info', text: 'Reading the drawing…' });
+    setReply('');
+    setAttempt(1);
+    setStartedAt(Date.now());
+    setNow(Date.now());
     abort.current = new AbortController();
     try {
       const images: Blob[] = image ? [image] : crops.map((c) => c.blob);
       const labels = image ? [image.name] : crops.map((c) => c.label);
       const pdfText = crops.map((c) => ({ label: c.label, text: c.text }));
       const prompt = buildFaithfulPrompt(MODULES, notes, labels, pdfText);
-      const r = await extractFaithful(sampleExtractor, prompt, { images, notes, mode }, MODULES, undefined, abort.current.signal);
+      const r = await extractFaithful(sampleExtractor, prompt, { images, notes, mode }, MODULES, setReply, abort.current.signal, () => {
+        setAttempt(2);
+        setReply('');
+      });
       onResult(r, image ? (preview ? [{ label: image.name, url: preview }] : []) : crops.map((c) => ({ label: c.label, url: c.url })));
       const els = r.model.views.reduce((n, v) => n + v.elements.length, 0);
       const flags = r.model.views.reduce((n, v) => n + v.flags.length, 0);
@@ -161,6 +180,9 @@ export function ExtractionPanel({
         text: `Read ${els} element${els === 1 ? '' : 's'} in ${r.model.views.length} view${r.model.views.length === 1 ? '' : 's'}${flags ? `, ${flags} flagged` : ''}. Check them against the crops.`,
       });
     } catch (e) {
+      // a failed call can carry the partial reply: keep it so it can be copied
+      const partial = e && typeof e === 'object' && 'text' in e && typeof (e as { text: unknown }).text === 'string' ? (e as { text: string }).text : '';
+      if (partial) setReply(partial);
       setStatus({ kind: 'error', text: describeSampleError(e) });
     } finally {
       setBusy(false);
@@ -280,9 +302,13 @@ export function ExtractionPanel({
       {status && (
         <p className={`text-[11px] ${status.kind === 'error' ? 'text-red-300' : status.kind === 'ok' ? 'text-emerald-300' : 'text-sky-300'}`} aria-live="polite">
           {busy && <span className="mr-1 inline-block h-2 w-2 animate-pulse rounded-full bg-sky-300" />}
-          {status.text}
+          {busy ? progressText({ elapsedMs: now - startedAt, chars: reply.length, attempt }) : status.text}
         </p>
       )}
+      {busy && stallHint({ elapsedMs: now - startedAt, chars: reply.length, attempt }) && (
+        <p className="text-[11px] text-amber-300">{stallHint({ elapsedMs: now - startedAt, chars: reply.length, attempt })}</p>
+      )}
+      {(busy || reply) && <CopyButton label={busy ? 'Copy reply so far' : "Copy Claude's reply"} getText={() => reply || '(nothing received yet)'} />}
       {pdf && picker && (
         <PdfCropper
           doc={pdf}

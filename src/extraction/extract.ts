@@ -161,6 +161,8 @@ export async function extractFaithful(
   modules: DisciplineModule[],
   onText?: (t: string) => void,
   signal?: AbortSignal,
+  /** Called before asking again, with why the first reply wasn't usable. */
+  onRetry?: (why: string) => void,
 ): Promise<FaithfulExtraction> {
   let why: string;
   try {
@@ -170,6 +172,7 @@ export async function extractFaithful(
     else if (e instanceof FaithfulReplyError) why = `Your previous reply was not valid: ${e.issues.slice(0, 12).join('; ')}.`;
     else throw e;
   }
+  onRetry?.(why);
   const again = `${prompt}\n\n${why} Reply again with the whole JSON object, compact: no indentation or line breaks, short ids, coordinates to 3 decimals, and leave out optional fields that don't apply.`;
   try {
     return parseFaithfulExtraction(await extractor.run(again, input, onText, signal), modules);

@@ -3,6 +3,7 @@ import type { FaithfulModel, FaithfulWarning } from '../faithful';
 import { buildChecklist } from '../faithful/checklist';
 import { PHASE_LABEL } from '../core/phase';
 import { PHASE_SWATCH } from '../render/materials';
+import { CopyButton } from './CopyButton';
 import { CorrectionTable } from './CorrectionTable';
 
 export interface CropThumb {
@@ -76,6 +77,7 @@ export function FaithfulPanel({
             >
               {editing ? 'Done correcting' : 'Correct the model'}
             </button>
+            <CopyButton label="Copy model" getText={() => JSON.stringify({ model }, null, 1)} className="shrink-0" />
             {corrections > 0 && onUndoAll && (
               <button onClick={onUndoAll} className="rounded border border-slate-600 px-2 py-1 text-xs text-slate-300 hover:bg-slate-800" title="Back to the model as extracted">
                 Undo all ({corrections})
