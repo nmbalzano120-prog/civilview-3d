@@ -188,7 +188,7 @@ The app is built with React + Vite + Tailwind + three.js (@react-three/fiber, @r
 
 ## Planned: drawing-faithful modeling
 
-Labels: `scope-settled`, `build-decisions-settled`. The goal, audience, success and scope below were settled with the user (grilling Q1–Q23, all at the recommended answer). How to build it was settled in a second round (build Q1–Q24, under "Build decisions (settled)"). Nothing is built yet.
+Labels: `scope-settled`, `build-decisions-settled`, `slices-1-6-built`. The goal, audience, success and scope below were settled with the user (grilling Q1–Q23, all at the recommended answer). How to build it was settled in a second round (build Q1–Q24, under "Build decisions (settled)"). Nothing is built yet.
 
 ### Problem
 Extraction can only pick one predefined subtype and fill its fields. Anything outside those fields lands in `unmapped` and shows as "Not modeled". When no subtype fits, Claude forces the nearest one:
@@ -325,6 +325,34 @@ Settled with the user in a second grilling, build Q1–Q24, all at the recommend
   5. Corrections table and persistence.
   6. Test 1 (ST-26 backwall with ST-45 and ST-61/62). **Checkpoint with the user.**
   7. Generalization pass, PNG legend, docs, and republish to the same artifact URL.
+
+### Build status and decisions made while building
+Slices 1–6 are built and pushed (commits `63f0861` … `eef1408`). Both acceptance tests pass on their golden models. Slice 7 (generalization pass, PNG phase legend, docs, republish) is next.
+
+**Decisions made during the build** (beyond build Q1–Q24; all in code and tests):
+- **Plan is not mirrored.** Plan (u, v) maps to world X = u, Z = −v, not (X, Z) as Q6 said, so a plan seen from above reads as on the sheet.
+- **Swept sections' end cut.** Rails that never meet the end-cut line (e.g. the gutter's inner ledges under the curb) stop square to the path where the last rail meets it, and a flag says so.
+- **Elevations unfold along a band.** An elevation anchored to a plan band gives that band its bottom and top along the path (Test 2's curb taper). Past the elevation's extent, the last height holds only if the element has a break line (`continues`); otherwise it is flagged.
+- **Plan elements with no height** (e.g. concrete backing) are drawn flat on the ground as dashed outlines and flagged.
+- **Overlap is checked only in sections and elevations**, never in plan, where elements sit at different heights.
+- **Reference lines.** Annotations with no phase show at every stage. A dimension follows the phases of the elements it measures; reference lines don't count.
+- **Two sections of one cut** (existing and proposed) anchor with `{ref, self}`: the later view's line `self` lands on the earlier view's line `ref` (e.g. bearing centerlines). They share one extrusion; a shared element id is drawn once and its widths are cross-checked.
+- **Bars.** `endOn: true` makes a set of dots one entry with one label. A bar drawn with several points is drawn leg by leg (a U as three straight legs). An unstated size is drawn as #4 and flagged. Bars sit on a Rebar layer. Bars on swept sections are not drawn yet.
+- **Levels.** Written elevations (EL. 203.28) become elevation tags.
+- **Corrections.** Correcting a u or v dimension stretches the view: everything at or beyond the segment's far witness point moves by the change, bars and levels included. Aligned and radius values change only the number. A deleted item's callouts stay on the checklist, unlinked and flagged. The model as extracted is saved too, so "Undo all" works after a reload.
+- **Flags in 3D** show their first ~40 characters; the panel lists them in full.
+
+**What the acceptance sheets turned up** (reported by the checks, not reconciled):
+- ST-55: the ordinate dimensions make stone A–B 4'-1.7" against "4'-1" (TYP.)".
+- ST-26: the proposed section draws the keyway about 4" × 3½" (scaled), but the keyway detail says 1½" deep. The deck slab is not marked existing or new; it is shown as existing and flagged.
+- ST-62 (bar list): 7BAG02 is listed as 167 bars, which matches 9" spacing rather than the 1'-0" on ST-26. The verticals (8'-10.3" long) are drawn about 6'-2" in the section. Neither is modeled yet; both are notes for when bar lists are read.
+
+**How it was verified** (rerun before republishing):
+- `npm install`, then `npm run check` (tsc, Vitest, vite build).
+- Browser: `npx vite preview --port 4173`, driven with the preinstalled Playwright and Chromium (launch args `--use-gl=angle --use-angle=swiftshader`). `window.claude.use('sample')` is stubbed through `addInitScript` to record the prompt and images and return a golden model (`tests/fixtures/test2-st55.json` or `test1-st26.json`, wrapped as `{"model": …}`). The fixture PDF is dropped on the file input; the stub reads page 5 (ST-55) with three crops. The run checks the retry, the preset button, the checklist, two-way highlighting, layers, "Add crop for …" (re-runs with 4 images), corrections, reload persistence and Undo all.
+- The real Claude call only runs inside claude.ai; the new prompt has not yet been tried against it.
+
+**Slice 7 still to do:** run the generalization set (`fixtures/2-generalization-set.pdf`, 10 pages) against the model and prompt; add the phase legend to the PNG export (Q21); fold these notes into the decisions above, the glossary and ADRs (bars, levels, references, callouts); update the README; republish to the same artifact URL with every `dist/assets/*.js` file and the `sample` and `downloads` capabilities.
 
 ### What the user supplies for best results
 - Tight crops of each view of the detail, including the view's title and scale.
