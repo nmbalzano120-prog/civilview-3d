@@ -16,6 +16,8 @@ import type { CropRequest } from './ui/ExtractionPanel';
 import { ALL_LAYERS, type Layers } from './render/SceneView';
 import { FAITHFUL_KEY, loadFaithful, saveFaithful } from './faithful/persist';
 import type { FaithfulModel } from './faithful/ir';
+import { storedImage } from './ui/storedImage';
+import { replaceWarning } from './ui/confirmations';
 
 type FaithfulState = FaithfulShown & {
   sampleId: string;
@@ -24,14 +26,16 @@ type FaithfulState = FaithfulShown & {
   /** The model as extracted, for "Undo all". */
   original: FaithfulModel;
   corrections: number;
+  /** Crops restored from storage on load. */
+  savedCrops?: CropThumb[];
 };
 
 function initialFaithful(): FaithfulState | null {
   try {
-    const saved = loadFaithful(localStorage.getItem(FAITHFUL_KEY));
+    const saved = loadFaithful(localStorage.getItem(FAITHFUL_KEY), MODULES);
     if (!saved) return null;
     const ev = evaluateFaithful(saved.model);
-    return ev.ok ? { ...ev, sampleId: '', notes: saved.notes, original: saved.original, corrections: saved.corrections } : null;
+    return ev.ok ? { ...ev, sampleId: '', notes: saved.notes, original: saved.original, corrections: saved.corrections, suggestion: saved.suggestion, savedCrops: saved.crops } : null;
   } catch {
     return null;
   }
@@ -92,7 +96,6 @@ export default function App() {
   const [presetIssues, setPresetIssues] = useState<string[]>([]);
   const [layers, setLayers] = useState<Layers>(ALL_LAYERS);
   const [highlight, setHighlight] = useState<ReadonlySet<string>>(new Set());
-  const [faithfulCrops, setFaithfulCrops] = useState<CropThumb[]>([]);
   const [cropRequest, setCropRequest] = useState<CropRequest | null>(null);
   const [showGrid, setShowGrid] = useState(true);
   const [camera, setCamera] = useState<{ preset: CameraPreset; nonce: number }>({ preset: 'iso', nonce: 1 });
@@ -107,6 +110,8 @@ export default function App() {
   });
   const viewport = useRef<ViewportHandle>(null);
   const [faithful, setFaithful] = useState<FaithfulState | null>(initialFaithful);
+  // The crops beside the 3D view: restored from storage after a reload (Q21, Q17).
+  const [faithfulCrops, setFaithfulCrops] = useState<CropThumb[]>(() => faithful?.savedCrops ?? []);
   const [stage, setStage] = useState<Stage>('both');
   const [faithfulError, setFaithfulError] = useState<string | null>(null);
 
@@ -128,12 +133,22 @@ export default function App() {
   // The last faithful model and its corrections survive a reload (build Q21).
   useEffect(() => {
     try {
-      if (faithful) localStorage.setItem(FAITHFUL_KEY, saveFaithful({ model: faithful.model, original: faithful.original, corrections: faithful.corrections, notes: faithful.notes }));
-      else localStorage.removeItem(FAITHFUL_KEY);
+      if (!faithful) {
+        localStorage.removeItem(FAITHFUL_KEY);
+        return;
+      }
+      const saved = { model: faithful.model, original: faithful.original, corrections: faithful.corrections, notes: faithful.notes, suggestion: faithful.suggestion };
+      const crops = faithfulCrops.filter((c) => c.url.startsWith('data:image/'));
+      try {
+        localStorage.setItem(FAITHFUL_KEY, saveFaithful({ ...saved, crops }));
+      } catch {
+        // storage full: the model and corrections matter most, so keep them without the crops
+        localStorage.setItem(FAITHFUL_KEY, saveFaithful(saved));
+      }
     } catch {
-      /* storage full or blocked */
+      /* storage blocked */
     }
-  }, [faithful]);
+  }, [faithful, faithfulCrops]);
 
   const correct = (m: FaithfulModel, undo = false) =>
     setFaithful((f) => {
@@ -210,6 +225,12 @@ export default function App() {
     setFaithfulError(null);
     setFaithful({ ...ev, sampleId: '', suggestion: r.presetSuggestion, notes: r.notes, original: ev.model, corrections: 0 });
     setFaithfulCrops(crops);
+    // Swap the page-only crop URLs for small stored images, so they survive a reload.
+    void Promise.all(crops.map(async (c) => ({ label: c.label, url: await storedImage(c.url) })))
+      .then((stored) => setFaithfulCrops((now) => (now === crops ? stored : now)))
+      .catch(() => {
+        /* keep the page-only crops */
+      });
     setHighlight(new Set());
     setStage('both');
     setPresetIssues([]);
@@ -219,6 +240,8 @@ export default function App() {
   };
 
   const applyPreset = (s: PresetSuggestion) => {
+    const ask = faithful && replaceWarning('preset', faithful.corrections);
+    if (ask && !window.confirm(ask)) return;
     setDiscipline(s.discipline);
     setTypeId(s.type);
     setParams(s.params);
@@ -348,10 +371,10 @@ export default function App() {
           <ExtractionPanel
             onResult={onExtract}
             request={cropRequest}
-            confirmRerun={() =>
-              !faithful?.corrections ||
-              window.confirm(`Extracting again replaces the model, and your ${faithful.corrections} correction${faithful.corrections === 1 ? '' : 's'} will be lost. Continue?`)
-            }
+            confirmRerun={() => {
+              const ask = replaceWarning('rerun', faithful?.corrections ?? 0);
+              return !ask || window.confirm(ask);
+            }}
           />
 
           {faithful && (faithful.suggestion || faithful.notes.length > 0) && (

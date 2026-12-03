@@ -327,7 +327,7 @@ Settled with the user in a second grilling, build Q1–Q24, all at the recommend
   7. Generalization pass, PNG legend, docs, and republish to the same artifact URL.
 
 **Settled while building** (beyond build Q1–Q24; all in code and tests)
-- **Plan is not mirrored.** Plan (u, v) maps to world X = u, Z = −v, not (X, Z) as Q6 said, so a plan seen from above reads as on the sheet.
+- **Plan is not mirrored.** Plan (u, v) maps to world X = u, Z = −v, not (X, Z) as Q6 said, so a plan seen from above reads as on the sheet. (Approved by the user in the third grilling, Q25.)
 - **Swept sections' end cut.** Rails that never meet the end-cut line (e.g. the gutter's inner ledges under the curb) stop square to the path where the last rail meets it, and a flag says so. Only the far end can be cut; the near end is square.
 - **Elevations give plan elements their heights.**
   - A plan band with the same id in an elevation is swept with the bottom and top drawn there, along the path (Test 2's curb taper). Past the elevation's extent, the last height holds only if the element has a break line (`continues`); otherwise it is flagged.
@@ -345,11 +345,18 @@ Settled with the user in a second grilling, build Q1–Q24, all at the recommend
 - **Tables.** A value that varies by item and is only in a table (pedestal height H) is flagged and drawn at its scaled size, never picked from one row.
 - **Corrections.** Correcting a u or v dimension stretches the view: everything at or beyond the segment's far witness point moves by the change, bars and levels included. Aligned and radius values change only the number. A deleted item's callouts stay on the checklist, unlinked and flagged. The model as extracted is saved too, so "Undo all" works after a reload.
 - **Flags in 3D** show their first ~40 characters; the panel lists them in full.
-- **Details are shown apart.** A later section or elevation with no anchor (an enlarged fascia or stud detail) is drawn beside the model, past its far side, at its own scale, labeled "detail, shown apart (not placed in the model)". This is Q7's "shown separately"; only an unanchored second plan, or a view whose anchor names nothing, is still left out and reported.
+- **Details are shown apart.** A later section or elevation with no anchor (an enlarged fascia or stud detail) is drawn beside the model, past its far side, at its own scale, labeled "detail, shown apart (not placed in the model)". An elevation detail keeps its own axes (u along X, v up Y) with its unknown depth along Z, and a detail with no stated length is labeled as a typical slice.
+- **Views that can't be anchored are shown apart, flagged** (Q7, confirmed as Q26). A view whose anchor names nothing, a second plan, or an elevation with nothing to unfold along is drawn apart the same way, with a flag saying why, and a `viewNotPlaced` warning. It is never dropped, and it doesn't stop a later view becoming the origin.
+- **Stated plan heights** (Q8). A plan element may carry `height` (value, label as written, optional bottom) for a height stated in words or a callout. It is used only when no section or elevation draws the element, and is labeled as written.
+- **An elevation gives a lone section its length** (Q8 depth 1). With no plan, an elevation anchors to a horizontal line of the section with `{ref, self}` (e.g. top of footing). Elements it shares with the section run along X as long as it draws them; their heights are cross-checked (`heightMismatch`). Its own lines and dimensions are drawn on the section's near face; an element only it shows is outlined and flagged.
+- **Crops and the preset suggestion survive a reload** (Q21, Q17). Crops are saved as small JPEGs (long side 1,200 px). If storage is full the model and corrections are saved without them; a stored suggestion that no longer names a real type is dropped.
+- **Using the preset asks first** (Q14, Q28): "Using the preset replaces the drawing model…", naming the corrections that would be lost.
+- **Bars in plans and swept sections stay labeled, not drawn** (Q27): their height isn't shown, so drawing them would invent it. Approved as a limit; the checklist shows each one.
 - **Overlap slivers.** Edges that cross count as an overlap only where the crossing goes deeper than ⅛": a barrier dipping 0.005" into the deck it sits on is touching.
 - **Bars count as modeled.** A callout marked modeled may link to a bar, since bars are drawn as solids.
 - **Warnings fold.** More than three warnings of one kind are listed under one expandable heading.
-- **Reading progress and copying.** While Claude reads, the panel shows elapsed time and characters received, says when it asks again, and hints at a stall after 3 minutes with nothing back. "Copy reply so far", "Copy Claude's reply" and "Copy model" let a user hand a run over for checking.
+- **Reading progress and copying.** While Claude reads, the panel shows elapsed time and characters received, says when it asks again, and hints at a stall after 3 minutes with nothing back in the current ask. "Copy reply so far", "Copy Claude's reply" and "Copy model" let a user hand a run over for checking.
+- **Every read is timed.** For each ask: time to first words (none on a stall), total time, reply size, and why Claude was asked again. The panel shows it in one line after a read, and both reply copies carry it as a first line (`CivilView 3D read: Accurate · 3 crops · first words 1:12 · …`), which doesn't stop the reply being read back. Crop advice says "tighter", never "fewer": fewer crops means less in the model.
 - **Phase legend** (Q21). The exported PNG gets a "Phases" box in the corner opposite the title block, listing the phases on screen at the current stage (Before has no "New"). Swatches follow the 3D styles: remove hatched, temporary with a dashed edge. The on-screen key follows the stage too.
 
 ### Build status
@@ -389,11 +396,58 @@ So Fast is not the answer.
 
 **The user's rule:** nothing in the model may be sacrificed to make reads faster or more reliable. Every fix must keep the reply as complete as an Accurate read.
 
-**Options to decide on together** (none started):
-1. Time every run: first words, total time, reply size, retries. No trade-off; do first.
+**Options to decide on together:**
+1. Time every run: first words, total time, reply size, retries. **Built**; the user chose to decide 2 and 3 from real timings.
 2. Read one crop at a time, passing each later call the views already read (ids, lines, anchors), so cross-view links are kept. Changes build Q15 (one call with all crops); must not lose cross-view accuracy.
 3. Move the subtype catalog (14k of the prompt's 24k characters) to a small follow-up call, made only when Claude says the detail matches a type. Changes build Q2; the model itself is unaffected.
 4. Re-run ST-32 to see whether the witness-point prompt fix worked, and ST-21 with tighter crops (around the construction joint, plan and elevation).
+
+### Test set, rulebook and agents (third grilling, settled)
+Settled with the user, all at the recommended answer.
+
+- **The goal is never silently wrong** (Q8). Every disagreement with a hand-read golden model must be caught by a check or a checklist row. Agreement with the golden models is the score, kept per drawing type.
+- **What counts as a match** (Q21):
+  - a labeled dimension must match to 1/16";
+  - a scaled value must be flagged as scaled and within 5% or 1", whichever is larger;
+  - every golden element must be present, with the right phase;
+  - every callout must be linked.
+
+  A miss that no check or checklist row catches is a silent failure, and it fails the run.
+- **The test set** (Q9, Q10):
+  - drawing types: structures, roadway typical sections, MPT, utilities, drainage, standard sheets, and scanned or photographed sheets;
+  - sources: the user's uploads (never committed, like the fixture PDFs), public NYSDOT sheets, and synthetic drawings rendered from known models with variations (scale, rotation, scan noise, no text layer, crowded callouts).
+- **Golden models** for real sheets are drafted by an agent in `gen_*.py`. Each stays "unverified", and out of the score, until the user checks it against the sheet in the app (Q11).
+- **Real reads by agents** (Q13, Q19, Q20):
+  - a test-only extractor calls the Claude API with the app's exact prompt, using the model the app's Accurate mode uses, never a cheaper one;
+  - each sheet is read 3 times and scored on the worst read;
+  - a run is capped at 30 reads, and an agent asks before exceeding it;
+  - token use is reported;
+  - the API key is entered by the user in the environment's secure form, never in chat.
+- **One rulebook** (Q14–Q18): `src/extraction/rules.ts`.
+  - It has a core that applies to every sheet, plus a chapter for each drawing type.
+  - Each rule records the sheet or reply that taught it and has a test that fails without it.
+  - A rule is also a check wherever it can be checked in code.
+  - Every rulebook change must keep every golden sheet passing.
+  - The prompt and `docs/READING-RULES.md` are generated from it.
+  - Which chapters go with a read waits for the timing data.
+- **Seven agents** (Q1, Q3–Q7, Q12) are defined in `.claude/agents/`:
+  - reviewer;
+  - fixture checker (needs the sheet PDFs uploaded into the session);
+  - prompt tuner (edits only the rulebook and prompt, each change citing a real-reply finding, marked unproven until a real re-run, never touching a Q-decision);
+  - app checker (drives the built app with real replies played back, against the user stories);
+  - corpus builder;
+  - synthetic drawing maker;
+  - reply fuzzer (proves broken and subtly wrong replies are caught).
+
+  They run on demand with the session's own model and effort. They never commit or push. The ones that edit work in their own worktrees and run `npm run check`.
+- **Reports** go to `docs/reports/<date>-<agent>.md`, with a per-type `docs/reports/SCOREBOARD.md` (Q22).
+- **Network.** Public sources start with NYSDOT; any other site is added only for a named sheet set, with the user's approval (Q23).
+- **Build order** (Q24, after the Q29 spec gaps, now fixed):
+  1. the rulebook, with today's prompt unchanged;
+  2. the agents;
+  3. the fuzzer and synthetic drawings;
+  4. the API extractor;
+  5. the corpus and the first scored run.
 
 ### What the user supplies for best results
 - Tight crops of each view of the detail, including the view's title and scale.
@@ -407,8 +461,8 @@ Reading drawings is not perfect every time:
 - Notes that are referenced but not cropped cannot be read until they are added.
 - A section that changes along its length (ST-51's barrier transition) is not lofted: each section is its own view.
 - A swept section can only be cut at its far end; the near end is square.
-- A second plan of the same thing (existing and proposed plans side by side) can't be placed yet: plans don't anchor to each other.
-- Bars are drawn only where their run is shown: in sections drawn alone and in elevations.
+- A second plan of the same thing (existing and proposed plans side by side) can't be placed in the model yet: plans don't anchor to each other. It is shown apart and flagged.
+- Bars are drawn only where their run is shown: in sections drawn alone and in elevations (Q27).
 
 The checklist and quick corrections are what make a misread obvious and cheap to fix.
 

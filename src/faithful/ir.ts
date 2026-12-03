@@ -43,6 +43,11 @@ export const elementSchema = z
   outline: z.array(vertexSchema).min(3).optional(),
   /** Plan elements only: a band instead of an outline. */
   band: bandSchema.optional(),
+  /**
+   * Plan elements only: a height stated on the drawing (a callout like 2'-6" HIGH), used when no
+   * section or elevation draws the element (Q8). `bottom` is its stated bottom level; unstated, it stands on the datum.
+   */
+  height: z.object({ value: z.number().finite().positive(), label: z.string(), bottom: z.number().finite().optional() }).optional(),
   /** The drawing shows a break line: the element carries on past what is drawn, as drawn. */
   continues: z.enum(['start', 'end', 'both']).optional(),
 })

@@ -17,7 +17,7 @@ import { boundsOf } from '../core/geom';
 import type { Annotation, Bar, DimensionString, Element, FaithfulModel, View } from './ir';
 import type { FaithfulWarning } from './checks';
 import { TOL, distToPolyline, insidePolygon, tessellate } from './path';
-import { bandOffsets, elementPolygon, pathLength, pathStations, profiledPrism, projectOnPath, railPoint, sweep, tangentAt } from './sweep';
+import { bandOffsets, elementPolygon, pathLength, pathStations, prism, profiledPrism, projectOnPath, railPoint, sweep, tangentAt } from './sweep';
 import { placeViews, type Placement } from './register';
 
 /** Length a section is shown at when the drawing states none (build Q8). */
@@ -203,14 +203,20 @@ const round6 = (x: number) => Math.round(x * 1e6) / 1e6;
 /**
  * A section extruded on its own (no plan). Several sections of the same cut share the extrusion,
  * each shifted by its anchor offset; an element already drawn by an earlier one is not drawn again.
+ * An elevation shown apart (`depthAt` set) is drawn the same way turned to its own axes (Q6): u along X,
+ * v up Y, and its depth, which the drawing doesn't show, along Z from `depthAt`.
  */
-function standaloneSection(out: Out, view: View, opts: { offset: Vec2; drawn: Set<string>; L: number; first: boolean }) {
-  const { L } = opts;
+function standaloneSection(
+  out: Out,
+  view: View,
+  opts: { offset: Vec2; drawn: Set<string>; L: number; labelSlice: boolean; depthAt?: number; spans?: Map<string, [number, number]> },
+) {
+  const { L, depthAt } = opts;
   const [du, dv] = opts.offset;
   const sh = ([u, v]: Vec2): Vec2 => [round6(u + du), round6(v + dv)];
   const at = (x: number, p: Vec2): Vec3 => {
     const [u, v] = sh(p);
-    return [x, v, u];
+    return depthAt === undefined ? [x, v, u] : [u, v, round6(depthAt + x)];
   };
   const polys: Vec2[][] = [];
   for (const el of view.elements) {
@@ -219,7 +225,14 @@ function standaloneSection(out: Out, view: View, opts: { offset: Vec2; drawn: Se
     if (opts.drawn.has(el.id)) continue;
     opts.drawn.add(el.id);
     const material = materialKey(el.material);
-    out.solids.push({ kind: 'extrude', profile: own.map(sh), x0: 0, x1: L, material, name: el.name, phase: el.phase, ref: el.id } satisfies ExtrudeSolid);
+    // as long as an elevation draws it (Q8 depth 1), else the cut's length
+    const [x0, x1] = opts.spans?.get(el.id) ?? [0, L];
+    if (depthAt === undefined) out.solids.push({ kind: 'extrude', profile: own.map(sh), x0, x1, material, name: el.name, phase: el.phase, ref: el.id } satisfies ExtrudeSolid);
+    else {
+      // prism positions are (u, v, h): with u → X, v → Y and h → Z they are already world axes
+      const m = prism(own.map(sh), depthAt, depthAt + L);
+      out.solids.push({ kind: 'mesh', positions: m.positions, indices: m.indices, material, name: el.name, phase: el.phase, ref: el.id });
+    }
     out.tags.push({ at: at(0, labelPoint(own)), text: elementText(el, material), kind: 'note', phase: el.phase, ref: el.id });
   }
   for (const a of view.annotations) {
@@ -232,14 +245,16 @@ function standaloneSection(out: Out, view: View, opts: { offset: Vec2; drawn: Se
   }
   addBars(out, view, L, at);
   addLevels(out, view, (p) => at(0, p));
-  const frame: Frame = { at: (p) => at(0, p), uDir: () => [0, 0, 1], vDir: [0, 1, 0] };
+  const frame: Frame = { at: (p) => at(0, p), uDir: () => (depthAt === undefined ? [0, 0, 1] : [1, 0, 0]), vDir: [0, 1, 0] };
   addDims(out, view, frame, polys);
-  const all = polys.flat().map(sh);
+  // in the view's own (unshifted) frame, since `at` shifts
+  const all = polys.flat();
   const vMax = Math.max(0, ...all.map((p) => p[1]));
   const us = all.map((p) => p[0]);
   const cu = us.length ? (Math.min(...us) + Math.max(...us)) / 2 : 0;
-  if (opts.first && !view.length) out.tags.push({ at: [L / 2, vMax + 0.6, cu], text: TYPICAL_SLICE_LABEL, kind: 'note' });
-  addFlags(out, view, frame, [0, vMax + 1, cu]);
+  const sliced = view.elements.some((el) => !opts.spans?.has(el.id));
+  if (opts.labelSlice && sliced && !view.length) out.tags.push({ at: at(L / 2, [cu, vMax + 0.6]), text: TYPICAL_SLICE_LABEL, kind: 'note' });
+  addFlags(out, view, frame, at(0, [cu, vMax + 1]));
 }
 
 // ---------------------------------------------------------------- plan
@@ -248,6 +263,18 @@ function meshSolid(m: { positions: number[]; indices: number[] }, el: Element, m
   const positions: number[] = [];
   for (let i = 0; i < m.positions.length; i += 3) positions.push(...planToWorld([m.positions[i]!, m.positions[i + 1]!], m.positions[i + 2]!));
   return { kind: 'mesh', positions, indices: m.indices, material, name: el.name, phase: el.phase, ref: el.id };
+}
+
+/** A band's cross-section, a unit tall: the sweep's heights set its real bottom and top. */
+function bandSection(band: NonNullable<Element['band']>): Vec2[] {
+  const [o0, o1] = bandOffsets(band);
+  const [a, b] = [Math.min(o0, o1), Math.max(o0, o1)];
+  return [
+    [a, 0],
+    [b, 0],
+    [b, 1],
+    [a, 1],
+  ];
 }
 
 /** Bottom and top of an elevation outline at u = s (a vertical scan through it). */
@@ -305,12 +332,7 @@ function plan(out: Out, view: View, model: FaithfulModel, placements: Map<string
         return scan(elevPoly, s) ?? [0, 0];
       };
       const [o0, o1] = bandOffsets(el.band);
-      const section: Vec2[] = [
-        [Math.min(o0, o1), 0],
-        [Math.max(o0, o1), 0],
-        [Math.max(o0, o1), 1],
-        [Math.min(o0, o1), 1],
-      ];
+      const section = bandSection(el.band);
       const stations = us.filter((s) => s > 0 && s < len);
       out.solids.push(meshSolid(sweep(section, el.band.path, { heights, stations }), el, material));
       const mid = len / 2;
@@ -339,6 +361,15 @@ function plan(out: Out, view: View, model: FaithfulModel, placements: Map<string
       const top = heights(sOf(c))[1];
       out.tags.push({ at: planToWorld(c, top + 0.4), text: elementText(el, material), kind: 'note', phase: el.phase, ref: el.id });
       if (held) out.tags.push({ at: planToWorld(c, top + 0.9), text: flagText(`${el.name}: the elevation doesn't cover its whole length in plan, so its end heights are carried on.`), kind: 'flag' });
+      continue;
+    }
+    if (el.height) {
+      // No view draws it, but the drawing states its height (Q8): raise it by that, labeled as written.
+      const bottom = el.height.bottom ?? 0;
+      const top = round6(bottom + el.height.value);
+      const m = el.band ? sweep(bandSection(el.band), el.band.path, { heights: () => [bottom, top] }) : prism(poly, bottom, top);
+      out.solids.push(meshSolid(m, el, material));
+      out.tags.push({ at: planToWorld(labelPoint(poly), top + 0.4), text: `${elementText(el, material)} (${el.height.label})`, kind: 'note', phase: el.phase, ref: el.id });
       continue;
     }
     // No height anywhere on the drawing: draw it flat on the ground and say so.
@@ -412,10 +443,19 @@ function sweptSection(out: Out, view: View, p: Placement & { kind: 'swept' }, cu
 
 // ---------------------------------------------------------------- elevation unfolded along a plan line
 
-function unfolded(out: Out, view: View, p: Placement & { kind: 'unfolded' }, planIds: Set<string>) {
-  const at = (q: Vec2): Vec3 => planToWorld(railPoint(p.path, q[0], 0), q[1]);
-  const uDir = (q: Vec2): Vec3 => planToWorld(tangentAt(p.path, q[0]), 0);
-  const frame: Frame = { at, uDir, vDir: [0, 1, 0] };
+/** An elevation unfolded along a plan line: its u is distance along the line. */
+const unfoldedFrame = (p: Placement & { kind: 'unfolded' }): Frame => ({
+  at: (q) => planToWorld(railPoint(p.path, q[0], 0), q[1]),
+  uDir: (q) => planToWorld(tangentAt(p.path, q[0]), 0),
+  vDir: [0, 1, 0],
+});
+
+/**
+ * An elevation drawn in place: its lines, dimensions, bars and levels. The elements it shares with
+ * `modeledIds` are modeled by the view it was drawn from (`from`); any other is outlined and flagged.
+ */
+function unfolded(out: Out, view: View, frame: Frame, modeledIds: Set<string>, from: 'plan' | 'section') {
+  const { at } = frame;
   const polys = view.elements.map((el) => elementPolygon(el));
   // Follow the path's bends when a line runs along it.
   const follow = (pts: Vec2[]): Vec3[] => {
@@ -430,12 +470,12 @@ function unfolded(out: Out, view: View, p: Placement & { kind: 'unfolded' }, pla
   };
   // An element with no plan shape has no depth to draw: outline it on the elevation and say so.
   view.elements.forEach((el, i) => {
-    if (planIds.has(el.id)) return;
+    if (modeledIds.has(el.id)) return;
     const poly = polys[i]!;
     out.lines.push({ points: follow([...poly, poly[0]!]), kind: 'outline', phase: el.phase, ref: el.id });
     const c = labelPoint(poly);
     out.tags.push({ at: at(c), text: elementText(el, materialKey(el.material)), kind: 'note', phase: el.phase, ref: el.id });
-    out.tags.push({ at: at([c[0], c[1] + 0.5]), text: flagText(`${el.name} is drawn only in the elevation; its plan shape isn't on the crops, so it is outlined, not modeled.`), kind: 'flag' });
+    out.tags.push({ at: at([c[0], c[1] + 0.5]), text: flagText(`${el.name} is drawn only in the elevation; its ${from} shape isn't on the crops, so it is outlined, not modeled.`), kind: 'flag' });
   });
   for (const a of view.annotations) {
     const pts = tessellate(a.path, false);
@@ -451,6 +491,48 @@ function unfolded(out: Out, view: View, p: Placement & { kind: 'unfolded' }, pla
 
 // ----------------------------------------------------------------
 
+/**
+ * A plan that can't be anchored, drawn apart (Q7), shifted by dv in its own v: each element raised by
+ * its stated height, else outlined flat and flagged, as in any plan; its lines and labels as drawn.
+ */
+function planApart(out: Out, view: View, dv: number) {
+  const at = ([u, v]: Vec2, h = 0) => planToWorld([u, round6(v + dv)], h);
+  for (const el of view.elements) {
+    const poly = elementPolygon(el);
+    const material = materialKey(el.material);
+    const shifted = poly.map(([u, v]): Vec2 => [u, round6(v + dv)]);
+    if (el.height) {
+      const bottom = el.height.bottom ?? 0;
+      const top = round6(bottom + el.height.value);
+      out.solids.push(meshSolid(prism(shifted, bottom, top), el, material));
+      out.tags.push({ at: at(labelPoint(poly), top + 0.4), text: `${elementText(el, material)} (${el.height.label})`, kind: 'note', phase: el.phase, ref: el.id });
+      continue;
+    }
+    out.lines.push({ points: [...poly, poly[0]!].map((q) => at(q)), kind: 'outline', phase: el.phase, ref: el.id });
+    out.tags.push({ at: at(labelPoint(poly)), text: flagText(`${el.name}: height not shown on drawing; drawn flat.`), kind: 'flag', ref: el.id });
+  }
+  for (const a of view.annotations) {
+    const pts = tessellate(a.path, false);
+    out.lines.push({ points: pts.map((q) => at(q)), kind: a.kind, phase: a.phase, ref: a.id });
+    const label = annotationLabel(a);
+    if (label) out.tags.push({ at: at(pts[0]!), text: label, kind: 'note', phase: a.phase, ref: a.id });
+  }
+}
+
+/** Each element's run along X, from the elevations drawn along a lone section's cut (Q8 depth 1). */
+function cutSpans(model: FaithfulModel, placements: Map<string, Placement>, baseId: string): Map<string, [number, number]> {
+  const spans = new Map<string, [number, number]>();
+  for (const v of model.views) {
+    const q = placements.get(v.id);
+    if (q?.kind !== 'alongSection' || q.baseId !== baseId) continue;
+    for (const el of v.elements) {
+      const us = elementPolygon(el).map((pt) => pt[0]);
+      if (!spans.has(el.id)) spans.set(el.id, [round6(Math.min(...us)), round6(Math.max(...us))]);
+    }
+  }
+  return spans;
+}
+
 /** Turn a faithful model into a SceneSpec. Views it can't place are reported, never guessed at. */
 export function toSceneSpec(model: FaithfulModel): { scene: SceneSpec; warnings: FaithfulWarning[] } {
   const { placements, warnings } = placeViews(model);
@@ -460,9 +542,27 @@ export function toSceneSpec(model: FaithfulModel): { scene: SceneSpec; warnings:
     const p = placements.get(view.id);
     if (!p) continue;
     if (p.kind === 'standalone' || p.kind === 'aligned') {
-      const base = model.views.find((v) => v.id === (p.kind === 'aligned' ? p.baseId : view.id))!;
-      // sections of one cut share one length: the base section's stated length, else the typical slice
-      standaloneSection(out, view, { offset: p.kind === 'aligned' ? p.offset : [0, 0], drawn, L: base.length?.value ?? TYPICAL_SLICE_FT, first: p.kind === 'standalone' });
+      const baseId = p.kind === 'aligned' ? p.baseId : view.id;
+      const base = model.views.find((v) => v.id === baseId)!;
+      const spans = cutSpans(model, placements, baseId);
+      // sections of one cut share one length: the base section's stated length, else as long as its
+      // elevation draws it, else the typical slice
+      const L = base.length?.value ?? (spans.size ? Math.max(...[...spans.values()].map((s) => s[1])) : TYPICAL_SLICE_FT);
+      standaloneSection(out, view, { offset: p.kind === 'aligned' ? p.offset : [0, 0], drawn, L, labelSlice: p.kind === 'standalone', spans });
+    } else if (p.kind === 'alongSection') {
+      const cut = model.views.filter((v) => {
+        const q = placements.get(v.id);
+        return v.id === p.baseId || (q?.kind === 'aligned' && q.baseId === p.baseId);
+      });
+      // drawn on the cut's near face (lowest Z), u along X, v up Y
+      const zs = cut.flatMap((v) => {
+        const q = placements.get(v.id);
+        const du = q?.kind === 'aligned' ? q.offset[0] : 0;
+        return v.elements.flatMap((e) => elementPolygon(e).map((pt) => pt[0] + du));
+      });
+      const z = zs.length ? Math.min(...zs) : 0;
+      const frame: Frame = { at: (q) => [q[0], round6(q[1] + p.dv), z], uDir: () => [1, 0, 0], vDir: [0, 1, 0] };
+      unfolded(out, view, frame, new Set(cut.flatMap((v) => v.elements.map((e) => e.id))), 'section');
     }
     else if (p.kind === 'plan') plan(out, view, model, placements);
     else if (p.kind === 'swept') {
@@ -471,23 +571,40 @@ export function toSceneSpec(model: FaithfulModel): { scene: SceneSpec; warnings:
       sweptSection(out, view, p, cut ? (cut.label ?? 'the end line') : 'the end line');
     } else if (p.kind === 'unfolded') {
       const planView = model.views.find((v) => v.id === p.planId)!;
-      unfolded(out, view, p, new Set(planView.elements.map((e) => e.id)));
+      unfolded(out, view, unfoldedFrame(p), new Set(planView.elements.map((e) => e.id)), 'plan');
     }
   }
 
-  // Details (views with no anchor after the first) go beside the model, each in its own space past
-  // its far side, at their own scale: shown apart, never fitted in.
+  // Details (views with no anchor after the first) and views that can't be anchored (Q7) go beside the
+  // model, each in its own space past its far side, at their own scale: shown apart, never fitted in.
   for (const view of model.views) {
-    if (placements.get(view.id)?.kind !== 'detail') continue;
+    const p = placements.get(view.id);
+    if (p?.kind !== 'detail' && p?.kind !== 'apart') continue;
     const here = out.solids.length || out.lines.length ? boundsOf(out.solids, out.lines.flatMap((l) => l.points)).max[2] : 0;
+    const start = round6(here + 3);
     const polys = view.elements.map((e) => elementPolygon(e));
-    const us = [...polys.flat(), ...view.annotations.flatMap((a) => a.path.map((v) => v.at))].map((p) => p[0]);
-    const u0 = us.length ? Math.min(...us) : 0;
-    const gap = 3;
-    const du = round6(here + gap - u0);
-    standaloneSection(out, view, { offset: [du, 0], drawn: new Set(), L: view.length?.value ?? TYPICAL_SLICE_FT, first: false });
-    const vs = polys.flat().map((p) => p[1]);
-    out.tags.push({ at: [0, (vs.length ? Math.max(...vs) : 0) + 0.8, du + u0], text: `${view.title ?? view.id}: detail, shown apart (not placed in the model)`, kind: 'note' });
+    const pts = [...polys.flat(), ...view.annotations.flatMap((a) => a.path.map((v) => v.at))];
+    const u0 = pts.length ? Math.min(...pts.map((q) => q[0])) : 0;
+    const L = view.length?.value ?? TYPICAL_SLICE_FT;
+    const vs = polys.flat().map((q) => q[1]);
+    const top = (vs.length ? Math.max(...vs) : 0) + 0.8;
+    const title = view.title ?? view.id;
+    let at: Vec3;
+    if (view.type === 'plan') {
+      // (u, v) → (X, −Z), shifted so its nearest edge lies past the model's far side
+      const vMax = pts.length ? Math.max(...pts.map((q) => q[1])) : 0;
+      planApart(out, view, round6(-vMax - start));
+      at = [0, 1, start];
+    } else if (view.type === 'elevation') {
+      // u runs along X from 0; the depth goes past the model's far side
+      standaloneSection(out, view, { offset: [round6(-u0), 0], drawn: new Set(), L, labelSlice: true, depthAt: start });
+      at = [0, top, start];
+    } else {
+      standaloneSection(out, view, { offset: [round6(start - u0), 0], drawn: new Set(), L, labelSlice: true });
+      at = [0, top, start];
+    }
+    if (p.kind === 'detail') out.tags.push({ at, text: `${title}: detail, shown apart (not placed in the model)`, kind: 'note' });
+    else out.tags.push({ at, text: flagText(`${title}: not placed in the model, shown apart: ${p.why}.`), kind: 'flag', ref: view.id });
   }
 
   const extra: Vec3[] = [

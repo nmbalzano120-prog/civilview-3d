@@ -6,6 +6,8 @@ import { setDimensionValue, rename, setPhase, remove, parseFtIn } from '../src/f
 import { checkModel } from '../src/faithful/checks';
 import { buildChecklist } from '../src/faithful/checklist';
 import { saveFaithful, loadFaithful } from '../src/faithful/persist';
+import { parsePresetSuggestion } from '../src/extraction/extract';
+import { MODULES } from '../src/modules';
 
 function model(raw: unknown): FaithfulModel {
   const r = parseFaithful(structuredClone(raw));
@@ -135,5 +137,37 @@ describe('keeping the last model', () => {
     expect(loadFaithful('{"model": {"views": []}, "corrections": 0}')).toBeNull();
     expect(loadFaithful('not json')).toBeNull();
     expect(loadFaithful(null)).toBeNull();
+  });
+});
+
+describe('keeping the crops and the preset suggestion too (Q21, Q17)', () => {
+  const m = () => model(gutter);
+  const png = 'data:image/jpeg;base64,/9j/4AAQ';
+  const suggestion = () => {
+    const r = parsePresetSuggestion({ discipline: 'mpt', type: 'lane-closure', params: { speedMph: 45 } }, MODULES);
+    if (!r.ok) throw new Error(r.reason);
+    return r.result;
+  };
+
+  it('restores the crops shown beside the 3D view, as stored images', () => {
+    const crops = [{ label: 'Section A-A', url: png }];
+    expect(loadFaithful(saveFaithful({ model: m(), original: m(), corrections: 0, notes: [], crops }), MODULES)?.crops).toEqual(crops);
+  });
+
+  it('drops a crop that is not a stored image (an object URL dies with the page)', () => {
+    const crops = [{ label: 'gone', url: 'blob:https://x/1' }, { label: 'kept', url: png }];
+    expect(loadFaithful(saveFaithful({ model: m(), original: m(), corrections: 0, notes: [], crops }), MODULES)?.crops?.map((c) => c.label)).toEqual(['kept']);
+  });
+
+  it('restores the preset suggestion, so "Use preset" is still offered', () => {
+    const s = suggestion();
+    expect(loadFaithful(saveFaithful({ model: m(), original: m(), corrections: 0, notes: [], suggestion: s }), MODULES)?.suggestion).toEqual(s);
+  });
+
+  it('drops a stored suggestion that no longer names a real type', () => {
+    const bad = { ...suggestion(), type: 'no-such-type' };
+    const r = loadFaithful(saveFaithful({ model: m(), original: m(), corrections: 0, notes: [], suggestion: bad }), MODULES);
+    expect(r?.suggestion).toBeUndefined();
+    expect(r?.model.views.length).toBe(1);
   });
 });

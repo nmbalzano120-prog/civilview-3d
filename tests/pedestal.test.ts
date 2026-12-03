@@ -67,3 +67,45 @@ describe('an element drawn only in an elevation', () => {
     expect(scene.tags.some((t) => t.kind === 'flag' && t.text.includes('only in the elevation'))).toBe(true);
   });
 });
+
+describe('a plan shape takes a height stated in the plan when no view draws it (Q8)', () => {
+  const planOnly = (el: Record<string, unknown>) =>
+    model({ views: [{ id: 'plan', type: 'plan', elements: [{ id: 'ped', name: 'Pedestal', material: 'concrete', outline: sq(0, 0, 3, 3), ...el }] }] });
+
+  it('raises the outline by the stated height, from the stated bottom, and labels the height as written', () => {
+    const { scene } = toSceneSpec(planOnly({ height: { value: 2.5, label: '2\'-6" HIGH', bottom: 0.5 } }));
+    const ped = scene.solids.find((s): s is MeshSolid => s.kind === 'mesh' && s.name === 'Pedestal')!;
+    expect(Math.min(...heights(ped))).toBe(0.5);
+    expect(Math.max(...heights(ped))).toBe(3);
+    expect(scene.tags.some((t) => t.text.includes('drawn flat'))).toBe(false);
+    expect(scene.tags.some((t) => t.text.includes('2\'-6" HIGH'))).toBe(true);
+  });
+
+  it('stands on the datum when only the height is stated', () => {
+    const { scene } = toSceneSpec(planOnly({ height: { value: 1, label: '1\'-0"' } }));
+    const ped = scene.solids.find((s): s is MeshSolid => s.kind === 'mesh' && s.name === 'Pedestal')!;
+    expect([Math.min(...heights(ped)), Math.max(...heights(ped))]).toEqual([0, 1]);
+  });
+
+  it('raises a band (a wall in plan) by its stated height along its whole path', () => {
+    const { scene } = toSceneSpec(planOnly({ outline: undefined, band: { path: [{ at: [0, 0] }, { at: [20, 0] }], width: 1, side: 'left' }, height: { value: 3.5, label: '3\'-6"' } }));
+    const wall = scene.solids.find((s): s is MeshSolid => s.kind === 'mesh' && s.name === 'Pedestal')!;
+    expect([Math.min(...heights(wall)), Math.max(...heights(wall))]).toEqual([0, 3.5]);
+    const xs = wall.positions.filter((_, i) => i % 3 === 0);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(20);
+  });
+
+  it('still draws it flat, flagged, with no height anywhere', () => {
+    const { scene } = toSceneSpec(planOnly({}));
+    expect(scene.solids.some((s) => s.name === 'Pedestal')).toBe(false);
+    expect(scene.tags.some((t) => t.text.includes('Pedestal: height not shown on drawing; drawn flat.'))).toBe(true);
+  });
+
+  it('lets a height drawn in an elevation win over one stated in the plan', () => {
+    const r = raw(sq(1, 0, 5.083, 1.5));
+    (r.views[0]!.elements as Record<string, unknown>[])[0]!.height = { value: 9, label: '9\'-0"' };
+    const { scene } = toSceneSpec(model(r));
+    const ped = scene.solids.find((s): s is MeshSolid => s.kind === 'mesh' && s.name === 'Proposed pedestal')!;
+    expect(Math.max(...heights(ped))).toBe(1.5);
+  });
+});

@@ -84,6 +84,14 @@ _Avoid_: link, cross-reference
 The 2'-0" length a section is shown at when the drawing states no length, labeled as such.
 _Avoid_: default length, sample length
 
+**Shown apart**:
+A **View** drawn beside the model, past its far side, at its own scale, instead of fitted into it: an enlarged detail (labeled "detail") or a view whose **Anchor** can't be resolved (flagged with why). Never dropped.
+_Avoid_: hidden, not shown, left out
+
+**Stated height**:
+A plan **Element**'s height written on the drawing (2'-6" HIGH), used only when no section or elevation draws the element, and labeled as written.
+_Avoid_: default height, assumed height
+
 **Golden model**:
 A **Faithful model** read by hand from a sheet, with dimensions and labels only, used by the tests as the right answer and as the canned reply in browser checks.
 _Avoid_: fixture (alone), expected output
@@ -91,3 +99,17 @@ _Avoid_: fixture (alone), expected output
 **Phase legend**:
 The key to the **Phase** styles, on screen and in the exported PNG, listing only the phases shown at the current stage of the before/after toggle.
 _Avoid_: material legend (that is the subtype mode's key)
+
+## Testing against drawings
+
+**Silent failure**:
+A disagreement with a **Golden model** that no check, warning or checklist row reports. The test set's hard rule is none.
+_Avoid_: miss (a reported miss is not silent)
+
+**Rulebook**:
+The one source of reading rules (`src/extraction/rules.ts`): a core for every sheet plus a chapter per drawing type, each rule with where it was learned and its test. The prompt is built from it.
+_Avoid_: golden rule, prompt rules (alone)
+
+**Unverified golden model**:
+A **Golden model** drafted by an agent that the user hasn't yet checked against its sheet. It doesn't count toward the score.
+_Avoid_: draft fixture

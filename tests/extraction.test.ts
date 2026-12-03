@@ -44,6 +44,15 @@ describe('faithful extraction prompt', () => {
     expect(prompt).toMatch(/enlarged detail .* no "anchor"/);
   });
 
+  it('asks for a height stated in plan, as written, only when no section or elevation draws it (Q8)', () => {
+    expect(prompt).toContain('"height": {"value": <ft>, "label": "<as written>", "bottom": <ft>}');
+    expect(prompt).toMatch(/plan element.*height.*stated.*no section or elevation draws it/i);
+  });
+
+  it('tells Claude how an elevation of a lone section lines up, so it gives the section its length (Q8)', () => {
+    expect(prompt).toMatch(/no plan, an elevation of the section anchors with "ref".*"self"/i);
+  });
+
   it('lists every material key and says what to do when none fits', () => {
     for (const k of MATERIAL_KEYS) expect(prompt).toContain(k);
     expect(prompt).toMatch(/drawing's own material text/);

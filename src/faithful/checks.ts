@@ -5,7 +5,7 @@ import type { DimensionString, Element, FaithfulModel, View } from './ir';
 import { TOL, distToPolyline, insidePolygon, properlyCross, segmentsTouch, signedArea, tessellate } from './path';
 import { elementPolygon } from './sweep';
 
-export type WarningCode = 'noArea' | 'selfIntersect' | 'dimMismatch' | 'chainSum' | 'dimOffOutline' | 'overlap' | 'viewNotPlaced' | 'widthMismatch' | 'lengthMismatch';
+export type WarningCode = 'noArea' | 'selfIntersect' | 'dimMismatch' | 'chainSum' | 'dimOffOutline' | 'overlap' | 'viewNotPlaced' | 'widthMismatch' | 'lengthMismatch' | 'heightMismatch';
 
 /** A check result: something on the model disagrees with itself or with the drawing. Never fatal. */
 export interface FaithfulWarning {

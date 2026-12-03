@@ -49,7 +49,7 @@ describe('placing views', () => {
 
   it('a view whose anchor names nothing placed is shown apart and flagged, never guessed', () => {
     const { placements, warnings } = placeViews(model({ views: [plan, { ...section, anchor: { ref: 'nowhere' } }] }));
-    expect(placements.has('sec')).toBe(false);
+    expect(placements.get('sec')).toMatchObject({ kind: 'apart' });
     expect(warnings.map((w) => [w.code, w.ids])).toEqual([['viewNotPlaced', ['sec']]]);
     expect(warnings[0]!.message).toContain('nowhere');
   });
@@ -60,14 +60,17 @@ describe('placing views', () => {
     expect(warnings).toEqual([]);
   });
 
-  it('a later plan without an anchor is still not placed', () => {
-    const { warnings } = placeViews(model({ views: [plan, { ...plan, id: 'plan2' }] }));
+  it('a later plan without an anchor is not placed in the model, but shown apart (Q7)', () => {
+    const { placements, warnings } = placeViews(model({ views: [plan, { ...plan, id: 'plan2' }] }));
     expect(warnings.map((w) => w.code)).toEqual(['viewNotPlaced']);
+    expect(placements.get('plan2')).toMatchObject({ kind: 'apart' });
   });
 
-  it('an elevation with nothing to unfold along is not placed', () => {
-    const { warnings } = placeViews(model({ views: [{ ...elevation, anchor: undefined }] }));
+  it('an elevation with nothing to unfold along is shown apart, and does not stop a later section being the origin', () => {
+    const { placements, warnings } = placeViews(model({ views: [{ ...elevation, anchor: undefined }, { ...section, anchor: undefined }] }));
     expect(warnings.map((w) => w.code)).toEqual(['viewNotPlaced']);
+    expect(placements.get('elev')).toMatchObject({ kind: 'apart' });
+    expect(placements.get('sec')).toEqual({ kind: 'standalone' });
   });
 
   it('text-only views need no placement', () => {
@@ -110,5 +113,119 @@ describe('details shown apart', () => {
     if (over.kind !== 'extrude') throw new Error('extrude');
     expect(Math.min(...over.profile.map((p) => p[0]))).toBe(53); // 3 ft past the deck's far side
     expect(scene.tags.some((t) => t.text === 'FASCIA DETAIL: detail, shown apart (not placed in the model)')).toBe(true);
+  });
+});
+
+describe('details shown apart: never an invented length', () => {
+  const sq = (u0: number, v0: number, u1: number, v1: number) => [{ at: [u0, v0] }, { at: [u1, v0] }, { at: [u1, v1] }, { at: [u0, v1] }];
+  async function scene(detail: Record<string, unknown>) {
+    const { toSceneSpec, TYPICAL_SLICE_LABEL } = await import('../src/faithful/convert');
+    const { scene } = toSceneSpec(
+      model({
+        views: [
+          { id: 'main', type: 'section', length: { value: 30, label: "30'-0\"" }, elements: [{ id: 'deck', name: 'Deck', material: 'concrete', outline: sq(0, 0, 50, 1) }] },
+          { id: 'det', type: 'section', title: 'STUD DETAIL', elements: [{ id: 'stud', name: 'Stud', material: 'steel', outline: sq(0, 0, 0.1, 0.5) }], ...detail },
+        ],
+      }),
+    );
+    return { scene, TYPICAL_SLICE_LABEL };
+  }
+
+  it('labels a detail with no stated length as a typical slice', async () => {
+    const { scene: s, TYPICAL_SLICE_LABEL } = await scene({});
+    expect(s.tags.filter((t) => t.text === TYPICAL_SLICE_LABEL).length).toBe(1);
+  });
+
+  it('does not label a detail whose length is stated', async () => {
+    const { scene: s, TYPICAL_SLICE_LABEL } = await scene({ length: { value: 1, label: "1'-0\"" } });
+    expect(s.tags.some((t) => t.text === TYPICAL_SLICE_LABEL)).toBe(false);
+  });
+});
+
+describe('an elevation detail shown apart keeps its orientation (Q6: elevation u, v → X, Y)', () => {
+  const sq = (u0: number, v0: number, u1: number, v1: number) => [{ at: [u0, v0] }, { at: [u1, v0] }, { at: [u1, v1] }, { at: [u0, v1] }];
+  it('runs along X and up Y as drawn, with a labeled typical depth along Z', async () => {
+    const { toSceneSpec, TYPICAL_SLICE_FT, TYPICAL_SLICE_LABEL } = await import('../src/faithful/convert');
+    const { scene } = toSceneSpec(
+      model({
+        views: [
+          { id: 'main', type: 'section', length: { value: 30 }, elements: [{ id: 'deck', name: 'Deck', material: 'concrete', outline: sq(0, 0, 50, 1) }] },
+          { id: 'el', type: 'elevation', title: 'WALL ELEVATION DETAIL', elements: [{ id: 'wall', name: 'Wall', material: 'concrete', outline: sq(0, 0, 8, 3) }] },
+        ],
+      }),
+    );
+    const wall = scene.solids.find((s) => s.name === 'Wall')!;
+    if (wall.kind !== 'mesh') throw new Error(`expected a mesh, got ${wall.kind}`);
+    const axis = (k: number) => wall.positions.filter((_, i) => i % 3 === k);
+    const extent = (k: number) => Math.max(...axis(k)) - Math.min(...axis(k));
+    expect(extent(0)).toBeCloseTo(8); // u → X
+    expect(extent(1)).toBeCloseTo(3); // v → Y
+    expect(extent(2)).toBeCloseTo(TYPICAL_SLICE_FT); // unknown depth → typical slice, labeled
+    expect(Math.min(...axis(2))).toBeGreaterThan(50); // beside the model, past its far side
+    expect(scene.tags.some((t) => t.text === TYPICAL_SLICE_LABEL)).toBe(true);
+    expect(scene.tags.some((t) => t.text === 'WALL ELEVATION DETAIL: detail, shown apart (not placed in the model)')).toBe(true);
+  });
+});
+
+describe('an elevation gives a lone section its length (Q8 depth 1: no plan needed)', () => {
+  const sq = (u0: number, v0: number, u1: number, v1: number) => [{ at: [u0, v0] }, { at: [u1, v0] }, { at: [u1, v1] }, { at: [u0, v1] }];
+  // A footing section (2 ft wide, 1 ft deep) and its elevation (12 ft long), both showing the top of footing.
+  const sec = {
+    id: 'sec',
+    type: 'section',
+    elements: [{ id: 'ftg', name: 'Footing', material: 'concrete', outline: sq(0, 0, 2, 1) }],
+    annotations: [{ id: 'tof', kind: 'edge', label: 'TOP OF FOOTING', path: [{ at: [-1, 1] }, { at: [3, 1] }] }],
+  };
+  const elev = (outline: unknown) => ({
+    id: 'el',
+    type: 'elevation',
+    anchor: { ref: 'tof', self: 'tof2' },
+    elements: [{ id: 'ftg', name: 'Footing', material: 'concrete', outline }],
+    annotations: [{ id: 'tof2', kind: 'edge', path: [{ at: [0, 11] }, { at: [12, 11] }] }],
+  });
+
+  it('places the elevation along the section, lined up on the shared line', () => {
+    const { placements, warnings } = placeViews(model({ views: [sec, elev(sq(0, 10, 12, 11))] }));
+    expect(warnings).toEqual([]);
+    expect(placements.get('el')).toEqual({ kind: 'alongSection', baseId: 'sec', dv: -10 });
+  });
+
+  it('extrudes the shared element as long as the elevation draws it, with no typical-slice label', async () => {
+    const { toSceneSpec, TYPICAL_SLICE_LABEL } = await import('../src/faithful/convert');
+    const { scene } = toSceneSpec(model({ views: [sec, elev(sq(0, 10, 12, 11))] }));
+    const ftg = scene.solids.find((s) => s.name === 'Footing')!;
+    if (ftg.kind !== 'extrude') throw new Error('extrude');
+    expect([ftg.x0, ftg.x1]).toEqual([0, 12]);
+    expect(scene.solids.filter((s) => s.name === 'Footing').length).toBe(1);
+    expect(scene.tags.some((t) => t.text === TYPICAL_SLICE_LABEL)).toBe(false);
+  });
+
+  it('warns when the two views disagree on the element\'s height', () => {
+    const { warnings } = placeViews(model({ views: [sec, elev(sq(0, 9.5, 12, 11))] }));
+    expect(warnings.map((w) => w.code)).toEqual(['heightMismatch']);
+  });
+});
+
+describe('a view that cannot be placed is shown apart and flagged, never dropped (Q7)', () => {
+  it('draws every element of an unplaceable section, an elevation and a second plan, each with a flag saying why', async () => {
+    const { toSceneSpec } = await import('../src/faithful/convert');
+    const { scene, warnings } = toSceneSpec(
+      model({
+        views: [
+          plan,
+          { ...section, id: 'lost', title: 'SECTION B-B', anchor: { ref: 'nowhere' } },
+          { ...elevation, id: 'lostEl', title: 'ELEVATION C', anchor: { ref: 'nowhere' }, elements: [{ id: 'wall', name: 'Wall', material: 'concrete', outline: square(0, 0, 6, 2) }] },
+          { ...plan, id: 'plan2', title: 'PLAN 2', elements: [{ id: 'pad', name: 'Pad', material: 'concrete', outline: square(0, 0, 3, 3) }] },
+        ],
+      }),
+    );
+    expect(warnings.map((w) => w.ids[0])).toEqual(['lost', 'lostEl', 'plan2']);
+    expect(scene.solids.some((s) => s.name === 'Slab')).toBe(true);
+    expect(scene.solids.some((s) => s.name === 'Wall')).toBe(true);
+    // a plan shape with no height is outlined flat, as in any plan
+    expect(scene.lines!.some((l) => l.ref === 'pad')).toBe(true);
+    const flags = scene.tags.filter((t) => t.kind === 'flag').map((t) => t.text);
+    for (const t of ['SECTION B-B', 'ELEVATION C', 'PLAN 2']) expect(flags.some((f) => f.includes(t) && f.includes('not placed in the model'))).toBe(true);
+    expect(flags.some((f) => f.includes('nowhere'))).toBe(true);
   });
 });

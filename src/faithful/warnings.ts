@@ -7,12 +7,13 @@ const TITLE: Record<WarningCode, (n: number) => string> = {
   noArea: (n) => `${n} elements have no area`,
   selfIntersect: (n) => `${n} outlines cross themselves`,
   dimMismatch: (n) => `${n} dimensions don't match the geometry between their witness points`,
-  chainSum: (n) => `${n} dimension chains don't add up to their overall`,
+  chainSum: (n) => `${n} dimension strings don't add up to their overall`,
   dimOffOutline: (n) => `${n} dimensions have witness points off the drawn objects (often placed on the dimension line instead)`,
   overlap: (n) => `${n} pairs of elements overlap`,
-  viewNotPlaced: (n) => `${n} views aren't shown`,
+  viewNotPlaced: (n) => `${n} views aren't placed in the model (shown apart)`,
   widthMismatch: (n) => `${n} elements are a different width in two views`,
   lengthMismatch: (n) => `${n} elements are a different length in plan and elevation`,
+  heightMismatch: (n) => `${n} elements are a different height in a section and its elevation`,
 };
 
 export interface WarningGroup {
