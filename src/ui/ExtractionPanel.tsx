@@ -5,7 +5,7 @@ import { buildFaithfulPrompt } from '../extraction/prompt';
 import { isPdfFile, loadPdf, type PdfDocument } from '../extraction/pdf';
 import { PdfCropper, type PdfCrop } from './PdfCropper';
 import { CopyButton } from './CopyButton';
-import { progressText, stallHint } from '../extraction/progress';
+import { progressText, stallHint, startReadTimer, timingLine, withTiming, type ReadTimer, type ReadTiming } from '../extraction/progress';
 import type { CropThumb } from './FaithfulPanel';
 
 /** A request from the checklist to crop a referenced note or sheet, then extract again with every crop. */
@@ -48,6 +48,9 @@ export function ExtractionPanel({
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, [busy]);
+  // How long each read took, kept with the reply so a copied run carries it.
+  const timer = useRef<ReadTimer | null>(null);
+  const [timing, setTiming] = useState<ReadTiming | null>(null);
   const [hint, setHint] = useState<string | undefined>();
   const rerunOnAdd = useRef(false);
   const [rerun, setRerun] = useState(false);
@@ -162,16 +165,33 @@ export function ExtractionPanel({
     setAttempt(1);
     setStartedAt(Date.now());
     setNow(Date.now());
+    setTiming(null);
     abort.current = new AbortController();
+    const images: Blob[] = image ? [image] : crops.map((c) => c.blob);
+    const t = startReadTimer({ mode, crops: images.length });
+    timer.current = t;
+    let outcome: 'ok' | 'failed' | 'cancelled' = 'failed';
     try {
-      const images: Blob[] = image ? [image] : crops.map((c) => c.blob);
       const labels = image ? [image.name] : crops.map((c) => c.label);
       const pdfText = crops.map((c) => ({ label: c.label, text: c.text }));
       const prompt = buildFaithfulPrompt(MODULES, notes, labels, pdfText);
-      const r = await extractFaithful(sampleExtractor, prompt, { images, notes, mode }, MODULES, setReply, abort.current.signal, () => {
-        setAttempt(2);
-        setReply('');
-      });
+      const r = await extractFaithful(
+        sampleExtractor,
+        prompt,
+        { images, notes, mode },
+        MODULES,
+        (text) => {
+          t.text(text.length);
+          setReply(text);
+        },
+        abort.current.signal,
+        (why) => {
+          t.retry(why);
+          setAttempt(2);
+          setReply('');
+        },
+      );
+      outcome = 'ok';
       onResult(r, image ? (preview ? [{ label: image.name, url: preview }] : []) : crops.map((c) => ({ label: c.label, url: c.url })));
       const els = r.model.views.reduce((n, v) => n + v.elements.length, 0);
       const flags = r.model.views.reduce((n, v) => n + v.flags.length, 0);
@@ -182,9 +202,15 @@ export function ExtractionPanel({
     } catch (e) {
       // a failed call can carry the partial reply: keep it so it can be copied
       const partial = e && typeof e === 'object' && 'text' in e && typeof (e as { text: unknown }).text === 'string' ? (e as { text: string }).text : '';
-      if (partial) setReply(partial);
+      if (partial) {
+        t.text(partial.length);
+        setReply(partial);
+      }
+      if (abort.current?.signal.aborted) outcome = 'cancelled';
       setStatus({ kind: 'error', text: describeSampleError(e) });
     } finally {
+      setTiming(t.finish(outcome));
+      timer.current = null;
       setBusy(false);
       abort.current = null;
     }
@@ -308,7 +334,21 @@ export function ExtractionPanel({
       {busy && stallHint({ elapsedMs: now - startedAt, chars: reply.length, attempt }) && (
         <p className="text-[11px] text-amber-300">{stallHint({ elapsedMs: now - startedAt, chars: reply.length, attempt })}</p>
       )}
-      {(busy || reply) && <CopyButton label={busy ? 'Copy reply so far' : "Copy Claude's reply"} getText={() => reply || '(nothing received yet)'} />}
+      {!busy && timing && (
+        <p className="text-[11px] text-slate-400" data-testid="read-timing" title={timing.attempts.map((a) => a.retryReason).filter(Boolean).join('\n') || undefined}>
+          ⏱ {timingLine(timing)}
+        </p>
+      )}
+      {(busy || reply || timing) && (
+        <CopyButton
+          label={busy ? 'Copy reply so far' : "Copy Claude's reply"}
+          getText={() => {
+            const sofar = timer.current?.sofar() ?? timing;
+            const text = reply || '(nothing received yet)';
+            return sofar ? withTiming(text, sofar) : text;
+          }}
+        />
+      )}
       {pdf && picker && (
         <PdfCropper
           doc={pdf}
