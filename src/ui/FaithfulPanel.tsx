@@ -187,7 +187,14 @@ export function FaithfulPanel({
                       className={`flex w-full items-start gap-1.5 rounded px-1 py-0.5 text-left text-[11px] ${hits(r.ids, highlight) ? 'bg-sky-900/60 ring-1 ring-sky-400' : 'hover:bg-slate-800'}`}
                     >
                       <span className={`mt-px shrink-0 rounded px-1 text-[9px] font-semibold uppercase ${STATUS_STYLE[r.status]}`}>{r.status}</span>
-                      <span className="font-mono text-slate-200">{r.text}</span>
+                      <span className="min-w-0 flex-1 font-mono text-slate-200">{r.text}</span>
+                      {/* the phase of what it became, to check against the drawing: no check can */}
+                      {r.phases.map((p) => (
+                        <span key={p} className="mt-px shrink-0 whitespace-nowrap text-[9px] text-slate-400" data-testid="row-phase">
+                          <span className="mr-0.5 inline-block h-2 w-2 rounded-sm border border-slate-500 align-middle" style={{ background: PHASE_SWATCH[p] }} />
+                          {PHASE_LABEL[p]}
+                        </span>
+                      ))}
                     </button>
                   </li>
                 ))}
@@ -199,6 +206,16 @@ export function FaithfulPanel({
                 {cv.scaled.map((s) => (
                   <button key={s.id} onClick={() => onHighlight([s.id])} className="block w-full text-left hover:underline">
                     ≈ {s.what}
+                  </button>
+                ))}
+              </div>
+            )}
+            {cv.uncalled.length > 0 && (
+              <div className="rounded border border-slate-700 p-1 text-[11px] text-slate-300" data-testid="uncalled">
+                <p className="font-semibold">Drawn but not called out: check each is on the drawing</p>
+                {cv.uncalled.map((u) => (
+                  <button key={u.id} onClick={() => onHighlight([u.id])} className="block w-full text-left hover:underline">
+                    {u.what}
                   </button>
                 ))}
               </div>

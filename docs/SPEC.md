@@ -352,6 +352,15 @@ Settled with the user in a second grilling, build Q1–Q24, all at the recommend
 - **Crops and the preset suggestion survive a reload** (Q21, Q17). Crops are saved as small JPEGs (long side 1,200 px). If storage is full the model and corrections are saved without them; a stored suggestion that no longer names a real type is dropped.
 - **Using the preset asks first** (Q14, Q28): "Using the preset replaces the drawing model…", naming the corrections that would be lost.
 - **Bars in plans and swept sections stay labeled, not drawn** (Q27): their height isn't shown, so drawing them would invent it. Approved as a limit; the checklist shows each one.
+- **Checks from the reply fuzzer** (approved by the user; `docs/reports/2026-12-03-reply-fuzzer.md`). Each catches a mistake that used to reach the user looking right:
+  - `duplicateId`: the same id twice for one kind of thing in a view;
+  - `emptyView`: a section, plan or elevation with nothing drawn;
+  - `labelMismatch`: a dimension's value disagrees with the measurement its label states (labels that state none, such as H or VARIES, are skipped);
+  - `levelMismatch`: in a section or elevation, a level whose label disagrees with the others' heights;
+  - `phaseVsName`: an element marked a phase its own name contradicts ("Existing girder" marked new);
+  - `dimOffOutline` is now raised per witness point, so one stray point can't hide another;
+  - the checklist reports a callout that states a measurement but is linked to a dimension that reads differently, or that names a bar mark but is linked to another bar.
+- **Checklist rows show phase, and unnamed elements are listed** (changes Q13, approved by the user). Each callout row shows the phase of the elements it links to, since only the user can tell a swapped phase from the drawing. Each view lists the elements no callout names, "drawn but not called out: check each is on the drawing". A drawn region may rightly have no callout, so this is a list to check, not an error.
 - **Overlap slivers.** Edges that cross count as an overlap only where the crossing goes deeper than ⅛": a barrier dipping 0.005" into the deck it sits on is touching.
 - **Bars count as modeled.** A callout marked modeled may link to a bar, since bars are drawn as solids.
 - **Warnings fold.** More than three warnings of one kind are listed under one expandable heading.

@@ -45,6 +45,7 @@ export const RULES: Rule[] = [
     chapter: 'core',
     text: '- Every region drawn is its own element (approach slab, existing stem, new backwall, keyway, curb, gutter, bedding, fill...), with its name as written, its material and its phase.',
     learnedFrom: 'Build Q1; Test 2 (ST-55 stone gutter layers)',
+    checks: ['duplicateId'],
     test: 'tests/test2.test.ts: models the gutter layers and the curb as solids',
   },
   {
@@ -52,7 +53,7 @@ export const RULES: Rule[] = [
     chapter: 'core',
     text: '- Phases: "existing" = existing to remain; "remove" = existing to be removed (hatched, saw-cut out); "new" = proposed work; "temporary" = forms, shoring, temporary barrier.',
     learnedFrom: 'Build Q4, Q5 (four phases, Before/After)',
-    checks: ['overlap'],
+    checks: ['overlap', 'phaseVsName'],
     test: 'tests/faithful.test.ts: Before shows existing and remove only',
   },
   {
@@ -67,6 +68,7 @@ export const RULES: Rule[] = [
     chapter: 'core',
     text: '- Each crop is a view with its own 2D frame in feet, u to the right and v up as the view is drawn. In a section or elevation v is height: put the ground line, or the datum the view states, at v = 0. In a plan u is to the right on the sheet and v is up the sheet.',
     learnedFrom: 'Build Q1, Q6 (one view per crop, axes by view type)',
+    checks: ['emptyView'],
     test: 'tests/faithful.test.ts: keeps the section profile in (u, v) = (Z, Y)',
   },
   {
@@ -151,6 +153,7 @@ export const RULES: Rule[] = [
     chapter: 'core',
     text: '- "levels": every elevation written on the drawing, at the point it labels.',
     learnedFrom: 'Test 1 (ST-26 written elevations)',
+    checks: ['levelMismatch'],
     test: 'tests/bars.test.ts: shows each level as an elevation tag at its point',
   },
   {
@@ -158,7 +161,7 @@ export const RULES: Rule[] = [
     chapter: 'core',
     text: '- Dimension strings, one entry per chain as drawn: "axis" is "u", "v", "aligned" (point to point) or "radius" (first point is the centre); "points" are witness points ON the drawn objects being measured (an outline vertex or edge, a line, a bar), where the extension lines start: never on the dimension line itself, which goes in "line" (e.g. lane widths measured on the deck top: points on the top edge of the deck, "line" above it). A point not on an element, line or bar is reported as a misread; one value and one label (the text exactly as written, e.g. "1\'-0\\" (MIN.)") per segment; "overall" when the chain has an overall dimension.',
     learnedFrom: 'Build Q1, Q12; real reply ST-32, Accurate (witness points put on dimension lines)',
-    checks: ['dimMismatch', 'chainSum', 'dimOffOutline'],
+    checks: ['dimMismatch', 'chainSum', 'dimOffOutline', 'labelMismatch'],
     test: 'tests/real-replies.test.ts: the only warnings are witness points put on dimension lines',
   },
   {

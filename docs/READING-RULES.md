@@ -18,6 +18,7 @@ Show exactly what the drawing shows, and nothing more. Never invent geometry, a 
 Every region drawn is its own element (approach slab, existing stem, new backwall, keyway, curb, gutter, bedding, fill...), with its name as written, its material and its phase.
 
 - **Learned from:** Build Q1; Test 2 (ST-55 stone gutter layers)
+- **Checked by:** `duplicateId`
 - **Test:** tests/test2.test.ts: models the gutter layers and the curb as solids
 
 ### `phases`
@@ -25,7 +26,7 @@ Every region drawn is its own element (approach slab, existing stem, new backwal
 Phases: "existing" = existing to remain; "remove" = existing to be removed (hatched, saw-cut out); "new" = proposed work; "temporary" = forms, shoring, temporary barrier.
 
 - **Learned from:** Build Q4, Q5 (four phases, Before/After)
-- **Checked by:** `overlap`
+- **Checked by:** `overlap`, `phaseVsName`
 - **Test:** tests/faithful.test.ts: Before shows existing and remove only
 
 ### `units-feet`
@@ -40,6 +41,7 @@ Units: feet. Convert feet-inches (6'-6" = 6.5, 9" = 0.75).
 Each crop is a view with its own 2D frame in feet, u to the right and v up as the view is drawn. In a section or elevation v is height: put the ground line, or the datum the view states, at v = 0. In a plan u is to the right on the sheet and v is up the sheet.
 
 - **Learned from:** Build Q1, Q6 (one view per crop, axes by view type)
+- **Checked by:** `emptyView`
 - **Test:** tests/faithful.test.ts: keeps the section profile in (u, v) = (Z, Y)
 
 ### `coordinates-from-dimensions`
@@ -117,6 +119,7 @@ An element drawn in two views keeps the same id in both. Existing and proposed s
 "levels": every elevation written on the drawing, at the point it labels.
 
 - **Learned from:** Test 1 (ST-26 written elevations)
+- **Checked by:** `levelMismatch`
 - **Test:** tests/bars.test.ts: shows each level as an elevation tag at its point
 
 ### `dimension-strings`
@@ -124,7 +127,7 @@ An element drawn in two views keeps the same id in both. Existing and proposed s
 Dimension strings, one entry per chain as drawn: "axis" is "u", "v", "aligned" (point to point) or "radius" (first point is the centre); "points" are witness points ON the drawn objects being measured (an outline vertex or edge, a line, a bar), where the extension lines start: never on the dimension line itself, which goes in "line" (e.g. lane widths measured on the deck top: points on the top edge of the deck, "line" above it). A point not on an element, line or bar is reported as a misread; one value and one label (the text exactly as written, e.g. "1'-0\" (MIN.)") per segment; "overall" when the chain has an overall dimension.
 
 - **Learned from:** Build Q1, Q12; real reply ST-32, Accurate (witness points put on dimension lines)
-- **Checked by:** `dimMismatch`, `chainSum`, `dimOffOutline`
+- **Checked by:** `dimMismatch`, `chainSum`, `dimOffOutline`, `labelMismatch`
 - **Test:** tests/real-replies.test.ts: the only warnings are witness points put on dimension lines
 
 ### `construction-lines`

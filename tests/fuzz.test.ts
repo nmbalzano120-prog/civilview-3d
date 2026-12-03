@@ -46,6 +46,8 @@ interface Seen {
   warnings: string[];
   flags: { text: string; ref?: string }[];
   problems: string[];
+  /** Ids in the checklist's "drawn but not called out" lists. */
+  uncalled: string[];
 }
 
 function run(text: string): Seen | 'rejected' {
@@ -63,6 +65,7 @@ function run(text: string): Seen | 'rejected' {
     warnings: r.warnings.map((w) => `${w.code}|${w.ids.join(',')}`),
     flags: r.scene.tags.filter((t) => t.kind === 'flag').map((t) => ({ text: t.text, ref: t.ref })),
     problems: buildChecklist(r.model).problems,
+    uncalled: buildChecklist(r.model).views.flatMap((v) => v.uncalled.map((u) => u.id)),
   };
 }
 
@@ -119,13 +122,16 @@ function outcome(seed: Seed, m: Mutant): Outcome {
   const warnings = added(b.warnings, r.warnings);
   const flags = added(b.flags.map(flagKey), r.flags.map(flagKey));
   const problems = added(b.problems, r.problems);
+  const uncalled = added(b.uncalled, r.uncalled);
   const warn = warnings.some((w) => w.split('|')[1]!.split(',').some((id) => m.ids.includes(id)));
   // a flag names its item by ref, or in its text by the item's name
   const flag = flags.some((f) => m.ids.includes(f.split('|')[0]!) || names.some((n) => f.includes(n)));
   // a checklist problem quotes the callout and ends with the ids it links to: "… (a, b)."
   const problem = problems.some((p) => names.some((n) => p.startsWith(`"${n}"`)) || (/\(([^()]*)\)\.$/.exec(p)?.[1] ?? '').split(', ').some((id) => m.ids.includes(id)));
-  if (warn || flag || problem) return 'caught';
-  return warnings.length || flags.length || problems.length ? 'knock-on' : 'silent';
+  // the checklist lists a drawn element no callout names
+  const listed = uncalled.some((id) => m.ids.includes(id));
+  if (warn || flag || problem || listed) return 'caught';
+  return warnings.length || flags.length || problems.length || uncalled.length ? 'knock-on' : 'silent';
 }
 
 /* ------------------------------------------------------------------ seeded choice */
@@ -445,52 +451,40 @@ const REJECTED = ['cut off mid-reply', 'invalid JSON', 'missing model', 'wrong t
  * `couldCatch` says which check or rule could catch it. Details: docs/reports/2026-12-03-reply-fuzzer.md.
  */
 const SILENT: Record<string, { seeds: string[]; couldCatch: string }> = {
-  'empty view': {
-    // A lone emptied section gives an empty scene with no word at all; an emptied plan or first
-    // section shows up only as the next view "shown apart" (knock-on), never as "this view is empty".
-    seeds: ALL,
-    couldCatch: 'a new check: a section, plan or elevation with nothing in it',
-  },
-  'feet and inches mixed up (label)': {
-    // No check reads a label: 1\'-6" written as 1"-6\' (or 6" as 6\') with the value kept passes.
-    seeds: ALL,
-    couldCatch: 'a new check: each dimension label, parsed, equals its value',
-  },
+
+
   'dimension value changed (string no longer adds up)': {
     // test1-st26 ex-seat: no overall, and the moved witness point still lands on an outline.
     // st32-reply-1 t2: the dimension already had a dimOffOutline warning, so nothing new is raised.
     seeds: ['st32-reply-1', 'test1-st26'],
     couldCatch: 'an overall (chainSum) or a second dimension over the same span; witness points on the object the dimension names',
   },
-  'witness points moved off the objects': {
-    // st32-reply-1 t4 already carries dimOffOutline (one of the real reply's 25), so moving another
-    // point off adds nothing new: an existing warning masks the new break.
-    seeds: ['st32-reply-1'],
-    couldCatch: 'dimOffOutline per witness point instead of one per dimension',
-  },
+
   "element's phase swapped": {
-    // Nothing ties a phase to anything else, and the checklist rows don't show it.
-    seeds: ALL,
-    couldCatch: 'a rule: phase agrees with the element name ("Existing", "Proposed", "Temporary") and the legend callouts; phase shown in the checklist row',
+    // Caught only where the element's name states its phase ("Existing girder" marked new: phaseVsName,
+    // as on st25 and st32-transverse). Elsewhere the name says nothing about phase, so nothing in the
+    // reply contradicts the swap. The checklist rows now show each linked element's phase, for the user
+    // to check against the drawing: the part no check can do.
+    seeds: ['st21-abutment-stages', 'st23-pier-pedestal', 'st24-pedestal', 'st27-surface-repair', 'st32-reply-1', 'st48-approach-slab', 'st50-joint', 'st51-barrier', 'st57-tie-down', 'test1-st26', 'test2-gutter-section', 'test2-st55'],
+    couldCatch: 'the user, from the phase now shown in each checklist row; phaseVsName catches it only where the name states a phase',
   },
+
   'element deleted': {
     // st23 pier-cap: no callout links it (its own flag just disappears). st32-transverse g12: no callout
     // links it; only the girder dimension goes dimOffOutline (knock-on).
     seeds: ['st23-pier-pedestal', 'st32-transverse'],
     couldCatch: 'every element linked from at least one callout (an unlinked element is a checklist problem)',
   },
-  'element duplicated': {
-    // Overlap is only checked in sections (projections overlap as drawn, ST-21), and nothing checks
-    // that ids are unique within a view.
-    seeds: ['st21-abutment-stages', 'st23-pier-pedestal', 'st24-pedestal', 'st25-pedestal-skewed', 'test2-st55'],
-    couldCatch: 'a new check: ids unique within a view',
-  },
+
   "callout's link pointing at the wrong id": {
-    // The checklist only checks that a link names something that exists, and that "modeled" links
-    // reach an element: a link to the wrong existing dimension, flag, bar or element passes.
-    seeds: ALL.filter((s) => s !== 'st32-transverse'),
-    couldCatch: "checklist: a dimension callout's text matches the linked dimension's labels, a bar callout names the bar's mark",
+    // The checklist now compares a callout that states a measurement with the dimension it links to,
+    // and one naming a bar mark with the bar (caught on st23, st25, st51, st57, test2-gutter-section,
+    // st32-reply-1). Where the moved link is a word callout (a name, a note) or points at an element or
+    // line, nothing in the text can be compared.
+    seeds: ['st21-abutment-stages', 'st24-pedestal', 'st27-surface-repair', 'st48-approach-slab', 'st50-joint', 'test1-st26', 'test2-st55'],
+    couldCatch: "comparing a word callout with the linked element's name (fuzzy; not attempted)",
   },
+
   'two views disagree on a shared width': {
     // ST-55 curb taper: a band element's elevation is only checked for running longer than the band
     // path (register.ts crossCheck); a curb drawn 25% longer but still shorter than the path passes.
@@ -504,10 +498,12 @@ const SILENT: Record<string, { seeds: string[]; couldCatch: string }> = {
     couldCatch: "a dimension on the arc's rise checked like any other, or a thickness check between stacked elements",
   },
   'level moved': {
-    // A level's point is drawn, never checked.
-    seeds: ['st21-abutment-stages', 'test1-st26'],
-    couldCatch: 'a new check: label differences between levels equal their v differences; a level sits on an outline or line',
+    // Levels in a section or elevation are now checked against each other (levelMismatch), which
+    // catches st21. ST-26's seat level is the only level in its view: nothing to compare it with.
+    seeds: ['test1-st26'],
+    couldCatch: 'a second level, or a level tied to the outline it labels',
   },
+
 };
 
 const OUTCOMES = new Map<string, Map<string, Outcome | 'n/a'>>();

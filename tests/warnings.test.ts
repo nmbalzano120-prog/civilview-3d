@@ -14,7 +14,7 @@ describe('grouping warnings for the panel', () => {
     const many = Array.from({ length: 25 }, (_, i) => w('dimOffOutline', `t${i}`));
     const g = groupWarnings([w('overlap', 'x'), ...many]);
     expect(g.length).toBe(2);
-    expect(g[1]!.title).toMatch(/^25 dimensions have witness points off the drawn objects/);
+    expect(g[1]!.title).toMatch(/^25 witness points are off the drawn objects/);
     expect(g[1]!.items.length).toBe(25);
     expect(g[1]!.items[3]!.ids).toEqual(['t3']);
   });

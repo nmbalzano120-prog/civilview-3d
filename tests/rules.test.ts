@@ -37,7 +37,22 @@ describe('the rulebook', () => {
   it('links a rule to the checks that catch a reply breaking it, where code can check it (Q16)', () => {
     const codes: WarningCode[] = RULES.flatMap((r) => r.checks ?? []);
     // the lessons the checks enforce are all covered by some rule
-    for (const c of ['dimMismatch', 'chainSum', 'dimOffOutline', 'overlap', 'widthMismatch', 'lengthMismatch', 'heightMismatch', 'viewNotPlaced'] satisfies WarningCode[]) expect(codes).toContain(c);
+    for (const c of [
+      'dimMismatch',
+      'chainSum',
+      'dimOffOutline',
+      'labelMismatch',
+      'overlap',
+      'duplicateId',
+      'emptyView',
+      'levelMismatch',
+      'phaseVsName',
+      'widthMismatch',
+      'lengthMismatch',
+      'heightMismatch',
+      'viewNotPlaced',
+    ] satisfies WarningCode[])
+      expect(codes).toContain(c);
   });
 
   it('puts every rule in the prompt, in rulebook order, the PDF rule only with PDF text', () => {

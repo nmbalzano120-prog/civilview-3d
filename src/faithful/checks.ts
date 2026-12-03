@@ -5,7 +5,22 @@ import type { DimensionString, Element, FaithfulModel, View } from './ir';
 import { TOL, distToPolyline, insidePolygon, properlyCross, segmentsTouch, signedArea, tessellate } from './path';
 import { elementPolygon } from './sweep';
 
-export type WarningCode = 'noArea' | 'selfIntersect' | 'dimMismatch' | 'chainSum' | 'dimOffOutline' | 'overlap' | 'viewNotPlaced' | 'widthMismatch' | 'lengthMismatch' | 'heightMismatch';
+export type WarningCode =
+  | 'noArea'
+  | 'selfIntersect'
+  | 'dimMismatch'
+  | 'chainSum'
+  | 'dimOffOutline'
+  | 'labelMismatch'
+  | 'overlap'
+  | 'duplicateId'
+  | 'emptyView'
+  | 'levelMismatch'
+  | 'phaseVsName'
+  | 'viewNotPlaced'
+  | 'widthMismatch'
+  | 'lengthMismatch'
+  | 'heightMismatch';
 
 /** A check result: something on the model disagrees with itself or with the drawing. Never fatal. */
 export interface FaithfulWarning {
@@ -68,6 +83,32 @@ function sameStage(p: Phase, q: Phase): boolean {
   return (['before', 'after'] as Stage[]).some((s) => visibleIn(p, s) && visibleIn(q, s));
 }
 
+const FRACTION: Record<string, number> = { '½': 1 / 2, '¼': 1 / 4, '¾': 3 / 4, '⅛': 1 / 8, '⅜': 3 / 8, '⅝': 5 / 8, '⅞': 7 / 8 };
+/** Inches as written: a whole number, a fraction (1/2 or ½), or both. */
+const INCHES = String.raw`(\d+(?:\.\d+)?)?\s*(?:(\d+)\/(\d+)|([½¼¾⅛⅜⅝⅞]))?`;
+const LABEL = new RegExp(String.raw`^\*?\s*(?:[A-Z]{1,3}\s+)?(?:${INCHES}\s*'(?:\s*-?\s*${INCHES}\s*")?|${INCHES}\s*")`);
+
+/** A whole number, a fraction (1/2 or ½), or both, as written; null when nothing is there. */
+const amount = (whole?: string, num?: string, den?: string, glyph?: string): number | null => {
+  if (whole === undefined && num === undefined && glyph === undefined) return null;
+  return (whole ? Number(whole) : 0) + (num && den && Number(den) ? Number(num) / Number(den) : 0) + (glyph ? FRACTION[glyph]! : 0);
+};
+
+/**
+ * The measurement a dimension label states, in feet, read from its start: 1'-6⅞", 1 1/2" COV., R 11'-9",
+ * NB 3.18', and feet written with a fraction (9½'). Null for a label that states no single measurement
+ * (H, VARIES, 6 SPACES @ 8'-6" = 51'-0").
+ */
+export function parseDimensionLabel(label: string): number | null {
+  if (label.includes('=')) return null;
+  const m = LABEL.exec(label.trim());
+  if (!m) return null;
+  const feet = amount(m[1], m[2], m[3], m[4]);
+  if (feet !== null) return feet + (amount(m[5], m[6], m[7], m[8]) ?? 0) / 12;
+  const inch = amount(m[9], m[10], m[11], m[12]);
+  return inch === null ? null : inch / 12;
+}
+
 function checkDimension(d: DimensionString, outlines: Vec2[][], paths: Vec2[][]): FaithfulWarning[] {
   const out: FaithfulWarning[] = [];
   const measure = (p: Vec2, q: Vec2) => (d.axis === 'u' ? Math.abs(q[0] - p[0]) : d.axis === 'v' ? Math.abs(q[1] - p[1]) : Math.hypot(q[0] - p[0], q[1] - p[1]));
@@ -75,6 +116,9 @@ function checkDimension(d: DimensionString, outlines: Vec2[][], paths: Vec2[][])
     const measured = measure(d.points[i]!, d.points[i + 1]!);
     if (Math.abs(measured - d.values[i]!) > TOL)
       out.push({ code: 'dimMismatch', ids: [d.id], message: `Dimension ${d.labels[i]} is drawn as ${fmtFtIn(measured)} between its witness points.` });
+    const said = parseDimensionLabel(d.labels[i]!);
+    if (said !== null && Math.abs(said - d.values[i]!) > TOL)
+      out.push({ code: 'labelMismatch', ids: [d.id], message: `Dimension ${d.labels[i]} is read as ${fmtFtIn(d.values[i]!)}, but its label says ${fmtFtIn(said)}.` });
   }
   if (d.overall) {
     const sum = d.values.reduce((s, v) => s + v, 0);
@@ -83,14 +127,79 @@ function checkDimension(d: DimensionString, outlines: Vec2[][], paths: Vec2[][])
   }
   // A radius's centre is a construction point: only the end on the arc must touch the drawing.
   const witnesses = d.axis === 'radius' ? d.points.slice(1) : d.points;
-  const off = witnesses.filter((p) => !outlines.some((o) => distToPolyline(p, o, true) <= TOL) && !paths.some((o) => distToPolyline(p, o, false) <= TOL));
-  if (off.length)
-    out.push({ code: 'dimOffOutline', ids: [d.id], message: `${off.length} witness point(s) of ${d.labels.join(', ')} are not on any element or construction line.` });
+  // One warning per stray point, so a point already off doesn't hide another going off.
+  const first = d.axis === 'radius' ? 1 : 0;
+  witnesses.forEach((p, k) => {
+    if (outlines.some((o) => distToPolyline(p, o, true) <= TOL) || paths.some((o) => distToPolyline(p, o, false) <= TOL)) return;
+    out.push({ code: 'dimOffOutline', ids: [d.id, `${d.id}:${k + first}`], message: `Witness point ${k + first + 1} of ${d.labels.join(', ')} is not on any element or construction line.` });
+  });
   return out;
 }
 
-function checkView(view: View): FaithfulWarning[] {
+const GEOMETRIC = new Set<View['type']>(['section', 'plan', 'elevation']);
+
+/** An id used twice for one kind of thing in a view: two elements, lines or dimensions read as one. */
+function duplicateIds(view: View): FaithfulWarning[] {
   const out: FaithfulWarning[] = [];
+  for (const [kind, items] of [
+    ['elements', view.elements],
+    ['lines', view.annotations],
+    ['dimension strings', view.dimensions],
+    ['bars', view.bars],
+    ['levels', view.levels],
+  ] as const) {
+    const seen = new Set<string>();
+    for (const x of items as readonly { id: string }[]) {
+      if (seen.has(x.id)) out.push({ code: 'duplicateId', ids: [x.id], message: `Two ${kind} in ${view.title ?? view.id} share the id "${x.id}": one may be read twice.` });
+      seen.add(x.id);
+    }
+  }
+  return out;
+}
+
+/** The elevation a level's label states (EL. 203.28), or null. */
+const levelValue = (label: string): number | null => {
+  const m = /(-?\d+(?:\.\d+)?)/.exec(label.replace(/,/g, ''));
+  return m ? Number(m[1]) : null;
+};
+
+/**
+ * In a section or elevation, levels differ in height as their labels do. The offset (label − height)
+ * most levels agree on is taken as right; a level off it by more than the tolerance is reported.
+ */
+function levelMismatches(view: View): FaithfulWarning[] {
+  if (view.type === 'plan') return [];
+  const lv = view.levels.map((l) => ({ l, off: levelValue(l.label) === null ? null : levelValue(l.label)! - l.at[1] })).filter((x): x is { l: (typeof view.levels)[number]; off: number } => x.off !== null);
+  if (lv.length < 2) return [];
+  const agree = (o: number) => lv.filter((x) => Math.abs(x.off - o) <= TOL).length;
+  const best = lv.reduce((a, b) => (agree(b.off) > agree(a.off) ? b : a)).off;
+  if (agree(best) < 2) return [];
+  return lv
+    .filter((x) => Math.abs(x.off - best) > TOL)
+    .map(({ l, off }) => ({ code: 'levelMismatch' as const, ids: [l.id], message: `${l.label} sits ${fmtFtIn(Math.abs(off - best))} ${off > best ? 'below' : 'above'} where the other levels put it.` }));
+}
+
+/** The phase a name states, if it states one: "Existing …", "Proposed …", "Temporary …", "… to be removed". */
+function namedPhases(name: string): Phase[] | null {
+  const n = name.toLowerCase().replace(/new jersey/g, '');
+  if (/\b(remove|removed|removal)\b/.test(n)) return ['remove'];
+  if (/\b(temporary|temp\.)/.test(n)) return ['temporary'];
+  if (/\bexisting\b|\bexist\.|\(e\)/.test(n)) return ['existing', 'remove'];
+  if (/\b(proposed|new)\b|\(n\)/.test(n)) return ['new', 'temporary'];
+  return null;
+}
+
+function phaseVsName(view: View): FaithfulWarning[] {
+  return view.elements.flatMap((el) => {
+    const ok = namedPhases(el.name);
+    return ok && !ok.includes(el.phase) ? [{ code: 'phaseVsName' as const, ids: [el.id], message: `${el.name} is marked ${el.phase}, which its name contradicts.` }] : [];
+  });
+}
+
+function checkView(view: View): FaithfulWarning[] {
+  const out: FaithfulWarning[] = [...duplicateIds(view), ...levelMismatches(view), ...phaseVsName(view)];
+  if (GEOMETRIC.has(view.type) && !view.elements.length && !view.annotations.length && !view.dimensions.length && !view.bars.length && !view.levels.length)
+    out.push({ code: 'emptyView', ids: [view.id], message: `${view.title ?? view.id} (${view.type}) has nothing drawn in it.` });
   const polys = new Map<Element, Vec2[]>();
   for (const el of view.elements) {
     const poly = elementPolygon(el);

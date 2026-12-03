@@ -20,7 +20,9 @@ describe('ST-32 transverse section, first real reply (Accurate, 3 crops)', () =>
   it('parses, and the only warnings are witness points put on dimension lines (the prompt now says not to)', () => {
     const codes = new Set(run().warnings.map((w) => w.code));
     expect([...codes]).toEqual(['dimOffOutline']);
-    expect(run().warnings.length).toBe(25);
+    // one warning per stray witness point: 52 points on 25 dimension strings
+    expect(run().warnings.length).toBe(52);
+    expect(new Set(run().warnings.map((w) => w.ids[0])).size).toBe(25);
   });
 
   it('accepts bars as what "modeled" bar callouts became', () => {

@@ -124,7 +124,8 @@ describe('faithful checks', () => {
     const m = golden();
     m.views[0]!.dimensions[0]!.values[2] = 5 + 2 * EIGHTH;
     const w = checkModel(m);
-    expect(w.map((x) => x.code)).toEqual(['dimMismatch']);
+    // the label still says 5'-0", so it disagrees with the value too
+    expect(w.map((x) => x.code)).toEqual(['dimMismatch', 'labelMismatch']);
     expect(w[0]!.ids).toEqual(['top-chain']);
     expect(w[0]!.message).toContain(`5'-0"`);
   });
@@ -147,6 +148,7 @@ describe('faithful checks', () => {
     const m = golden();
     m.views[0]!.dimensions[1]!.points[3] = [0, -3];
     m.views[0]!.dimensions[1]!.values[2] = 1;
+    m.views[0]!.dimensions[1]!.labels[2] = `1'-0"`;
     expect(codes(m)).toEqual(['dimOffOutline']);
   });
 
@@ -352,7 +354,8 @@ describe('evaluateFaithful', () => {
     (raw.views[0] as { dimensions: { values: number[] }[] }).dimensions[0]!.values[2] = 5.5;
     const r = evaluateFaithful(raw);
     if (!r.ok) throw new Error(r.issues.join());
-    expect(r.warnings.map((w) => w.code).sort()).toEqual(['dimMismatch', 'viewNotPlaced']);
+    // the added plan is empty, and the changed value no longer matches its label
+    expect(r.warnings.map((w) => w.code).sort()).toEqual(['dimMismatch', 'emptyView', 'labelMismatch', 'viewNotPlaced']);
   });
 });
 
@@ -436,7 +439,7 @@ describe('plan checks', () => {
     m.views[0]!.dimensions = [{ id: 'len', axis: 'aligned', points: [[0, 0], [3, 4]], values: [5], labels: [`5'-0"`], conf: 'labeled' }];
     expect(checkModel(m)).toEqual([]);
     m.views[0]!.dimensions[0]!.values = [4.9];
-    expect(codes(m)).toEqual(['dimMismatch']);
+    expect(codes(m)).toEqual(['dimMismatch', 'labelMismatch']);
   });
 
   it('checks a radius from its centre, which need not lie on anything', () => {
@@ -445,7 +448,7 @@ describe('plan checks', () => {
     m.views[0]!.dimensions = [{ id: 'r', axis: 'radius', points: [[0, 0], [0, 10]], values: [10], labels: [`R 10'-0"`], conf: 'labeled' }];
     expect(checkModel(m)).toEqual([]);
     m.views[0]!.dimensions[0]!.values = [10.5];
-    expect(codes(m)).toEqual(['dimMismatch']);
+    expect(codes(m)).toEqual(['dimMismatch', 'labelMismatch']);
   });
 
   it('finds witness points on a band edge', () => {
