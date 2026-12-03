@@ -1,0 +1,430 @@
+{
+ "title": "Round column, Section B-B (BD-PR9)",
+ "views": [
+  {
+   "id": "bb",
+   "type": "section",
+   "image": 1,
+   "title": "SECTION B-B",
+   "elements": [
+    {
+     "id": "col",
+     "name": "Round column",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -2.0,
+        0.0
+       ],
+       "arcMid": [
+        -1.414214,
+        1.414214
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0.0,
+        2.0
+       ],
+       "arcMid": [
+        1.414214,
+        1.414214
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.0,
+        0.0
+       ],
+       "arcMid": [
+        1.414214,
+        -1.414214
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0.0,
+        -2.0
+       ],
+       "arcMid": [
+        -1.414214,
+        -1.414214
+       ],
+       "conf": "scaled"
+      }
+     ]
+    }
+   ],
+   "bars": [
+    {
+     "id": "spiral",
+     "points": [
+      [
+       1.8125,
+       0.0
+      ],
+      [
+       1.784964,
+       0.314737
+      ],
+      [
+       1.703193,
+       0.619912
+      ],
+      [
+       1.569671,
+       0.90625
+      ],
+      [
+       1.388456,
+       1.165053
+      ],
+      [
+       1.165053,
+       1.388456
+      ],
+      [
+       0.90625,
+       1.569671
+      ],
+      [
+       0.619912,
+       1.703193
+      ],
+      [
+       0.314737,
+       1.784964
+      ],
+      [
+       0.0,
+       1.8125
+      ],
+      [
+       -0.314737,
+       1.784964
+      ],
+      [
+       -0.619912,
+       1.703193
+      ],
+      [
+       -0.90625,
+       1.569671
+      ],
+      [
+       -1.165053,
+       1.388456
+      ],
+      [
+       -1.388456,
+       1.165053
+      ],
+      [
+       -1.569671,
+       0.90625
+      ],
+      [
+       -1.703193,
+       0.619912
+      ],
+      [
+       -1.784964,
+       0.314737
+      ],
+      [
+       -1.8125,
+       0.0
+      ],
+      [
+       -1.784964,
+       -0.314737
+      ],
+      [
+       -1.703193,
+       -0.619912
+      ],
+      [
+       -1.569671,
+       -0.90625
+      ],
+      [
+       -1.388456,
+       -1.165053
+      ],
+      [
+       -1.165053,
+       -1.388456
+      ],
+      [
+       -0.90625,
+       -1.569671
+      ],
+      [
+       -0.619912,
+       -1.703193
+      ],
+      [
+       -0.314737,
+       -1.784964
+      ],
+      [
+       -0.0,
+       -1.8125
+      ],
+      [
+       0.314737,
+       -1.784964
+      ],
+      [
+       0.619912,
+       -1.703193
+      ],
+      [
+       0.90625,
+       -1.569671
+      ],
+      [
+       1.165053,
+       -1.388456
+      ],
+      [
+       1.388456,
+       -1.165053
+      ],
+      [
+       1.569671,
+       -0.90625
+      ],
+      [
+       1.703193,
+       -0.619912
+      ],
+      [
+       1.784964,
+       -0.314737
+      ],
+      [
+       1.8125,
+       -0.0
+      ]
+     ],
+     "label": "INDICATE SPIRAL BAR"
+    },
+    {
+     "id": "long",
+     "points": [
+      [
+       0.0,
+       1.75
+      ],
+      [
+       0.54078,
+       1.664349
+      ],
+      [
+       1.028624,
+       1.41578
+      ],
+      [
+       1.41578,
+       1.028624
+      ],
+      [
+       1.664349,
+       0.54078
+      ],
+      [
+       1.75,
+       0.0
+      ],
+      [
+       1.664349,
+       -0.54078
+      ],
+      [
+       1.41578,
+       -1.028624
+      ],
+      [
+       1.028624,
+       -1.41578
+      ],
+      [
+       0.54078,
+       -1.664349
+      ],
+      [
+       0.0,
+       -1.75
+      ],
+      [
+       -0.54078,
+       -1.664349
+      ],
+      [
+       -1.028624,
+       -1.41578
+      ],
+      [
+       -1.41578,
+       -1.028624
+      ],
+      [
+       -1.664349,
+       -0.54078
+      ],
+      [
+       -1.75,
+       -0.0
+      ],
+      [
+       -1.664349,
+       0.54078
+      ],
+      [
+       -1.41578,
+       1.028624
+      ],
+      [
+       -1.028624,
+       1.41578
+      ],
+      [
+       -0.54078,
+       1.664349
+      ]
+     ],
+     "endOn": true,
+     "label": "INDICATE BARS @ 8\" MAX. SPACING",
+     "spacing": {
+      "value": 0.666667,
+      "label": "8\" MAX. SPACING"
+     }
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-dia",
+     "text": "Column diameter is a placeholder (INDICATE DIAMETER SIZE OF COLUMN): drawn at a scaled 4'-0\".",
+     "at": [
+      -2.3,
+      2.0
+     ]
+    },
+    {
+     "id": "f-spiral",
+     "text": "Spiral bar size and pitch are placeholders (INDICATE SPIRAL BAR); placed at the 2\" cover of the sheet notes.",
+     "at": [
+      2.3,
+      2.0
+     ]
+    },
+    {
+     "id": "f-long",
+     "text": "Longitudinal bars: size and number are placeholders; 20 are drawn, at 8\" maximum spacing round the cage.",
+     "at": [
+      2.3,
+      -2.0
+     ]
+    },
+    {
+     "id": "f-illus",
+     "text": "Bar placement is illustrative only (designer note): the bar count and positions are not a design.",
+     "at": [
+      0,
+      -2.4
+     ]
+    },
+    {
+     "id": "f-table",
+     "text": "Concrete table: the quantity and item number for placement 3 are blank, for the designer to fill in.",
+     "at": [
+      0,
+      0.4
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "INDICATE DIAMETER SIZE OF COLUMN",
+     "status": "flagged",
+     "ids": [
+      "col",
+      "f-dia"
+     ]
+    },
+    {
+     "text": "INDICATE SPIRAL BAR",
+     "status": "flagged",
+     "ids": [
+      "spiral",
+      "f-spiral"
+     ]
+    },
+    {
+     "text": "INDICATE BARS @ 8\" MAX. SPACING",
+     "status": "flagged",
+     "ids": [
+      "long",
+      "f-long"
+     ]
+    },
+    {
+     "text": "3",
+     "status": "modeled",
+     "ids": [
+      "col"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "notes",
+   "type": "notes",
+   "image": 2,
+   "title": "Notes, designer notes and concrete table (BD-PR9)",
+   "callouts": [
+    {
+     "text": "COVER FOR STEEL REINFORCEMENT IN FOOTING SHALL BE 3\" UNLESS OTHERWISE NOTED. ALL OTHER COVER SHALL BE 2\" UNLESS OTHERWISE NOTED.",
+     "status": "labeled",
+     "ids": [
+      "spiral"
+     ]
+    },
+    {
+     "text": "BAR PLACEMENT SHOWN IS FOR ILLUSTRATIVE PURPOSES ONLY AND DOES NOT REPRESENT AN ACTUAL PROJECT.",
+     "status": "flagged",
+     "ids": [
+      "f-illus"
+     ]
+    },
+    {
+     "text": "MAXIMUM BAR SPACING IS 1'-0\", UNLESS OTHERWISE NOTED.",
+     "status": "labeled",
+     "ids": [
+      "long"
+     ]
+    },
+    {
+     "text": "CONCRETE TABLE: PLACEMENT 3, QUANTITY (CY), ITEM NO.",
+     "status": "flagged",
+     "ids": [
+      "f-table"
+     ]
+    },
+    {
+     "text": "NO. INDICATES CONCRETE PLACEMENT NUMBER",
+     "status": "labeled",
+     "ids": [
+      "col"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,481 @@
+{
+ "title": "Reinforced girder haunch detail and haunch table (BD-SS8)",
+ "views": [
+  {
+   "id": "haunch",
+   "type": "section",
+   "image": 1,
+   "title": "REINFORCED GIRDER HAUNCH DETAIL",
+   "elements": [
+    {
+     "id": "slab",
+     "name": "Concrete deck slab",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -1.666667,
+        0.279833
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        0.3515
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.5,
+        0.416
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.5,
+        0.502
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.5,
+        1.026167
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -1.666667,
+        0.804
+       ],
+       "conf": "scaled"
+      }
+     ],
+     "continues": "both"
+    },
+    {
+     "id": "haunch",
+     "name": "Haunch",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.5,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.5,
+        0.416
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        0.3515
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "flange",
+     "name": "Girder top flange",
+     "material": "steel",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0,
+        -0.116667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.5,
+        -0.116667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.5,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        0
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "web",
+     "name": "Girder web",
+     "material": "steel",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0.723958,
+        -0.75
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.776042,
+        -0.75
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.776042,
+        -0.116667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.723958,
+        -0.116667
+       ],
+       "conf": "labeled"
+      }
+     ],
+     "continues": "start"
+    }
+   ],
+   "bars": [
+    {
+     "id": "hb",
+     "points": [
+      [
+       -0.583333,
+       0.5625
+      ],
+      [
+       0.166667,
+       0.5625
+      ],
+      [
+       0.166667,
+       0.166667
+      ],
+      [
+       1.333333,
+       0.166667
+      ],
+      [
+       1.333333,
+       0.5625
+      ],
+      [
+       2.083333,
+       0.5625
+      ]
+     ],
+     "label": "#4(E) BARS @ 1'-6\"",
+     "size": 4,
+     "spacing": {
+      "value": 1.5,
+      "label": "1'-6\""
+     }
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "top-cov",
+     "axis": "v",
+     "points": [
+      [
+       -0.5,
+       0.5625
+      ],
+      [
+       -0.5,
+       0.854167
+      ]
+     ],
+     "values": [
+      0.291667
+     ],
+     "labels": [
+      "3½\" (MIN.) COV."
+     ],
+     "conf": "labeled",
+     "line": -1.0
+    },
+    {
+     "id": "leg",
+     "axis": "u",
+     "points": [
+      [
+       -0.583333,
+       0.5625
+      ],
+      [
+       0.166667,
+       0.5625
+      ]
+     ],
+     "values": [
+      0.75
+     ],
+     "labels": [
+      "9\" (TYP.)"
+     ],
+     "conf": "labeled",
+     "line": 0.7018333333333334
+    },
+    {
+     "id": "a",
+     "axis": "v",
+     "points": [
+      [
+       0.166667,
+       0.166667
+      ],
+      [
+       0.166667,
+       0.5625
+      ]
+     ],
+     "values": [
+      0.395833
+     ],
+     "labels": [
+      "A"
+     ],
+     "conf": "scaled",
+     "line": 0.5
+    },
+    {
+     "id": "bot-cov",
+     "axis": "v",
+     "points": [
+      [
+       2.0,
+       0.4375
+      ],
+      [
+       2.0,
+       0.5625
+      ]
+     ],
+     "values": [
+      0.125
+     ],
+     "labels": [
+      "1½\" (MIN.) COV."
+     ],
+     "conf": "labeled",
+     "line": 2.4166666666666665
+    },
+    {
+     "id": "flange-cov",
+     "axis": "v",
+     "points": [
+      [
+       1.25,
+       0
+      ],
+      [
+       1.25,
+       0.166667
+      ]
+     ],
+     "values": [
+      0.166667
+     ],
+     "labels": [
+      "2\" COV."
+     ],
+     "conf": "labeled",
+     "line": 1.8333333333333333
+    },
+    {
+     "id": "edge-cov",
+     "axis": "u",
+     "points": [
+      [
+       0,
+       0.25
+      ],
+      [
+       0.166667,
+       0.25
+      ]
+     ],
+     "values": [
+      0.166667
+     ],
+     "labels": [
+      "2\" COV."
+     ],
+     "conf": "labeled",
+     "line": -0.5
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-a",
+     "text": "\"A\" is the designer's: set so the same bar serves where the haunch depth varies (designer note). Drawn at a scaled 4¾\".",
+     "at": [
+      0.75,
+      0.333333
+     ]
+    },
+    {
+     "id": "f-use",
+     "text": "Used only where the concrete part of the haunch is deeper than 4\" (designer note).",
+     "at": [
+      0.75,
+      -0.416667
+     ]
+    },
+    {
+     "id": "f-table",
+     "text": "Haunch table: every cell is blank (begin abutment, 0.1 L1 to 0.9 L1, pier, 0.1 L2 ...): the contractor completes it before setting the deck formwork. No haunch depth (E) is read from it.",
+     "at": [
+      0.75,
+      0.083333
+     ]
+    },
+    {
+     "id": "f-slope",
+     "text": "The slab's cross slope and thickness are not stated here: scaled (thickness set so the 3½\" (MIN.) cover holds where it is dimensioned).",
+     "at": [
+      -1.166667,
+      1.166667
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "text": "3½\" (MIN.) COV.",
+     "status": "labeled",
+     "ids": [
+      "top-cov"
+     ]
+    },
+    {
+     "text": "9\" (TYP.)",
+     "status": "labeled",
+     "ids": [
+      "leg"
+     ]
+    },
+    {
+     "text": "A",
+     "status": "flagged",
+     "ids": [
+      "a",
+      "f-a"
+     ]
+    },
+    {
+     "text": "#4(E) BARS @ 1'-6\"",
+     "status": "labeled",
+     "ids": [
+      "hb"
+     ]
+    },
+    {
+     "text": "1½\" (MIN.) COV.",
+     "status": "labeled",
+     "ids": [
+      "bot-cov"
+     ]
+    },
+    {
+     "text": "2\" COV.",
+     "status": "labeled",
+     "ids": [
+      "flange-cov"
+     ]
+    },
+    {
+     "text": "2\" COV.",
+     "status": "labeled",
+     "ids": [
+      "edge-cov"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "table",
+   "type": "notes",
+   "image": 2,
+   "title": "HAUNCH TABLE",
+   "callouts": [
+    {
+     "text": "A REQ'D BOTTOM OF SLAB ELEVATION",
+     "status": "flagged",
+     "ids": [
+      "f-table"
+     ]
+    },
+    {
+     "text": "B TOP OF STEEL EL. (FIELD MEASURE)",
+     "status": "flagged",
+     "ids": [
+      "f-table"
+     ]
+    },
+    {
+     "text": "C = A - B",
+     "status": "flagged",
+     "ids": [
+      "f-table"
+     ]
+    },
+    {
+     "text": "D CONCRETE + S.D.L. DEFLECTION",
+     "status": "flagged",
+     "ids": [
+      "f-table"
+     ]
+    },
+    {
+     "text": "E DEPTH OF HAUNCH REQ'D = C + D (ft.)",
+     "status": "flagged",
+     "ids": [
+      "haunch",
+      "f-table"
+     ]
+    },
+    {
+     "text": "NOTE: THE CONTRACTOR SHALL PROVIDE THE ENGINEER WITH THE COMPLETED HAUNCH TABLE PRIOR TO SETTING THE BOTTOM FORMWORK OF THE DECK.",
+     "status": "flagged",
+     "ids": [
+      "f-table"
+     ]
+    }
+   ]
+  }
+ ]
+}

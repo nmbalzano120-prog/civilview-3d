@@ -1,0 +1,595 @@
+{
+ "title": "Precast single-slope concrete half section barrier (606-13)",
+ "views": [
+  {
+   "id": "sec",
+   "type": "section",
+   "image": 1,
+   "title": "SECTION SHOWING PRECAST SINGLE-SLOPE CONCRETE HALF SECTION BARRIER (SHOWN AT EXPANSION JOINT)",
+   "elements": [
+    {
+     "id": "barrier",
+     "name": "Precast single-slope concrete half section barrier",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0,
+        -0.75
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        1.333333,
+        -0.75
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        1.333333,
+        3.416667
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        1.25,
+        3.5
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0.75,
+        3.5
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0.650794,
+        3.416667
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0,
+        0
+       ],
+       "conf": "derived"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "fg-l",
+     "kind": "groundLine",
+     "label": "FINISHED GRADE",
+     "path": [
+      {
+       "at": [
+        -1.5,
+        0
+       ]
+      },
+      {
+       "at": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fg-r",
+     "kind": "groundLine",
+     "label": "FINISHED GRADE",
+     "path": [
+      {
+       "at": [
+        1.333333,
+        0
+       ]
+      },
+      {
+       "at": [
+        2.833333,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "corners",
+     "kind": "edge",
+     "label": "Faces carried to the corners (the 1\" chamfers taken off)",
+     "path": [
+      {
+       "at": [
+        0.650794,
+        3.416667
+       ]
+      },
+      {
+       "at": [
+        0.666667,
+        3.5
+       ]
+      },
+      {
+       "at": [
+        1.333333,
+        3.5
+       ]
+      },
+      {
+       "at": [
+        1.333333,
+        3.416667
+       ]
+      }
+     ]
+    }
+   ],
+   "bars": [
+    {
+     "id": "st",
+     "points": [
+      [
+       0.166667,
+       -0.5
+      ],
+      [
+       0.166667,
+       -0.015732
+      ],
+      [
+       0.804584,
+       3.333333
+      ],
+      [
+       1.137917,
+       3.333333
+      ],
+      [
+       1.137917,
+       2.5
+      ]
+     ],
+     "mark": "4SM1H",
+     "size": 4,
+     "decoded": "#4 stirrup, 10 per unit, 5'-6\" (A 10\", B 3'-10\", C 1½\", D 4\"): 4 at each end of the unit, 2 dividing the rest into 3 equal parts"
+    },
+    {
+     "id": "sm1-top",
+     "points": [
+      [
+       0.816667,
+       3.166667
+      ],
+      [
+       1.1375,
+       3.166667
+      ]
+     ],
+     "endOn": true,
+     "mark": "5SM1",
+     "size": 5,
+     "decoded": "#5 stringer, 3 per unit (2 in top, 1 in bottom), L-4\" long, L = nominal length of section in inches"
+    },
+    {
+     "id": "sm1-bot",
+     "points": [
+      [
+       0.195833,
+       -0.5
+      ]
+     ],
+     "mark": "5SM1",
+     "size": 5,
+     "decoded": "#5 stringer, 3 per unit (2 in top, 1 in bottom), L-4\" long, L = nominal length of section in inches"
+    },
+    {
+     "id": "sm2",
+     "points": [
+      [
+       0.729167,
+       2.75
+      ],
+      [
+       0.6225,
+       2.25
+      ]
+     ],
+     "endOn": true,
+     "mark": "4SM2",
+     "size": 4,
+     "decoded": "#4 straight, 4 per unit, 2'-6\": 2 at each end of the unit"
+    },
+    {
+     "id": "s4",
+     "points": [
+      [
+       1.1375,
+       3.166667
+      ],
+      [
+       1.1375,
+       1.833333
+      ]
+     ],
+     "mark": "6S4",
+     "size": 6,
+     "decoded": "#6 stirrup, 2 per unit, 5'-4\": 1 on each side of the expansion joint"
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "top",
+     "axis": "u",
+     "points": [
+      [
+       0.666667,
+       3.5
+      ],
+      [
+       1.333333,
+       3.5
+      ]
+     ],
+     "values": [
+      0.666667
+     ],
+     "labels": [
+      "8\""
+     ],
+     "conf": "labeled",
+     "line": 4.0
+    },
+    {
+     "id": "base",
+     "axis": "u",
+     "points": [
+      [
+       0,
+       -0.75
+      ],
+      [
+       1.333333,
+       -0.75
+      ]
+     ],
+     "values": [
+      1.333333
+     ],
+     "labels": [
+      "1'-4\""
+     ],
+     "conf": "labeled",
+     "line": -1.25
+    },
+    {
+     "id": "h",
+     "axis": "v",
+     "points": [
+      [
+       1.333333,
+       0
+      ],
+      [
+       1.333333,
+       3.5
+      ]
+     ],
+     "values": [
+      3.5
+     ],
+     "labels": [
+      "3'-6\""
+     ],
+     "conf": "labeled",
+     "line": 2.3333333333333335
+    },
+    {
+     "id": "emb",
+     "axis": "v",
+     "points": [
+      [
+       1.333333,
+       -0.75
+      ],
+      [
+       1.333333,
+       0
+      ]
+     ],
+     "values": [
+      0.75
+     ],
+     "labels": [
+      "9\""
+     ],
+     "conf": "labeled",
+     "line": 2.3333333333333335
+    },
+    {
+     "id": "rows",
+     "axis": "v",
+     "points": [
+      [
+       1.333333,
+       3.5
+      ],
+      [
+       1.333333,
+       3.166667
+      ],
+      [
+       1.333333,
+       2.75
+      ],
+      [
+       1.333333,
+       2.25
+      ]
+     ],
+     "values": [
+      0.333333,
+      0.416667,
+      0.5
+     ],
+     "labels": [
+      "4\"",
+      "5\"",
+      "6\""
+     ],
+     "conf": "labeled",
+     "line": 1.75
+    },
+    {
+     "id": "bot",
+     "axis": "v",
+     "points": [
+      [
+       0.166667,
+       -0.75
+      ],
+      [
+       0.166667,
+       -0.5
+      ]
+     ],
+     "values": [
+      0.25
+     ],
+     "labels": [
+      "3\""
+     ],
+     "conf": "labeled",
+     "line": -0.3333333333333333
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-chamfer",
+     "text": "Top corners: 1\" x 1\" chamfers from the Typical Chamfer Detail (all barriers) on 606-13, not on this crop.",
+     "at": [
+      1.0,
+      3.666667
+     ]
+    },
+    {
+     "id": "f-L",
+     "text": "5SM1 is L-4\" long, L = the nominal length of the precast section in inches (20', or 10' to 24' to fit): the length is the designer's or contractor's, so the section is drawn as a typical slice.",
+     "at": [
+      0.916667,
+      3.0
+     ]
+    },
+    {
+     "id": "f-6s4",
+     "text": "6S4 is drawn dashed: it is only at the ends of a unit, one each side of the expansion joint (bar list).",
+     "at": [
+      1.25,
+      2.0
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-chamfer",
+     "text": "Typical chamfer detail (all barriers)",
+     "target": "Typical chamfer detail on 606-13",
+     "flag": "f-chamfer"
+    }
+   ],
+   "callouts": [
+    {
+     "text": "8\"",
+     "status": "labeled",
+     "ids": [
+      "top"
+     ]
+    },
+    {
+     "text": "1'-4\"",
+     "status": "labeled",
+     "ids": [
+      "base"
+     ]
+    },
+    {
+     "text": "3'-6\"",
+     "status": "labeled",
+     "ids": [
+      "h"
+     ]
+    },
+    {
+     "text": "9\"",
+     "status": "labeled",
+     "ids": [
+      "emb"
+     ]
+    },
+    {
+     "text": "4\"",
+     "status": "labeled",
+     "ids": [
+      "rows"
+     ]
+    },
+    {
+     "text": "5\"",
+     "status": "labeled",
+     "ids": [
+      "rows"
+     ]
+    },
+    {
+     "text": "6\"",
+     "status": "labeled",
+     "ids": [
+      "rows"
+     ]
+    },
+    {
+     "text": "3\"",
+     "status": "labeled",
+     "ids": [
+      "bot"
+     ]
+    },
+    {
+     "text": "4",
+     "status": "labeled",
+     "ids": [
+      "barrier"
+     ]
+    },
+    {
+     "text": "21",
+     "status": "labeled",
+     "ids": [
+      "barrier"
+     ]
+    },
+    {
+     "text": "5SM1",
+     "status": "labeled",
+     "ids": [
+      "sm1-top"
+     ]
+    },
+    {
+     "text": "5SM1",
+     "status": "labeled",
+     "ids": [
+      "sm1-bot"
+     ]
+    },
+    {
+     "text": "4SM2",
+     "status": "labeled",
+     "ids": [
+      "sm2"
+     ]
+    },
+    {
+     "text": "4SM1H",
+     "status": "labeled",
+     "ids": [
+      "st"
+     ]
+    },
+    {
+     "text": "6S4",
+     "status": "labeled",
+     "ids": [
+      "s4",
+      "f-6s4"
+     ]
+    },
+    {
+     "text": "2\" COVER (TYP.)",
+     "status": "labeled",
+     "ids": [
+      "st"
+     ]
+    },
+    {
+     "text": "BEND LOWER 6\" OF BAR TO LIE PARALLEL TO SURFACE (SEE NOTE 5)",
+     "status": "labeled",
+     "ids": [
+      "st"
+     ]
+    },
+    {
+     "text": "FINISHED GRADE",
+     "status": "labeled",
+     "ids": [
+      "fg-l",
+      "fg-r"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bars",
+   "type": "barList",
+   "image": 2,
+   "title": "Bar list, precast barrier (606-13)",
+   "callouts": [
+    {
+     "text": "4SM1H #4 10 5'-6\" STIRRUP 10\" 3'-10\" 1½\" 4\" 4 AT EACH END OF BARRIER UNIT 2 STIRRUPS TO APPROXIMATELY DIVIDE REMAINING SPACE INTO 3 EQUAL PARTS",
+     "status": "labeled",
+     "ids": [
+      "st"
+     ]
+    },
+    {
+     "text": "5SM1 #5 3 L-4\" STRINGER LONGITUDINAL - 1 IN BOTTOM, 2 IN TOP",
+     "status": "flagged",
+     "ids": [
+      "sm1-top",
+      "sm1-bot",
+      "f-L"
+     ]
+    },
+    {
+     "text": "4SM2 #4 4 2'-6\" STRAIGHT 2 AT EACH END OF THE BARRIER UNIT",
+     "status": "labeled",
+     "ids": [
+      "sm2"
+     ]
+    },
+    {
+     "text": "6S4 #6 2 5'-4\" STIRRUP 1 ON EACH SIDE OF EXPANSION JOINT",
+     "status": "labeled",
+     "ids": [
+      "s4"
+     ]
+    },
+    {
+     "text": "L = NOMINAL LENGTH OF SECTION IN INCHES",
+     "status": "flagged",
+     "ids": [
+      "f-L"
+     ]
+    },
+    {
+     "text": "NOTE: THE NOMINAL LENGTH OF PRECAST SECTIONS IS 20' BUT MAY BE MODIFIED TO A MINIMUM OF 10' AND A MAXIMUM OF 24' TO FIT CONDITIONS.",
+     "status": "flagged",
+     "ids": [
+      "f-L"
+     ]
+    }
+   ]
+  }
+ ]
+}

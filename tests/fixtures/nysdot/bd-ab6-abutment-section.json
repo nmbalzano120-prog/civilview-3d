@@ -1,0 +1,1606 @@
+{
+ "title": "Abutment section, pile foundation (BD-AB6)",
+ "views": [
+  {
+   "id": "sec",
+   "type": "section",
+   "image": 1,
+   "title": "ABUTMENT SECTION",
+   "elements": [
+    {
+     "id": "ftg",
+     "name": "Footing",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -3.87,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        7.93,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        7.93,
+        2.61
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.32,
+        2.61
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.32,
+        2.9
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.09,
+        2.9
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.09,
+        2.61
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -3.87,
+        2.61
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "stem",
+     "name": "Stem",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0,
+        2.61
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.09,
+        2.61
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.09,
+        2.9
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.32,
+        2.9
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.32,
+        2.61
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.5,
+        2.61
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.5,
+        10.37
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.5,
+        10.45
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0,
+        10.45
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "bw",
+     "name": "Backwall",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0,
+        10.45
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.5,
+        10.45
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.5,
+        17.2
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0.5,
+        17.2
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0.5,
+        16.2
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        16.2
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "pile-l",
+     "name": "Pile",
+     "material": "pile (see pile details)",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -2.88,
+        -1.8
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -1.88,
+        -1.8
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -1.88,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -2.88,
+        0
+       ],
+       "conf": "scaled"
+      }
+     ],
+     "continues": "start"
+    },
+    {
+     "id": "pile-r",
+     "name": "Battered pile",
+     "material": "pile (see pile details)",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        5.966344,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        6.966344,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        7.256667,
+        -1.8
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        6.256667,
+        -1.8
+       ],
+       "conf": "scaled"
+      }
+     ],
+     "continues": "start"
+    }
+   ],
+   "annotations": [
+    {
+     "id": "pile-l-top",
+     "kind": "other",
+     "label": "Pile embedded in the footing (hidden)",
+     "path": [
+      {
+       "at": [
+        -2.88,
+        0
+       ]
+      },
+      {
+       "at": [
+        -2.88,
+        0.473333
+       ]
+      },
+      {
+       "at": [
+        -1.88,
+        0.473333
+       ]
+      },
+      {
+       "at": [
+        -1.88,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pile-r-top",
+     "kind": "other",
+     "label": "Pile embedded in the footing (hidden)",
+     "path": [
+      {
+       "at": [
+        5.966344,
+        0
+       ]
+      },
+      {
+       "at": [
+        5.89,
+        0.473333
+       ]
+      },
+      {
+       "at": [
+        6.89,
+        0.473333
+       ]
+      },
+      {
+       "at": [
+        6.966344,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cl-pl",
+     "kind": "centerline",
+     "label": "℄ pile",
+     "path": [
+      {
+       "at": [
+        -2.38,
+        -2
+       ]
+      },
+      {
+       "at": [
+        -2.38,
+        0.473333
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cl-pr",
+     "kind": "centerline",
+     "label": "℄ pile",
+     "path": [
+      {
+       "at": [
+        6.39,
+        0.473333
+       ]
+      },
+      {
+       "at": [
+        6.788925,
+        -2
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cl-brg",
+     "kind": "centerline",
+     "label": "℄ OF BRGS.",
+     "path": [
+      {
+       "at": [
+        2.47,
+        9.5
+       ]
+      },
+      {
+       "at": [
+        2.47,
+        13.5
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cj",
+     "kind": "constructionJoint",
+     "label": "Construction joint",
+     "path": [
+      {
+       "at": [
+        0,
+        10.45
+       ]
+      },
+      {
+       "at": [
+        1.5,
+        10.45
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ws",
+     "kind": "waterstop",
+     "label": "TYPE \"D\" WATERSTOP",
+     "path": [
+      {
+       "at": [
+        0.05,
+        10.3
+       ]
+      },
+      {
+       "at": [
+        0.05,
+        10.6
+       ]
+      }
+     ]
+    },
+    {
+     "id": "weep",
+     "kind": "other",
+     "label": "6\" dia. weephole @ 4% slope",
+     "path": [
+      {
+       "at": [
+        0,
+        6.28
+       ]
+      },
+      {
+       "at": [
+        3.5,
+        6.14
+       ]
+      }
+     ]
+    }
+   ],
+   "bars": [
+    {
+     "id": "ftg-top",
+     "points": [
+      [
+       -3.57,
+       2.37
+      ],
+      [
+       7.63,
+       2.37
+      ]
+     ],
+     "label": "INDICATE BAR"
+    },
+    {
+     "id": "ftg-bot",
+     "points": [
+      [
+       -3.57,
+       0.64
+      ],
+      [
+       7.63,
+       0.64
+      ]
+     ],
+     "label": "INDICATE BAR"
+    },
+    {
+     "id": "ftg-top-x",
+     "points": [
+      [
+       -3.6,
+       2.28
+      ],
+      [
+       -2.36,
+       2.28
+      ],
+      [
+       -1.12,
+       2.28
+      ],
+      [
+       0.16,
+       2.28
+      ],
+      [
+       1.23,
+       2.28
+      ],
+      [
+       2.23,
+       2.28
+      ],
+      [
+       3.29,
+       2.28
+      ],
+      [
+       4.65,
+       2.28
+      ],
+      [
+       6.12,
+       2.28
+      ],
+      [
+       7.59,
+       2.28
+      ]
+     ],
+     "endOn": true,
+     "label": "#5 BARS @ 1'-6\" MAX. SPACING (TOP)",
+     "size": 5,
+     "spacing": {
+      "value": 1.5,
+      "label": "1'-6\" MAX. SPACING"
+     }
+    },
+    {
+     "id": "ftg-bot-x",
+     "points": [
+      [
+       -3.6,
+       0.73
+      ],
+      [
+       -2.36,
+       0.73
+      ],
+      [
+       -1.12,
+       0.73
+      ],
+      [
+       1.23,
+       0.73
+      ],
+      [
+       2.23,
+       0.73
+      ],
+      [
+       4.65,
+       0.73
+      ],
+      [
+       6.12,
+       0.73
+      ],
+      [
+       7.59,
+       0.73
+      ]
+     ],
+     "endOn": true,
+     "label": "#5 BARS @ 1'-0\" MAX. SPACING (BOT.) *",
+     "size": 5,
+     "spacing": {
+      "value": 1.0,
+      "label": "1'-0\" MAX. SPACING"
+     }
+    },
+    {
+     "id": "dowel-b",
+     "points": [
+      [
+       0.11,
+       4.75
+      ],
+      [
+       0.11,
+       0.64
+      ],
+      [
+       0.96,
+       0.64
+      ]
+     ],
+     "label": "INDICATE BAR"
+    },
+    {
+     "id": "dowel-f",
+     "points": [
+      [
+       3.33,
+       4.6
+      ],
+      [
+       3.33,
+       0.64
+      ],
+      [
+       2.33,
+       0.64
+      ]
+     ],
+     "label": "INDICATE BAR"
+    },
+    {
+     "id": "stem-b",
+     "points": [
+      [
+       0.11,
+       3.6
+      ],
+      [
+       0.11,
+       10.3
+      ]
+     ],
+     "label": "INDICATE BAR"
+    },
+    {
+     "id": "stem-f",
+     "points": [
+      [
+       3.33,
+       3.6
+      ],
+      [
+       3.33,
+       9.17
+      ]
+     ],
+     "label": "INDICATE BAR"
+    },
+    {
+     "id": "stem-b-x",
+     "points": [
+      [
+       0.21,
+       2.87
+      ],
+      [
+       0.21,
+       4.35
+      ],
+      [
+       0.21,
+       5.8
+      ],
+      [
+       0.21,
+       7.27
+      ],
+      [
+       0.21,
+       8.73
+      ]
+     ],
+     "endOn": true,
+     "label": "#5 BARS @ 1'-6\" MAX. SPACING",
+     "size": 5,
+     "spacing": {
+      "value": 1.5,
+      "label": "1'-6\" MAX. SPACING"
+     }
+    },
+    {
+     "id": "stem-f-x",
+     "points": [
+      [
+       3.25,
+       9.0
+      ],
+      [
+       3.25,
+       8.1
+      ],
+      [
+       3.25,
+       7.2
+      ],
+      [
+       3.25,
+       6.3
+      ],
+      [
+       3.25,
+       5.4
+      ],
+      [
+       3.25,
+       4.5
+      ],
+      [
+       3.25,
+       3.6
+      ]
+     ],
+     "endOn": true,
+     "label": "INDICATE BARS @ 1'-0\" MAX. SPACING",
+     "spacing": {
+      "value": 1.0,
+      "label": "1'-0\" MAX. SPACING"
+     }
+    },
+    {
+     "id": "seat",
+     "points": [
+      [
+       0.23,
+       10.17
+      ],
+      [
+       3.29,
+       10.17
+      ],
+      [
+       3.29,
+       9.17
+      ]
+     ],
+     "label": "INDICATE BAR"
+    },
+    {
+     "id": "seat-x",
+     "points": [
+      [
+       1.49,
+       10.23
+      ],
+      [
+       1.91,
+       10.23
+      ],
+      [
+       2.31,
+       10.23
+      ],
+      [
+       2.72,
+       10.23
+      ],
+      [
+       3.15,
+       10.23
+      ]
+     ],
+     "endOn": true,
+     "label": "#8 BARS @ 6\" MAX. SPACING FOR STEEL GIRDERS AND 8\" MAX. SPACING FOR PRESTRESSED BEAMS AND SLAB UNITS",
+     "size": 8
+    },
+    {
+     "id": "bw-b",
+     "points": [
+      [
+       0.17,
+       8.37
+      ],
+      [
+       0.17,
+       16.0
+      ]
+     ],
+     "label": "INDICATE BARS"
+    },
+    {
+     "id": "bw-f",
+     "points": [
+      [
+       1.29,
+       8.37
+      ],
+      [
+       1.29,
+       16.95
+      ]
+     ],
+     "label": "INDICATE BARS"
+    },
+    {
+     "id": "bw-b-x",
+     "points": [
+      [
+       0.27,
+       10.71
+      ],
+      [
+       0.27,
+       12.17
+      ],
+      [
+       0.27,
+       13.67
+      ],
+      [
+       0.27,
+       15.17
+      ]
+     ],
+     "endOn": true,
+     "label": "#5 BARS @ 1'-6\" MAX. SPACING",
+     "size": 5,
+     "spacing": {
+      "value": 1.5,
+      "label": "1'-6\" MAX. SPACING"
+     }
+    },
+    {
+     "id": "bw-f-x",
+     "points": [
+      [
+       1.19,
+       10.71
+      ],
+      [
+       1.19,
+       12.17
+      ],
+      [
+       1.19,
+       13.67
+      ],
+      [
+       1.19,
+       15.17
+      ],
+      [
+       1.19,
+       16.57
+      ]
+     ],
+     "endOn": true,
+     "label": "INDICATE BARS @ 1'-6\" MAX. SPACING",
+     "spacing": {
+      "value": 1.5,
+      "label": "1'-6\" MAX. SPACING"
+     }
+    }
+   ],
+   "levels": [
+    {
+     "id": "el-top",
+     "at": [
+      0.5,
+      17.2
+     ],
+     "label": "EL. VARIES"
+    },
+    {
+     "id": "el-seat",
+     "at": [
+      0,
+      10.45
+     ],
+     "label": "EL."
+    },
+    {
+     "id": "el-ftg",
+     "at": [
+      -3.87,
+      2.61
+     ],
+     "label": "EL."
+    },
+    {
+     "id": "el-bot",
+     "at": [
+      -3.87,
+      0
+     ],
+     "label": "EL."
+    },
+    {
+     "id": "el-inv",
+     "at": [
+      3.5,
+      6.14
+     ],
+     "label": "INV. EL."
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "seat-hook",
+     "axis": "v",
+     "points": [
+      [
+       3.29,
+       9.17
+      ],
+      [
+       3.29,
+       10.17
+      ]
+     ],
+     "values": [
+      1
+     ],
+     "labels": [
+      "1'-0\""
+     ],
+     "conf": "labeled",
+     "line": 4.1
+    },
+    {
+     "id": "seat-max",
+     "axis": "v",
+     "points": [
+      [
+       3.29,
+       9.17
+      ],
+      [
+       3.29,
+       10.17
+      ]
+     ],
+     "values": [
+      1
+     ],
+     "labels": [
+      "1'-0\" (MAX.)"
+     ],
+     "conf": "labeled",
+     "line": 8.8
+    },
+    {
+     "id": "pile-cov",
+     "axis": "v",
+     "points": [
+      [
+       -1.98,
+       0.473333
+      ],
+      [
+       -1.98,
+       0.64
+      ]
+     ],
+     "values": [
+      0.166667
+     ],
+     "labels": [
+      "2\" COV. (TYP.)"
+     ],
+     "conf": "labeled",
+     "line": -1.5799999999999998
+    },
+    {
+     "id": "hook-zero",
+     "axis": "v",
+     "points": [
+      [
+       2.6,
+       0.64
+      ],
+      [
+       2.6,
+       0.64
+      ]
+     ],
+     "values": [
+      0
+     ],
+     "labels": [
+      "0\" (TYP.)"
+     ],
+     "conf": "labeled",
+     "line": 2.8
+    },
+    {
+     "id": "lap-dowel",
+     "axis": "v",
+     "points": [
+      [
+       0.11,
+       2.61
+      ],
+      [
+       0.11,
+       4.75
+      ]
+     ],
+     "values": [
+      2.14
+     ],
+     "labels": [
+      "LAP"
+     ],
+     "conf": "scaled",
+     "line": -1.0
+    },
+    {
+     "id": "lap-bw",
+     "axis": "v",
+     "points": [
+      [
+       0.17,
+       10.45
+      ],
+      [
+       0.17,
+       12.57
+      ]
+     ],
+     "values": [
+      2.12
+     ],
+     "labels": [
+      "LAP (MIN.)"
+     ],
+     "conf": "scaled",
+     "line": -1.0
+    },
+    {
+     "id": "embed-bw",
+     "axis": "v",
+     "points": [
+      [
+       0.17,
+       8.37
+      ],
+      [
+       0.17,
+       10.45
+      ]
+     ],
+     "values": [
+      2.08
+     ],
+     "labels": [
+      "EMBED. (MIN.)"
+     ],
+     "conf": "scaled",
+     "line": -1.0
+    },
+    {
+     "id": "seat-w",
+     "axis": "u",
+     "points": [
+      [
+       1.5,
+       10.45
+      ],
+      [
+       2.47,
+       11.0
+      ],
+      [
+       3.5,
+       10.37
+      ]
+     ],
+     "values": [
+      0.97,
+      1.03
+     ],
+     "labels": [
+      "",
+      ""
+     ],
+     "conf": "scaled",
+     "line": 11.5
+    },
+    {
+     "id": "ftg-w",
+     "axis": "u",
+     "points": [
+      [
+       -3.87,
+       2.61
+      ],
+      [
+       0,
+       2.61
+      ],
+      [
+       3.5,
+       2.61
+      ],
+      [
+       7.93,
+       2.61
+      ]
+     ],
+     "values": [
+      3.87,
+      3.5,
+      4.43
+     ],
+     "labels": [
+      "",
+      "",
+      ""
+     ],
+     "overall": {
+      "value": 11.8,
+      "label": ""
+     },
+     "conf": "scaled",
+     "line": 3.0
+    },
+    {
+     "id": "piles",
+     "axis": "u",
+     "points": [
+      [
+       -3.87,
+       0
+      ],
+      [
+       -2.38,
+       0
+      ],
+      [
+       6.466344,
+       0
+      ],
+      [
+       7.93,
+       0
+      ]
+     ],
+     "values": [
+      1.49,
+      8.846344,
+      1.463656
+     ],
+     "labels": [
+      "",
+      "",
+      ""
+     ],
+     "conf": "scaled",
+     "line": -2.7
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-blank",
+     "text": "Blank dimension strings (footing heel / stem / toe and overall, seat to ℄ bearings to front, pile layout): the designer fills them in. Drawn at scaled sizes.",
+     "at": [
+      2,
+      -3.4
+     ]
+    },
+    {
+     "id": "f-el",
+     "text": "Every level is a placeholder (EL., EL. VARIES, INV. EL.): no elevations are read.",
+     "at": [
+      -4.37,
+      1.3
+     ]
+    },
+    {
+     "id": "f-bars",
+     "text": "INDICATE BAR(S): bar sizes, marks and most spacings are the designer's; drawn where the sheet shows them, as #4 where no size is given.",
+     "at": [
+      5,
+      6
+     ]
+    },
+    {
+     "id": "f-batter",
+     "text": "Pile batter is \"X : 1\": a placeholder, drawn at a scaled 6.2 : 1.",
+     "at": [
+      6.627634,
+      -1
+     ]
+    },
+    {
+     "id": "f-seat",
+     "text": "#8 seat bars: 6\" maximum spacing for steel girders, 8\" for prestressed beams and slab units; the girder type isn't on this sheet.",
+     "at": [
+      2.3,
+      10.9
+     ]
+    },
+    {
+     "id": "f-weep",
+     "text": "Weephole: shown only if required (designer note; Bridge Manual).",
+     "at": [
+      3.8,
+      6.14
+     ]
+    },
+    {
+     "id": "f-pile",
+     "text": "Piles: type and size not shown (pile details on BD-MS5).",
+     "at": [
+      -2.38,
+      -1
+     ]
+    },
+    {
+     "id": "f-hdr",
+     "text": "Placement 5 is the header at the top of the backwall (see header detail); its limit isn't drawn in this section.",
+     "at": [
+      0.75,
+      17.6
+     ]
+    },
+    {
+     "id": "f-ws",
+     "text": "Type \"D\" waterstop: detailed on BD-MS3; drawn as a line.",
+     "at": [
+      -0.4,
+      10.45
+     ]
+    },
+    {
+     "id": "f-cover",
+     "text": "Footing cover is 3\" unless noted; the 2\" (TYP.) here is noted, between the bottom bars and the pile tops.",
+     "at": [
+      -2.38,
+      0.3
+     ]
+    },
+    {
+     "id": "f-star",
+     "text": "* #5 BARS @ 1'-6\" MAX. SPACING REQUIRED FOR SPREAD FOOTINGS (designer note): the bottom bars change with the foundation type.",
+     "at": [
+      3,
+      -0.4
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-hdr",
+     "text": "SEE HEADER DETAIL",
+     "target": "Header detail on BD-AB6",
+     "flag": "f-hdr"
+    },
+    {
+     "id": "r-ws",
+     "text": "TYPE \"D\" WATERSTOP",
+     "target": "Type D waterstop details, BD-MS3",
+     "flag": "f-ws"
+    },
+    {
+     "id": "r-pile",
+     "text": "Piles",
+     "target": "Pile details, BD-MS5",
+     "flag": "f-pile"
+    }
+   ],
+   "callouts": [
+    {
+     "text": "SEE HEADER DETAIL",
+     "status": "flagged",
+     "ids": [
+      "f-hdr"
+     ]
+    },
+    {
+     "text": "5",
+     "status": "flagged",
+     "ids": [
+      "f-hdr"
+     ]
+    },
+    {
+     "text": "EL. VARIES",
+     "status": "flagged",
+     "ids": [
+      "el-top",
+      "f-el"
+     ]
+    },
+    {
+     "text": "EL.",
+     "status": "flagged",
+     "ids": [
+      "el-seat",
+      "f-el"
+     ]
+    },
+    {
+     "text": "EL.",
+     "status": "flagged",
+     "ids": [
+      "el-ftg",
+      "f-el"
+     ]
+    },
+    {
+     "text": "EL.",
+     "status": "flagged",
+     "ids": [
+      "el-bot",
+      "f-el"
+     ]
+    },
+    {
+     "text": "INV. EL.",
+     "status": "flagged",
+     "ids": [
+      "el-inv",
+      "f-el"
+     ]
+    },
+    {
+     "text": "3",
+     "status": "modeled",
+     "ids": [
+      "bw"
+     ]
+    },
+    {
+     "text": "2",
+     "status": "modeled",
+     "ids": [
+      "stem"
+     ]
+    },
+    {
+     "text": "1",
+     "status": "modeled",
+     "ids": [
+      "ftg"
+     ]
+    },
+    {
+     "text": "#5 BARS @ 1'-6\" MAX. SPACING",
+     "status": "labeled",
+     "ids": [
+      "bw-b-x"
+     ]
+    },
+    {
+     "text": "#5 BARS @ 1'-6\" MAX. SPACING",
+     "status": "labeled",
+     "ids": [
+      "stem-b-x"
+     ]
+    },
+    {
+     "text": "INDICATE BARS",
+     "status": "flagged",
+     "ids": [
+      "bw-b",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "INDICATE BARS @ 1'-6\" MAX. SPACING",
+     "status": "flagged",
+     "ids": [
+      "bw-f-x",
+      "bw-f",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "℄ OF BRGS.",
+     "status": "labeled",
+     "ids": [
+      "cl-brg"
+     ]
+    },
+    {
+     "text": "LAP (MIN.)",
+     "status": "flagged",
+     "ids": [
+      "lap-bw",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "EMBED. (MIN.)",
+     "status": "flagged",
+     "ids": [
+      "embed-bw",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "TYPE \"D\" WATERSTOP",
+     "status": "flagged",
+     "ids": [
+      "ws",
+      "f-ws"
+     ]
+    },
+    {
+     "text": "#8 BARS @ 6\" MAX. SPACING FOR STEEL GIRDERS AND 8\" MAX. SPACING FOR PRESTRESSED BEAMS AND SLAB UNITS",
+     "status": "flagged",
+     "ids": [
+      "seat-x",
+      "f-seat"
+     ]
+    },
+    {
+     "text": "1'-0\"",
+     "status": "labeled",
+     "ids": [
+      "seat-hook"
+     ]
+    },
+    {
+     "text": "4% WASH",
+     "status": "labeled",
+     "ids": [
+      "stem"
+     ]
+    },
+    {
+     "text": "1'-0\" (MAX.)",
+     "status": "labeled",
+     "ids": [
+      "seat-max"
+     ]
+    },
+    {
+     "text": "INDICATE BAR",
+     "status": "flagged",
+     "ids": [
+      "seat",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "6\" DIA. WEEPHOLE @ 4% SLOPE",
+     "status": "labeled",
+     "ids": [
+      "weep",
+      "f-weep"
+     ]
+    },
+    {
+     "text": "INDICATE BAR",
+     "status": "flagged",
+     "ids": [
+      "stem-f",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "INDICATE BAR",
+     "status": "flagged",
+     "ids": [
+      "stem-b",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "INDICATE BARS @ 1'-0\" MAX. SPACING",
+     "status": "flagged",
+     "ids": [
+      "stem-f-x",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "LAP",
+     "status": "flagged",
+     "ids": [
+      "lap-dowel",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "LAP",
+     "status": "flagged",
+     "ids": [
+      "dowel-f",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "INDICATE BAR",
+     "status": "flagged",
+     "ids": [
+      "ftg-bot",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "INDICATE BAR",
+     "status": "flagged",
+     "ids": [
+      "dowel-b",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "INDICATE BAR",
+     "status": "flagged",
+     "ids": [
+      "dowel-f",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "INDICATE BAR",
+     "status": "flagged",
+     "ids": [
+      "ftg-top",
+      "f-bars"
+     ]
+    },
+    {
+     "text": "2\" COV. (TYP.)",
+     "status": "labeled",
+     "ids": [
+      "pile-cov"
+     ]
+    },
+    {
+     "text": "0\" (TYP.)",
+     "status": "labeled",
+     "ids": [
+      "hook-zero"
+     ]
+    },
+    {
+     "text": "X",
+     "status": "flagged",
+     "ids": [
+      "f-batter",
+      "pile-r"
+     ]
+    },
+    {
+     "text": "1",
+     "status": "flagged",
+     "ids": [
+      "f-batter",
+      "pile-r"
+     ]
+    },
+    {
+     "text": "#5 BARS @ 1'-6\" MAX. SPACING (TOP)",
+     "status": "labeled",
+     "ids": [
+      "ftg-top-x"
+     ]
+    },
+    {
+     "text": "#5 BARS @ 1'-0\" MAX. SPACING (BOT.) *",
+     "status": "labeled",
+     "ids": [
+      "ftg-bot-x",
+      "f-star"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "notes",
+   "type": "notes",
+   "image": 2,
+   "title": "Notes and designer notes (BD-AB6)",
+   "callouts": [
+    {
+     "text": "COVER FOR STEEL REINFORCEMENT IN FOOTING SHALL BE 3\" UNLESS OTHERWISE NOTED. ALL OTHER COVER SHALL BE 2\" UNLESS OTHERWISE NOTED.",
+     "status": "flagged",
+     "ids": [
+      "f-cover",
+      "pile-cov"
+     ]
+    },
+    {
+     "text": "NO. INDICATES CONCRETE PLACEMENT NUMBER",
+     "status": "labeled",
+     "ids": [
+      "ftg",
+      "stem",
+      "bw"
+     ]
+    },
+    {
+     "text": "SHOW WEEPHOLES IF REQUIRED. REFER TO THE NYSDOT BRIDGE MANUAL.",
+     "status": "flagged",
+     "ids": [
+      "f-weep"
+     ]
+    },
+    {
+     "text": "BARS TO BE PROVIDED WITH HOOK IF NECESSARY FOR DEVELOPMENT.",
+     "status": "flagged",
+     "ids": [
+      "f-bars"
+     ]
+    },
+    {
+     "text": "FOR TYPE \"D\" WATERSTOP DETAILS, SEE BD-MS3.",
+     "status": "flagged",
+     "ids": [
+      "f-ws"
+     ]
+    },
+    {
+     "text": "* #5 BARS @ 1'-6\" MAX. SPACING REQUIRED FOR SPREAD FOOTINGS.",
+     "status": "flagged",
+     "ids": [
+      "f-star"
+     ]
+    }
+   ]
+  }
+ ]
+}

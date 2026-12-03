@@ -1,0 +1,868 @@
+{
+ "title": "Section A-A, no existing abutment (BD-EE2)",
+ "views": [
+  {
+   "id": "sec",
+   "type": "section",
+   "image": 1,
+   "title": "SECTION A-A NO EXISTING ABUTMENT",
+   "elements": [
+    {
+     "id": "ftg",
+     "name": "Abutment footing",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -2.5,
+        0
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        4.625,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        4.625,
+        1.75
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -2.5,
+        1.75
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "stem",
+     "name": "Abutment stem and backwall",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0,
+        1.75
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.625,
+        1.75
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.625,
+        6.4
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.125,
+        6.4
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        1.125,
+        10.8
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        10.8
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "emb",
+     "name": "Embankment in place (behind the payment line)",
+     "material": "earthFill",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -16.2,
+        10.13
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -5.5,
+        10.13
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -5.5,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        -16.2,
+        7.133333
+       ],
+       "conf": "derived"
+      }
+     ],
+     "continues": "start",
+     "note": "ITEM 203.03"
+    },
+    {
+     "id": "emb6",
+     "name": "Embankment in place (6\" topsize)",
+     "material": "earthFill",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -5.5,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        -2.5,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -2.5,
+        1.75
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        1.75
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        10.13
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -5.5,
+        10.13
+       ],
+       "conf": "scaled"
+      }
+     ],
+     "note": "ITEM 203.03, compacted to 95% of standard Proctor maximum density"
+    },
+    {
+     "id": "emb-front",
+     "name": "Embankment in place (in front of the footing)",
+     "material": "earthFill",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        3.625,
+        1.75
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        4.625,
+        1.75
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        4.625,
+        0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        7.625,
+        0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        7.625,
+        2.5
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        6.625,
+        3.0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        3.625,
+        3.0
+       ],
+       "conf": "labeled"
+      }
+     ],
+     "note": "ITEM 203.03"
+    },
+    {
+     "id": "sp",
+     "name": "Slope protection",
+     "material": "slope protection (as specified by the designer)",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        3.625,
+        3.0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        6.625,
+        3.0
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        17.3,
+        -2.3375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        17.3,
+        -1.3375
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        6.625,
+        4.0
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        3.625,
+        4.0
+       ],
+       "conf": "labeled"
+      }
+     ],
+     "continues": "end"
+    }
+   ],
+   "annotations": [
+    {
+     "id": "eg",
+     "kind": "groundLine",
+     "label": "Existing ground surface",
+     "phase": "existing",
+     "path": [
+      {
+       "at": [
+        -17.5,
+        8.0
+       ]
+      },
+      {
+       "at": [
+        -13.8,
+        7.73
+       ]
+      },
+      {
+       "at": [
+        -9.5,
+        6.99
+       ]
+      },
+      {
+       "at": [
+        -5.6,
+        6.24
+       ]
+      },
+      {
+       "at": [
+        -1.8,
+        5.79
+       ]
+      },
+      {
+       "at": [
+        0.1,
+        5.33
+       ]
+      },
+      {
+       "at": [
+        3.8,
+        4.27
+       ]
+      },
+      {
+       "at": [
+        6.9,
+        2.8
+       ]
+      },
+      {
+       "at": [
+        7.625,
+        2.7
+       ]
+      },
+      {
+       "at": [
+        11.8,
+        0.4
+       ]
+      },
+      {
+       "at": [
+        16.6,
+        -2.08
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pay",
+     "kind": "limit",
+     "label": "Payment lines for structure excavation (ITEM 206.01)",
+     "path": [
+      {
+       "at": [
+        -17.5,
+        8.0
+       ]
+      },
+      {
+       "at": [
+        -13.8,
+        7.73
+       ]
+      },
+      {
+       "at": [
+        -9.5,
+        6.99
+       ]
+      },
+      {
+       "at": [
+        -5.6,
+        6.24
+       ]
+      },
+      {
+       "at": [
+        -1.8,
+        5.79
+       ]
+      },
+      {
+       "at": [
+        0.1,
+        5.33
+       ]
+      },
+      {
+       "at": [
+        3.8,
+        4.27
+       ]
+      },
+      {
+       "at": [
+        6.9,
+        2.8
+       ]
+      },
+      {
+       "at": [
+        7.625,
+        2.7
+       ]
+      },
+      {
+       "at": [
+        7.625,
+        0
+       ]
+      },
+      {
+       "at": [
+        -5.5,
+        0
+       ]
+      },
+      {
+       "at": [
+        -17.5,
+        8.0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vpay",
+     "kind": "limit",
+     "label": "Vertical payment line",
+     "path": [
+      {
+       "at": [
+        -5.5,
+        0
+       ]
+      },
+      {
+       "at": [
+        -5.5,
+        10.13
+       ]
+      }
+     ]
+    },
+    {
+     "id": "subg",
+     "kind": "edge",
+     "label": "SUBGRADE OF ROADWAY",
+     "path": [
+      {
+       "at": [
+        -16.2,
+        10.13
+       ]
+      },
+      {
+       "at": [
+        0,
+        10.13
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pcsd",
+     "kind": "other",
+     "label": "Prefabricated composite structural drain (PCSD)",
+     "path": [
+      {
+       "at": [
+        0,
+        1.75
+       ]
+      },
+      {
+       "at": [
+        0,
+        10.8
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fg",
+     "kind": "groundLine",
+     "label": "FINISHED GROUND SURFACE",
+     "path": [
+      {
+       "at": [
+        3.625,
+        4.0
+       ]
+      },
+      {
+       "at": [
+        6.625,
+        4.0
+       ]
+      },
+      {
+       "at": [
+        17.3,
+        -1.3375
+       ]
+      }
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "zero",
+     "axis": "v",
+     "points": [
+      [
+       -13.8,
+       7.73
+      ],
+      [
+       -13.8,
+       7.73
+      ]
+     ],
+     "values": [
+      0
+     ],
+     "labels": [
+      "0\" (TYP.)"
+     ],
+     "conf": "labeled",
+     "line": -12.5
+    },
+    {
+     "id": "heel",
+     "axis": "u",
+     "points": [
+      [
+       -5.5,
+       0
+      ],
+      [
+       -2.5,
+       0
+      ]
+     ],
+     "values": [
+      3
+     ],
+     "labels": [
+      "3'-0\" MIN."
+     ],
+     "conf": "labeled",
+     "line": -2
+    },
+    {
+     "id": "cover",
+     "axis": "v",
+     "points": [
+      [
+       3.625,
+       0
+      ],
+      [
+       3.625,
+       4.0
+      ]
+     ],
+     "values": [
+      4
+     ],
+     "labels": [
+      "4'-0\" MIN."
+     ],
+     "conf": "labeled",
+     "line": 1.6
+    },
+    {
+     "id": "sp-t",
+     "axis": "v",
+     "points": [
+      [
+       5,
+       3.0
+      ],
+      [
+       5,
+       4.0
+      ]
+     ],
+     "values": [
+      1
+     ],
+     "labels": [
+      "1'-0\" MIN."
+     ],
+     "conf": "labeled",
+     "line": 5
+    },
+    {
+     "id": "berm",
+     "axis": "u",
+     "points": [
+      [
+       3.625,
+       4.0
+      ],
+      [
+       6.625,
+       4.0
+      ]
+     ],
+     "values": [
+      3
+     ],
+     "labels": [
+      "3'-0\" INSPECTION BERM"
+     ],
+     "conf": "labeled",
+     "line": 7.5
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-max",
+     "text": "5'-0\" (MAX.) (SEE NOTE 18) is a limit, not a size: structure excavation deeper than 5'-0\" is laid back 1 on 1.5. Its witness lines are drawn oblique and the face drawn is about 2'-8\" deep, so no dimension string is modeled for it.",
+     "at": [
+      8.625,
+      2
+     ]
+    },
+    {
+     "id": "f-sp",
+     "text": "Slope protection: \"shall be as specified by the designer\" (Note 4; Note G on BD-EE5): material and thickness are the designer's. Drawn 1'-0\" thick, the minimum under the berm.",
+     "at": [
+      12,
+      0.8125
+     ]
+    },
+    {
+     "id": "f-pcsd",
+     "text": "PCSD: stops 1'-0\" below the weephole invert, or runs to the top of footing if a weephole is within 4'-0\" of it (Note 15); top at the bottom of the approach slab (Note 17). Drawn full height of the stem.",
+     "at": [
+      -0.5,
+      5
+     ]
+    },
+    {
+     "id": "f-pay",
+     "text": "3'-0\" MIN. is footing projection + 3'-0\", or per the Foundation Design Report; 2'-0\" for precast units (Note 10).",
+     "at": [
+      -5.5,
+      -0.6
+     ]
+    },
+    {
+     "id": "f-berm",
+     "text": "Inspection berm: only where the Bridge Manual, Section 22 requires one (designer note).",
+     "at": [
+      6.625,
+      4.8
+     ]
+    },
+    {
+     "id": "f-hatch",
+     "text": "The fills are not named on the section: they are read from their hatch against the BD-EE1 legend.",
+     "at": [
+      -8,
+      3
+     ]
+    },
+    {
+     "id": "f-scale",
+     "text": "No scale is stated: values without a dimension are scaled off the sheet.",
+     "at": [
+      -12,
+      12
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-notes",
+     "text": "SEE NOTES 4 & G",
+     "target": "Designer notes 1-22 and legend on BD-EE1; Note G on BD-EE5",
+     "flag": "f-sp"
+    },
+    {
+     "id": "r-18",
+     "text": "SEE NOTE 18",
+     "target": "Designer note 18 on BD-EE1",
+     "flag": "f-max"
+    }
+   ],
+   "callouts": [
+    {
+     "text": "SUBGRADE OF ROADWAY",
+     "status": "labeled",
+     "ids": [
+      "subg"
+     ]
+    },
+    {
+     "text": "MATERIALS ON BOTH SIDES OF THIS VERTICAL PAYMENT LINE SHALL BE PLACED AT THE SAME TIME.",
+     "status": "labeled",
+     "ids": [
+      "vpay"
+     ]
+    },
+    {
+     "text": "0\" (TYP.)",
+     "status": "labeled",
+     "ids": [
+      "zero"
+     ]
+    },
+    {
+     "text": "1",
+     "status": "labeled",
+     "ids": [
+      "pay"
+     ]
+    },
+    {
+     "text": "1.5",
+     "status": "labeled",
+     "ids": [
+      "pay"
+     ]
+    },
+    {
+     "text": "PREFABRICATED COMPOSITE STRUCTURAL DRAIN (PCSD) (SEE NOTES 15 & 17)",
+     "status": "flagged",
+     "ids": [
+      "pcsd",
+      "f-pcsd"
+     ]
+    },
+    {
+     "text": "3'-0\" MIN. (SEE NOTE 10 - TYP.)",
+     "status": "labeled",
+     "ids": [
+      "heel",
+      "f-pay"
+     ]
+    },
+    {
+     "text": "4'-0\" MIN.",
+     "status": "labeled",
+     "ids": [
+      "cover"
+     ]
+    },
+    {
+     "text": "1'-0\" MIN.",
+     "status": "labeled",
+     "ids": [
+      "sp-t"
+     ]
+    },
+    {
+     "text": "3'-0\" INSPECTION BERM (SEE DESIGNER NOTE)",
+     "status": "labeled",
+     "ids": [
+      "berm",
+      "f-berm"
+     ]
+    },
+    {
+     "text": "5'-0\" (MAX.) (SEE NOTE 18)",
+     "status": "flagged",
+     "ids": [
+      "f-max"
+     ]
+    },
+    {
+     "text": "SLOPE PROTECTION (SEE NOTES 4 & G)",
+     "status": "modeled",
+     "ids": [
+      "sp",
+      "f-sp"
+     ]
+    },
+    {
+     "text": "FINISHED GROUND SURFACE",
+     "status": "labeled",
+     "ids": [
+      "fg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "legend",
+   "type": "legend",
+   "image": 2,
+   "title": "LEGEND (BD-EE1)",
+   "callouts": [
+    {
+     "text": "EXISTING GROUND SURFACE",
+     "status": "labeled",
+     "ids": [
+      "eg"
+     ]
+    },
+    {
+     "text": "EMBANKMENT IN PLACE(ITEM 203.03)",
+     "status": "modeled",
+     "ids": [
+      "emb",
+      "emb-front",
+      "f-hatch"
+     ]
+    },
+    {
+     "text": "EMBANKMENT IN PLACE (6\" TOPSIZE), COMPACTED TO 95% OF STANDARD PROCTOR MAXIMUM DENSITY(ITEM 203.03)",
+     "status": "modeled",
+     "ids": [
+      "emb6",
+      "f-hatch"
+     ]
+    },
+    {
+     "text": "PREFABRICATED COMPOSITE STRUCTURAL/INTEGRAL ABUTMENT DRAIN(ITEM 207.26/27)",
+     "status": "labeled",
+     "ids": [
+      "pcsd"
+     ]
+    },
+    {
+     "text": "AREA ENCLOSED WITHIN THESE LINES DESIGNATES PAYMENT LINES FOR STRUCTURE EXCAVATION (ITEM 206.01)",
+     "status": "labeled",
+     "ids": [
+      "pay"
+     ]
+    },
+    {
+     "text": "ALL ITEMS IN LEGEND ARE INCLUDED IN BRIDGE ESTIMATE, EXCEPT AS NOTED.",
+     "status": "labeled",
+     "ids": [
+      "pay"
+     ]
+    }
+   ]
+  }
+ ]
+}
