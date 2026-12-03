@@ -3,6 +3,7 @@ import type { FaithfulModel, FaithfulWarning } from '../faithful';
 import { buildChecklist } from '../faithful/checklist';
 import { PHASE_LABEL } from '../core/phase';
 import { PHASE_SWATCH } from '../render/materials';
+import { CorrectionTable } from './CorrectionTable';
 
 export interface CropThumb {
   label: string;
@@ -29,6 +30,9 @@ export function FaithfulPanel({
   highlight,
   onHighlight,
   onAddCrop,
+  onCorrect,
+  corrections = 0,
+  onUndoAll,
 }: {
   model: FaithfulModel;
   warnings: FaithfulWarning[];
@@ -36,9 +40,14 @@ export function FaithfulPanel({
   highlight: ReadonlySet<string>;
   onHighlight: (ids: string[]) => void;
   onAddCrop?: (target: string) => void;
+  /** A corrected model (rename, phase, delete, value). */
+  onCorrect?: (m: FaithfulModel) => void;
+  corrections?: number;
+  onUndoAll?: () => void;
 }) {
   const list = useMemo(() => buildChecklist(model), [model]);
   const [big, setBig] = useState<CropThumb | null>(null);
+  const [editing, setEditing] = useState(false);
   const rows = useRef(new Map<string, HTMLElement>());
 
   // A pick in 3D scrolls the first matching row into view.
@@ -58,6 +67,22 @@ export function FaithfulPanel({
       <div>
         <h2 className="text-sm font-bold text-slate-100">{model.title ?? 'Drawing-faithful model'}</h2>
         <p className="text-[11px] text-slate-400">Modeled as drawn: no subtype, nothing added. Click a callout to find it in 3D, or click the model.</p>
+        {onCorrect && (
+          <div className="mt-1.5 flex gap-1">
+            <button
+              onClick={() => setEditing((e) => !e)}
+              aria-pressed={editing}
+              className={`flex-1 rounded px-2 py-1 text-xs font-semibold ${editing ? 'bg-sky-500 text-slate-950' : 'border border-sky-700 text-sky-200 hover:bg-sky-900/40'}`}
+            >
+              {editing ? 'Done correcting' : 'Correct the model'}
+            </button>
+            {corrections > 0 && onUndoAll && (
+              <button onClick={onUndoAll} className="rounded border border-slate-600 px-2 py-1 text-xs text-slate-300 hover:bg-slate-800" title="Back to the model as extracted">
+                Undo all ({corrections})
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {total > 0 && (
@@ -162,7 +187,8 @@ export function FaithfulPanel({
                 ))}
               </div>
             )}
-            {view.elements.length > 0 && (
+            {editing && onCorrect && <CorrectionTable model={model} view={view} onChange={onCorrect} />}
+            {!editing && view.elements.length > 0 && (
               <table className="w-full text-xs">
                 <tbody>
                   {view.elements.map((e) => {

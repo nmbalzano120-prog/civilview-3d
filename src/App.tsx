@@ -14,6 +14,28 @@ import { filterStage, PHASES, PHASE_LABEL, type Stage } from './core/phase';
 import { FaithfulPanel, type CropThumb } from './ui/FaithfulPanel';
 import type { CropRequest } from './ui/ExtractionPanel';
 import { ALL_LAYERS, type Layers } from './render/SceneView';
+import { FAITHFUL_KEY, loadFaithful, saveFaithful } from './faithful/persist';
+import type { FaithfulModel } from './faithful/ir';
+
+type FaithfulState = FaithfulShown & {
+  sampleId: string;
+  suggestion?: PresetSuggestion;
+  notes: string[];
+  /** The model as extracted, for "Undo all". */
+  original: FaithfulModel;
+  corrections: number;
+};
+
+function initialFaithful(): FaithfulState | null {
+  try {
+    const saved = loadFaithful(localStorage.getItem(FAITHFUL_KEY));
+    if (!saved) return null;
+    const ev = evaluateFaithful(saved.model);
+    return ev.ok ? { ...ev, sampleId: '', notes: saved.notes, original: saved.original, corrections: saved.corrections } : null;
+  } catch {
+    return null;
+  }
+}
 
 type FaithfulShown = Extract<FaithfulEvaluated, { ok: true }>;
 
@@ -84,7 +106,7 @@ export default function App() {
     return r.ok ? (r.scene.suggestedVE ?? 1) : 1;
   });
   const viewport = useRef<ViewportHandle>(null);
-  const [faithful, setFaithful] = useState<(FaithfulShown & { sampleId: string; suggestion?: PresetSuggestion; notes: string[] }) | null>(null);
+  const [faithful, setFaithful] = useState<FaithfulState | null>(initialFaithful);
   const [stage, setStage] = useState<Stage>('both');
   const [faithfulError, setFaithfulError] = useState<string | null>(null);
 
@@ -102,6 +124,22 @@ export default function App() {
   const invalidPaths = useMemo(() => new Set(result.ok ? [] : result.issues.map((i) => i.path.split('.')[0]!)), [result]);
 
   useEffect(() => saveTitleBlock(tb), [tb]);
+  // The last faithful model and its corrections survive a reload (build Q21).
+  useEffect(() => {
+    try {
+      if (faithful) localStorage.setItem(FAITHFUL_KEY, saveFaithful({ model: faithful.model, original: faithful.original, corrections: faithful.corrections, notes: faithful.notes }));
+      else localStorage.removeItem(FAITHFUL_KEY);
+    } catch {
+      /* storage full or blocked */
+    }
+  }, [faithful]);
+
+  const correct = (m: FaithfulModel, undo = false) =>
+    setFaithful((f) => {
+      if (!f) return f;
+      const ev = evaluateFaithful(m);
+      return ev.ok ? { ...f, ...ev, corrections: undo ? 0 : f.corrections + 1 } : f;
+    });
   useEffect(() => {
     if (!result.ok) return;
     try {
@@ -140,7 +178,7 @@ export default function App() {
       return;
     }
     setFaithfulError(null);
-    setFaithful({ ...r, sampleId: id, notes: [] });
+    setFaithful({ ...r, sampleId: id, notes: [], original: r.model, corrections: 0 });
     setFaithfulCrops([]);
     setHighlight(new Set());
     setStage('both');
@@ -169,7 +207,7 @@ export default function App() {
       return;
     }
     setFaithfulError(null);
-    setFaithful({ ...ev, sampleId: '', suggestion: r.presetSuggestion, notes: r.notes });
+    setFaithful({ ...ev, sampleId: '', suggestion: r.presetSuggestion, notes: r.notes, original: ev.model, corrections: 0 });
     setFaithfulCrops(crops);
     setHighlight(new Set());
     setStage('both');
@@ -305,7 +343,14 @@ export default function App() {
             {faithfulError && <p className="text-[11px] text-red-300">{faithfulError}</p>}
           </section>
 
-          <ExtractionPanel onResult={onExtract} request={cropRequest} />
+          <ExtractionPanel
+            onResult={onExtract}
+            request={cropRequest}
+            confirmRerun={() =>
+              !faithful?.corrections ||
+              window.confirm(`Extracting again replaces the model, and your ${faithful.corrections} correction${faithful.corrections === 1 ? '' : 's'} will be lost. Continue?`)
+            }
+          />
 
           {faithful && (faithful.suggestion || faithful.notes.length > 0) && (
             <section className="space-y-1 rounded border border-slate-700 bg-slate-900/60 p-2 text-[11px] text-slate-300">
@@ -346,6 +391,9 @@ export default function App() {
               highlight={highlight}
               onHighlight={(ids) => setHighlight(new Set(ids))}
               onAddCrop={(target) => setCropRequest((r) => ({ target, nonce: (r?.nonce ?? 0) + 1 }))}
+              onCorrect={(m) => correct(m)}
+              corrections={faithful.corrections}
+              onUndoAll={() => correct(faithful.original, true)}
             />
           ) : (
           <>
