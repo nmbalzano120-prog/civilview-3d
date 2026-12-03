@@ -42,6 +42,7 @@ const SHAPE = `{"model": {
   "title": "<detail name>",
   "views": [{
     "id": "<id>", "type": "section" | "plan" | "elevation" | "notes" | "barList" | "legend",
+    "image": <number of the attached image this view was read from>,
     "title": "<view title as written>", "scale": "<as written, e.g. NOT TO SCALE>",
     "length": {"value": <ft>, "label": "<as written>"},            // only if the drawing states how long a section runs
     "anchor": {"ref": "<plan line or band id>", "endCut": "<plan line id>", "flip": false},   // every view after the first geometric one
@@ -59,7 +60,9 @@ const SHAPE = `{"model": {
     "dimensions": [{"id": "<id>", "axis": "u" | "v" | "aligned" | "radius", "points": [[u, v], ...],
                     "values": [<ft per segment>], "labels": ["<text per segment exactly as written>"],
                     "overall": {"value": <ft>, "label": "<as written>"}, "line": <where the dimension line sits>}],
-    "flags": [{"id": "<id>", "text": "<what is missing or unreadable, and where to find it>", "at": [u, v]}]
+    "flags": [{"id": "<id>", "text": "<what is missing or unreadable, and where to find it>", "at": [u, v]}],
+    "callouts": [{"text": "<text exactly as written>", "status": "modeled" | "labeled" | "flagged", "ids": ["<ids it became>"]}],
+    "references": [{"id": "<id>", "text": "<as written, e.g. SEE NOTE 6>", "target": "<what to crop, e.g. Note 6 on ST-26>", "flag": "<id of its flag>"}]
   }]
 },
  "presetSuggestion": {"discipline": "<id>", "type": "<type id>", "params": {<field>: <value>}}}`;
@@ -90,6 +93,8 @@ export function buildFaithfulPrompt(modules: DisciplineModule[], notes: string, 
     '- Construction lines go in "annotations". Leave "phase" off reference lines (ground line, centerlines, edges); give the phase of the work a line belongs to (a saw cut belongs to "remove").',
     '- Anything referred to but not on the crops ("SEE NOTE 6", "SEE DWG ST-45"), anything illegible, and any size or length the drawing does not give: add a flag at its location saying what is missing and where it can be found. Never put a guessed value in its place.',
     '- "continues" marks an element drawn with a break line: it carries on past what is drawn.',
+    '- "callouts": every piece of text on each crop (labels, notes, item numbers, dimension strings, view titles excepted), quoted exactly, with its "status": "modeled" (it became an element), "labeled" (a line, dimension or label) or "flagged" (it refers to something missing or unreadable), and the "ids" it became. Nothing may be left out of this list: it is how the user checks the model against the drawing.',
+    '- "references": every callout pointing elsewhere ("SEE NOTE 6", "SEE DWG ST-45") whose target is not among the crops, with what the user should crop and the id of the flag placed for it.',
     `- Materials: use one of these keys: ${MATERIAL_KEYS.join(', ')}. When none fits, put the drawing's own material text in "material"; never pick the nearest key.`,
     ...(regions.length
       ? [`- The section "${PDF_TEXT_HEADING}" below is the PDF's own text layer for the attached crop(s). It is authoritative: when a number there conflicts with what you read from the image, use the number from that text. Use the image to tell which value belongs to which dimension.`]

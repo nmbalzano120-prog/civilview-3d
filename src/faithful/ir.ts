@@ -83,6 +83,24 @@ export const flagSchema = z.object({
   at: vec2.optional(),
 });
 
+/** A piece of text on a crop, quoted exactly, with what became of it. */
+export const calloutSchema = z.object({
+  text: z.string().min(1),
+  status: z.enum(['modeled', 'labeled', 'flagged']),
+  /** Ids of the elements, lines, dimensions or flags it became. */
+  ids: z.array(z.string()).default([]),
+});
+
+/** A callout pointing elsewhere ("SEE NOTE 6", "SEE DWG ST-45") that the user can add as another crop. */
+export const referenceSchema = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1),
+  /** What to crop, e.g. "Note 6 on ST-26" or "DWG ST-45". */
+  target: z.string().min(1),
+  /** The flag shown in place until the crop is added. */
+  flag: z.string().optional(),
+});
+
 /** Ties a view to one already placed: a section sweeps along the named line, an elevation unfolds along it. */
 export const anchorSchema = z.object({
   /** Id of an annotation or band element in an earlier view. */
@@ -105,6 +123,10 @@ export const viewSchema = z.object({
   dimensions: z.array(dimensionStringSchema).default([]),
   flags: z.array(flagSchema).default([]),
   anchor: anchorSchema.optional(),
+  /** Which attached image (1-based) the view was read from. */
+  image: z.number().int().positive().optional(),
+  callouts: z.array(calloutSchema).default([]),
+  references: z.array(referenceSchema).default([]),
 });
 
 export const faithfulModelSchema = z.object({
@@ -117,6 +139,8 @@ export type Vertex = z.infer<typeof vertexSchema>;
 export type Band = z.infer<typeof bandSchema>;
 export type Flag = z.infer<typeof flagSchema>;
 export type Anchor = z.infer<typeof anchorSchema>;
+export type Callout = z.infer<typeof calloutSchema>;
+export type Reference = z.infer<typeof referenceSchema>;
 export type Element = z.infer<typeof elementSchema>;
 export type Annotation = z.infer<typeof annotationSchema>;
 export type DimensionString = z.infer<typeof dimensionStringSchema>;

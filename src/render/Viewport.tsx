@@ -4,7 +4,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, Grid } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { SceneSpec } from '../core/types';
-import { SceneView } from './SceneView';
+import { SceneView, type Layers } from './SceneView';
 
 export type CameraPreset = 'iso' | 'plan' | 'section' | 'eye';
 
@@ -15,8 +15,9 @@ export interface ViewportHandle {
 
 interface Props {
   scene: SceneSpec;
-  showDims: boolean;
-  showTags: boolean;
+  layers: Layers;
+  highlight?: ReadonlySet<string>;
+  onPick?: (ref: string | null) => void;
   showGrid: boolean;
   camera: { preset: CameraPreset; nonce: number };
 }
@@ -185,7 +186,7 @@ const Capture = forwardRef<ViewportHandle>(function Capture(_, ref) {
   return null;
 });
 
-export const Viewport = forwardRef<ViewportHandle, Props>(function Viewport({ scene, showDims, showTags, showGrid, camera }, ref) {
+export const Viewport = forwardRef<ViewportHandle, Props>(function Viewport({ scene, layers, highlight, onPick, showGrid, camera }, ref) {
   const controls = useRef<OrbitControlsImpl>(null);
   const grid = useMemo(() => gridSpacing(scene), [scene]);
   const { c, R } = useMemo(() => sceneFrame(scene), [scene]);
@@ -196,6 +197,7 @@ export const Viewport = forwardRef<ViewportHandle, Props>(function Viewport({ sc
       dpr={[1, 2]}
       camera={{ fov: 45, position: [60, 40, 60], near: 0.1, far: 20000 }}
       gl={{ preserveDrawingBuffer: true, antialias: true }}
+      onPointerMissed={(e) => e.button === 0 && onPick?.(null)}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
@@ -204,7 +206,7 @@ export const Viewport = forwardRef<ViewportHandle, Props>(function Viewport({ sc
       <color attach="background" args={['#e9edf2']} />
       <fog attach="fog" args={['#e9edf2', R * 3, R * 12]} />
       <Lights scene={scene} />
-      <SceneView scene={scene} showDims={showDims} showTags={showTags} />
+      <SceneView scene={scene} layers={layers} highlight={highlight} onPick={onPick} />
       {showGrid && (
         <Grid
           position={[c.x, gridY, c.z]}

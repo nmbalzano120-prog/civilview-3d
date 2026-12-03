@@ -111,10 +111,10 @@ function addDims(out: Out, view: View, frame: Frame, polys: Vec2[][]) {
       const label = d.labels[i]!;
       if (d.axis === 'u') {
         const line = d.line ?? vMax + 1;
-        dims.call(out, frame.at(p), frame.at([q[0], p[1]]), scale(frame.vDir, line - p[1]), label, phases);
+        dims.call(out, frame.at(p), frame.at([q[0], p[1]]), scale(frame.vDir, line - p[1]), label, phases, d);
       } else if (d.axis === 'v') {
         const line = d.line ?? uMax + 1;
-        dims.call(out, frame.at(p), frame.at([p[0], q[1]]), scale(frame.uDir(p), line - p[0]), label, phases);
+        dims.call(out, frame.at(p), frame.at([p[0], q[1]]), scale(frame.uDir(p), line - p[0]), label, phases, d);
       } else if (d.axis === 'aligned') {
         const len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
         const off = d.line ?? 0;
@@ -123,18 +123,18 @@ function addDims(out: Out, view: View, frame: Frame, polys: Vec2[][]) {
         const a = frame.at(p);
         const b = frame.at(q);
         const o = frame.at([p[0] + n[0], p[1] + n[1]]);
-        dims.call(out, a, b, [o[0] - a[0], o[1] - a[1], o[2] - a[2]], label, phases);
-      } else dims.call(out, frame.at(p), frame.at(q), [0, 0, 0], label, phases);
+        dims.call(out, a, b, [o[0] - a[0], o[1] - a[1], o[2] - a[2]], label, phases, d);
+      } else dims.call(out, frame.at(p), frame.at(q), [0, 0, 0], label, phases, d);
     }
   }
 }
 
-function dims(this: Out, a: Vec3, b: Vec3, offset: Vec3, label: string, phases: Phase[] | undefined) {
-  this.dims.push({ a, b, offset, label, phases });
+function dims(this: Out, a: Vec3, b: Vec3, offset: Vec3, label: string, phases: Phase[] | undefined, d: DimensionString) {
+  this.dims.push({ a, b, offset, label, phases, conf: d.conf, ref: d.id });
 }
 
 function addFlags(out: Out, view: View, frame: Frame, fallback: Vec3) {
-  for (const f of view.flags) out.tags.push({ at: f.at ? frame.at(f.at) : fallback, text: flagText(f.text), kind: 'flag' });
+  for (const f of view.flags) out.tags.push({ at: f.at ? frame.at(f.at) : fallback, text: flagText(f.text), kind: 'flag', ref: f.id });
 }
 
 function annotationLabel(a: Annotation): string {
@@ -151,16 +151,16 @@ function standaloneSection(out: Out, view: View) {
     const profile = elementPolygon(el);
     polys.push(profile);
     const material = materialKey(el.material);
-    out.solids.push({ kind: 'extrude', profile, x0: 0, x1: L, material, name: el.name, phase: el.phase } satisfies ExtrudeSolid);
-    out.tags.push({ at: at(0, labelPoint(profile)), text: elementText(el, material), kind: 'note', phase: el.phase });
+    out.solids.push({ kind: 'extrude', profile, x0: 0, x1: L, material, name: el.name, phase: el.phase, ref: el.id } satisfies ExtrudeSolid);
+    out.tags.push({ at: at(0, labelPoint(profile)), text: elementText(el, material), kind: 'note', phase: el.phase, ref: el.id });
   }
   for (const a of view.annotations) {
     const pts = tessellate(a.path, false);
-    for (const x of [0, L]) out.lines.push({ points: pts.map((p) => at(x, p)), kind: a.kind, phase: a.phase });
+    for (const x of [0, L]) out.lines.push({ points: pts.map((p) => at(x, p)), kind: a.kind, phase: a.phase, ref: a.id });
     // Carry the line along the length where it meets an element; a point in the air is not carried.
-    for (const v of a.path) if (polys.some((o) => distToPolyline(v.at, o, true) <= TOL)) out.lines.push({ points: [at(0, v.at), at(L, v.at)], kind: a.kind, phase: a.phase });
+    for (const v of a.path) if (polys.some((o) => distToPolyline(v.at, o, true) <= TOL)) out.lines.push({ points: [at(0, v.at), at(L, v.at)], kind: a.kind, phase: a.phase, ref: a.id });
     const label = annotationLabel(a);
-    if (label) out.tags.push({ at: at(0, pts[0]!), text: label, kind: 'note', phase: a.phase });
+    if (label) out.tags.push({ at: at(0, pts[0]!), text: label, kind: 'note', phase: a.phase, ref: a.id });
   }
   const frame: Frame = { at: (p) => at(0, p), uDir: () => [0, 0, 1], vDir: [0, 1, 0] };
   addDims(out, view, frame, polys);
@@ -177,7 +177,7 @@ function standaloneSection(out: Out, view: View) {
 function meshSolid(m: { positions: number[]; indices: number[] }, el: Element, material: MaterialKey): MeshSolid {
   const positions: number[] = [];
   for (let i = 0; i < m.positions.length; i += 3) positions.push(...planToWorld([m.positions[i]!, m.positions[i + 1]!], m.positions[i + 2]!));
-  return { kind: 'mesh', positions, indices: m.indices, material, name: el.name, phase: el.phase };
+  return { kind: 'mesh', positions, indices: m.indices, material, name: el.name, phase: el.phase, ref: el.id };
 }
 
 /** Bottom and top of an elevation outline at u = s (a vertical scan through it). */
@@ -245,7 +245,7 @@ function plan(out: Out, view: View, model: FaithfulModel, placements: Map<string
       out.solids.push(meshSolid(sweep(section, el.band.path, { heights, stations }), el, material));
       const mid = len / 2;
       const top = heights(mid)[1];
-      out.tags.push({ at: planToWorld(railPoint(el.band.path, mid, (o0 + o1) / 2), top + 0.4), text: elementText(el, material), kind: 'note', phase: el.phase });
+      out.tags.push({ at: planToWorld(railPoint(el.band.path, mid, (o0 + o1) / 2), top + 0.4), text: elementText(el, material), kind: 'note', phase: el.phase, ref: el.id });
       if (held)
         out.tags.push({
           at: planToWorld(railPoint(el.band.path, len, (o0 + o1) / 2), top + 0.4),
@@ -255,16 +255,16 @@ function plan(out: Out, view: View, model: FaithfulModel, placements: Map<string
       continue;
     }
     // No height anywhere on the drawing: draw it flat on the ground and say so.
-    out.lines.push({ points: [...poly, poly[0]!].map((p) => planToWorld(p, 0)), kind: 'outline', phase: el.phase });
+    out.lines.push({ points: [...poly, poly[0]!].map((p) => planToWorld(p, 0)), kind: 'outline', phase: el.phase, ref: el.id });
     if (!flatNames.has(el.name)) flatNames.set(el.name, planToWorld(labelPoint(poly), 0));
   }
   for (const [name, at] of flatNames) out.tags.push({ at, text: flagText(`${name}: height not shown on drawing; drawn flat.`), kind: 'flag' });
 
   for (const a of view.annotations) {
     const pts = tessellate(a.path, false);
-    out.lines.push({ points: pts.map((p) => planToWorld(p, 0)), kind: a.kind, phase: a.phase });
+    out.lines.push({ points: pts.map((p) => planToWorld(p, 0)), kind: a.kind, phase: a.phase, ref: a.id });
     const label = annotationLabel(a);
-    if (label) out.tags.push({ at: planToWorld(pts[0]!, 0), text: label, kind: 'note', phase: a.phase });
+    if (label) out.tags.push({ at: planToWorld(pts[0]!, 0), text: label, kind: 'note', phase: a.phase, ref: a.id });
   }
   addDims(out, view, frame, polys);
   addFlags(out, view, frame, planToWorld([0, 0], 0));
@@ -295,7 +295,7 @@ function sweptSection(out: Out, view: View, p: Placement & { kind: 'swept' }, cu
       uncut.push(el.name);
       endAt = planToWorld(railPoint(p.path, m.length, 0), 0.5);
     }
-    out.tags.push({ at: at(labelPoint(poly)), text: elementText(el, material), kind: 'note', phase: el.phase });
+    out.tags.push({ at: at(labelPoint(poly)), text: elementText(el, material), kind: 'note', phase: el.phase, ref: el.id });
   }
   if (uncut.length && endAt)
     out.tags.push({
@@ -308,12 +308,12 @@ function sweptSection(out: Out, view: View, p: Placement & { kind: 'swept' }, cu
   const st = pathStations(p.path);
   for (const a of view.annotations) {
     const pts = tessellate(a.path, false);
-    out.lines.push({ points: pts.map(at), kind: a.kind, phase: a.phase });
+    out.lines.push({ points: pts.map(at), kind: a.kind, phase: a.phase, ref: a.id });
     for (const v of a.path)
       if (polys.some((o) => distToPolyline(v.at, o, true) <= TOL))
-        out.lines.push({ points: st.filter((t) => t <= T).map((t) => planToWorld(railPoint(p.path, t, v.at[0] * flip), v.at[1])), kind: a.kind, phase: a.phase });
+        out.lines.push({ points: st.filter((t) => t <= T).map((t) => planToWorld(railPoint(p.path, t, v.at[0] * flip), v.at[1])), kind: a.kind, phase: a.phase, ref: a.id });
     const label = annotationLabel(a);
-    if (label) out.tags.push({ at: at(pts[0]!), text: label, kind: 'note', phase: a.phase });
+    if (label) out.tags.push({ at: at(pts[0]!), text: label, kind: 'note', phase: a.phase, ref: a.id });
   }
   addDims(out, view, frame, polys);
   addFlags(out, view, frame, at([0, 1]));
@@ -339,9 +339,9 @@ function unfolded(out: Out, view: View, p: Placement & { kind: 'unfolded' }) {
   };
   for (const a of view.annotations) {
     const pts = tessellate(a.path, false);
-    out.lines.push({ points: follow(pts), kind: a.kind, phase: a.phase });
+    out.lines.push({ points: follow(pts), kind: a.kind, phase: a.phase, ref: a.id });
     const label = annotationLabel(a);
-    if (label) out.tags.push({ at: at(pts[0]!), text: label, kind: 'note', phase: a.phase });
+    if (label) out.tags.push({ at: at(pts[0]!), text: label, kind: 'note', phase: a.phase, ref: a.id });
   }
   addDims(out, view, frame, polys);
   addFlags(out, view, frame, at([0, 1]));

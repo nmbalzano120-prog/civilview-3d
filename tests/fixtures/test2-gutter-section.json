@@ -14,10 +14,42 @@
           "material": "stoneFill",
           "phase": "new",
           "outline": [
-            { "at": [-3.833333, 0], "conf": "labeled" },
-            { "at": [-2.5, 0], "arcMid": [0, -1], "conf": "labeled" },
-            { "at": [2.5, 0], "conf": "labeled" },
-            { "at": [3.833333, 0], "arcMid": [0, -2], "conf": "labeled" }
+            {
+              "at": [
+                -3.833333,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                -2.5,
+                0
+              ],
+              "arcMid": [
+                0,
+                -1
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                2.5,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                3.833333,
+                0
+              ],
+              "arcMid": [
+                0,
+                -2
+              ],
+              "conf": "labeled"
+            }
           ]
         },
         {
@@ -27,21 +59,106 @@
           "material": "bedding",
           "phase": "new",
           "outline": [
-            { "at": [-4.75, 0], "conf": "labeled" },
-            { "at": [-3.833333, 0], "arcMid": [0, -2], "conf": "labeled" },
-            { "at": [3.833333, 0], "conf": "labeled" },
-            { "at": [4.75, 0], "arcMid": [0, -2.75], "conf": "labeled" }
+            {
+              "at": [
+                -4.75,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                -3.833333,
+                0
+              ],
+              "arcMid": [
+                0,
+                -2
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                3.833333,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                4.75,
+                0
+              ],
+              "arcMid": [
+                0,
+                -2.75
+              ],
+              "conf": "labeled"
+            }
           ]
         }
       ],
       "annotations": [
-        { "id": "ground", "kind": "groundLine", "label": "Ground line", "path": [{ "at": [-6, 0] }, { "at": [6, 0] }] },
-        { "id": "cl", "kind": "centerline", "label": "℄ of stone gutter", "path": [{ "at": [0, -1] }, { "at": [0, 1.25] }] },
+        {
+          "id": "ground",
+          "kind": "groundLine",
+          "label": "Ground line",
+          "path": [
+            {
+              "at": [
+                -6,
+                0
+              ]
+            },
+            {
+              "at": [
+                6,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cl",
+          "kind": "centerline",
+          "label": "℄ of stone gutter",
+          "path": [
+            {
+              "at": [
+                0,
+                -1
+              ]
+            },
+            {
+              "at": [
+                0,
+                1.25
+              ]
+            }
+          ]
+        },
         {
           "id": "excavation-limit",
           "kind": "limit",
           "label": "Limits of unclassified excavation, ITEM 203.02",
-          "path": [{ "at": [-4.75, 0], "arcMid": [0, -2.75] }, { "at": [4.75, 0] }]
+          "path": [
+            {
+              "at": [
+                -4.75,
+                0
+              ],
+              "arcMid": [
+                0,
+                -2.75
+              ]
+            },
+            {
+              "at": [
+                4.75,
+                0
+              ]
+            }
+          ]
         }
       ],
       "dimensions": [
@@ -49,17 +166,124 @@
           "id": "top-chain",
           "axis": "u",
           "line": 1.6,
-          "points": [[-4.75, 0], [-3.833333, 0], [-2.5, 0], [2.5, 0], [3.833333, 0], [4.75, 0]],
-          "values": [0.916667, 1.333333, 5, 1.333333, 0.916667],
-          "labels": ["11\"", "1'-4\"", "5'-0\"", "1'-4\"", "11\""]
+          "points": [
+            [
+              -4.75,
+              0
+            ],
+            [
+              -3.833333,
+              0
+            ],
+            [
+              -2.5,
+              0
+            ],
+            [
+              2.5,
+              0
+            ],
+            [
+              3.833333,
+              0
+            ],
+            [
+              4.75,
+              0
+            ]
+          ],
+          "values": [
+            0.916667,
+            1.333333,
+            5,
+            1.333333,
+            0.916667
+          ],
+          "labels": [
+            "11\"",
+            "1'-4\"",
+            "5'-0\"",
+            "1'-4\"",
+            "11\""
+          ]
         },
         {
           "id": "depth-chain",
           "axis": "v",
           "line": 6,
-          "points": [[0, 0], [0, -1], [0, -2], [0, -2.75]],
-          "values": [1, 1, 0.75],
-          "labels": ["1'-0\"", "1'-0\" (MIN.)", "9\" (MIN.)"]
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              -1
+            ],
+            [
+              0,
+              -2
+            ],
+            [
+              0,
+              -2.75
+            ]
+          ],
+          "values": [
+            1,
+            1,
+            0.75
+          ],
+          "labels": [
+            "1'-0\"",
+            "1'-0\" (MIN.)",
+            "9\" (MIN.)"
+          ]
+        }
+      ],
+      "image": 1,
+      "callouts": [
+        {
+          "text": "11\" 1'-4\" 5'-0\" 1'-4\" 11\"",
+          "status": "labeled",
+          "ids": [
+            "top-chain"
+          ]
+        },
+        {
+          "text": "℄ OF STONE GUTTER",
+          "status": "labeled",
+          "ids": [
+            "cl"
+          ]
+        },
+        {
+          "text": "1'-0\" 1'-0\" (MIN.) 9\" (MIN.)",
+          "status": "labeled",
+          "ids": [
+            "depth-chain"
+          ]
+        },
+        {
+          "text": "STONE FILL (LIGHT) ITEM 620.03",
+          "status": "modeled",
+          "ids": [
+            "stone-fill"
+          ]
+        },
+        {
+          "text": "BEDDING MATERIAL ITEM 620.0801",
+          "status": "modeled",
+          "ids": [
+            "bedding"
+          ]
+        },
+        {
+          "text": "LIMITS OF UNCLASSIFIED EXCAVATION, ITEM 203.02",
+          "status": "labeled",
+          "ids": [
+            "excavation-limit"
+          ]
         }
       ]
     }

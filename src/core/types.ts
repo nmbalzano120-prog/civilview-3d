@@ -64,6 +64,8 @@ export interface ExtrudeSolid {
   material: MaterialKey;
   name?: string;
   phase?: Phase;
+  /** Id of the drawing-faithful item it came from (for highlighting). */
+  ref?: string;
 }
 
 export interface BoxSolid {
@@ -74,6 +76,8 @@ export interface BoxSolid {
   material: MaterialKey;
   name?: string;
   phase?: Phase;
+  /** Id of the drawing-faithful item it came from (for highlighting). */
+  ref?: string;
 }
 
 /** Cylinder between two points (pipes, drums, posts, manhole barrels). */
@@ -86,6 +90,8 @@ export interface CylinderSolid {
   segments?: number;
   name?: string;
   phase?: Phase;
+  /** Id of the drawing-faithful item it came from (for highlighting). */
+  ref?: string;
 }
 
 /** Rectangular beam between two points, `width` measured horizontally perpendicular, `height` vertically. */
@@ -98,6 +104,8 @@ export interface BeamSolid {
   material: MaterialKey;
   name?: string;
   phase?: Phase;
+  /** Id of the drawing-faithful item it came from (for highlighting). */
+  ref?: string;
 }
 
 /** A ready-made closed triangle mesh in world coordinates (swept drawing-faithful elements). */
@@ -109,6 +117,8 @@ export interface MeshSolid {
   material: MaterialKey;
   name?: string;
   phase?: Phase;
+  /** Id of the drawing-faithful item it came from (for highlighting). */
+  ref?: string;
 }
 
 export type Solid = ExtrudeSolid | BoxSolid | CylinderSolid | BeamSolid | MeshSolid;
@@ -121,6 +131,9 @@ export interface Dimension {
   label: string;
   /** Phases of what it measures: shown while any of them is visible. Unset: always shown. */
   phases?: Phase[];
+  /** How the value was obtained (drawing-faithful): scaled values are shown as approximate. */
+  conf?: 'labeled' | 'derived' | 'scaled';
+  ref?: string;
 }
 
 export interface Tag {
@@ -130,6 +143,7 @@ export interface Tag {
   kind: 'elev' | 'note' | 'flag';
   /** The phase of what it labels. Unset: always shown. */
   phase?: Phase;
+  ref?: string;
 }
 
 /** `outline`: a plan element drawn flat because the drawing gives it no height. */
@@ -141,6 +155,7 @@ export interface SceneLine {
   kind: LineKind;
   /** Unset: a reference line (ground, centerline) shown at every stage. */
   phase?: Phase;
+  ref?: string;
 }
 
 export interface CameraHint {

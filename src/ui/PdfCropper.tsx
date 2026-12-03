@@ -68,7 +68,22 @@ function Thumb({ doc, n, active, onPick }: { doc: PdfDocument; n: number; active
 
 const ZOOMS = [1, 1.5, 2, 3];
 
-export function PdfCropper({ doc, cropCount, maxCrops, onAdd, onClose }: { doc: PdfDocument; cropCount: number; maxCrops: number; onAdd: (c: PdfCrop) => void; onClose: () => void }) {
+export function PdfCropper({
+  doc,
+  cropCount,
+  maxCrops,
+  hint,
+  onAdd,
+  onClose,
+}: {
+  doc: PdfDocument;
+  cropCount: number;
+  maxCrops: number;
+  /** Shown in the header, e.g. what to crop for a reference. */
+  hint?: string;
+  onAdd: (c: PdfCrop) => void;
+  onClose: () => void;
+}) {
   const [pageNo, setPageNo] = useState(1);
   const [page, setPage] = useState<PdfPage | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -173,6 +188,7 @@ export function PdfCropper({ doc, cropCount, maxCrops, onAdd, onClose }: { doc: 
           <span className="text-xs text-slate-400">
             Page {pageNo} of {doc.pageCount}
           </span>
+          {hint && <span className="rounded bg-amber-500/20 px-2 py-0.5 text-xs text-amber-200">{hint}</span>}
           <select className="rounded border border-slate-600 bg-slate-950 px-1.5 py-1 text-xs" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label="Zoom">
             {ZOOMS.map((z) => (
               <option key={z} value={z}>

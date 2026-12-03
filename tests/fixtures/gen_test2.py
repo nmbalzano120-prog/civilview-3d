@@ -77,6 +77,28 @@ plan = {
     {"id": "curb-width", "axis": "v", "line": -0.545, "points": [P(-0.545, Cv), P(-0.545, Cv + FT(5))], "values": [r6(FT(5))], "labels": ["5\""]},
     {"id": "backing-depth", "axis": "v", "line": 1.56, "points": [P(1.56, Cv), P(1.56, Cv + FT(11))], "values": [r6(FT(11))], "labels": ["11\""]},
   ],
+  "image": 1,
+  "callouts": [
+    {"text": "℄ OF STONE GUTTER", "status": "labeled", "ids": ["gutter-cl"]},
+    {"text": "PT", "status": "labeled", "ids": ["gutter-cl"]},
+    {"text": "2'-6\" 2'-6\"", "status": "labeled", "ids": ["gutter-width"]},
+    {"text": "R 11'-9\"", "status": "labeled", "ids": ["r-inner"]},
+    {"text": "R 14'-3\"", "status": "labeled", "ids": ["r-cl"]},
+    {"text": "R 16'-9\"", "status": "labeled", "ids": ["r-outer"]},
+    {"text": "STONE CURB (TYPE A) ITEM 609.0301", "status": "modeled", "ids": ["stone-curb"]},
+    {"text": "CONCRETE BACKING", "status": "modeled", "ids": ["backing-1", "backing-2"]},
+    {"text": "1'-0\" GAP", "status": "flagged", "ids": ["gap", "backing-1", "backing-2"]},
+    {"text": "11\"", "status": "labeled", "ids": ["backing-depth"]},
+    {"text": "5\"", "status": "labeled", "ids": ["curb-width"]},
+    {"text": "40°", "status": "modeled", "ids": ["stone-curb"]},
+    {"text": "20°", "status": "modeled", "ids": ["stone-curb"]},
+    {"text": "4'-1\" (TYP.)", "status": "labeled", "ids": ["stone-length", "stone-length-ab"]},
+    {"text": "3'-2\" 3'-10\" 2'-1\" 4'-10\"", "status": "labeled", "ids": ["curb-x"]},
+    {"text": "7'-0\"", "status": "labeled", "ids": ["curb-x-7ft"]},
+    {"text": "4'-1\" 2'-8\" 1'-5\"", "status": "labeled", "ids": ["curb-y"]},
+    {"text": "END OF BARRIER", "status": "flagged", "ids": ["barrier-end"]},
+    {"text": "NOTE: TRANSITION RAIL TUBES NOT SHOWN FOR CLARITY.", "status": "flagged", "ids": ["posts"]},
+  ],
   "flags": [
     {"id": "beyond-pt", "at": P(-Rcl, 0.6), "text": "The stone gutter continues beyond the PT; that length is not shown on this detail."},
     {"id": "posts", "at": P(-4.16, -10.12), "text": "Guide rail posts are drawn (6) but their size, height and spacing aren't dimensioned here (see ST-52). Transition rail tubes are not shown (sheet note)."},
@@ -87,6 +109,7 @@ plan = {
 
 gutter = json.load(open(os.path.join(HERE, 'test2-gutter-section.json')))['views'][0]
 gutter['anchor'] = {"ref": "gutter-cl", "endCut": "curb-line"}
+gutter['image'] = 2
 
 s1, s2, s_end = FT(49), FT(98), 8.9
 elev = {
@@ -104,6 +127,14 @@ elev = {
   "dimensions": [
     {"id": "stones", "axis": "u", "line": 1.3, "points": [P(0, 0), P(s1, 0.5), P(s2, 0.5)], "values": [r6(s1), r6(s1)], "labels": ["4'-1\"", "4'-1\""]},
     {"id": "curb-height", "axis": "v", "line": 9.6, "points": [P(s_end, 0), P(s_end, 0.5)], "values": [0.5], "labels": ["6\" (TYP.) (CURB HEIGHT)"]},
+  ],
+  "image": 3,
+  "callouts": [
+    {"text": "4'-1\" 4'-1\"", "status": "labeled", "ids": ["stones"]},
+    {"text": "6\" (TYP.) (CURB HEIGHT)", "status": "labeled", "ids": ["curb-height"]},
+    {"text": "SLOPE LAST SECTION OF CURB TO MEET GROUND LINE", "status": "modeled", "ids": ["stone-curb"]},
+    {"text": "GROUND LINE", "status": "labeled", "ids": ["ground"]},
+    {"text": "STONE CURB (TYPE A) ITEM 609.0301", "status": "modeled", "ids": ["stone-curb"]},
   ],
   "flags": [
     {"id": "curb-depth", "at": P(2.2, -1.0), "text": "Curb depth below ground is drawn but not dimensioned; scaled at about 1'-4\"."},

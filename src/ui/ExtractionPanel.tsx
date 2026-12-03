@@ -4,8 +4,24 @@ import { extractFaithful, sampleExtractor, describeSampleError, cropLimit, MAX_C
 import { buildFaithfulPrompt } from '../extraction/prompt';
 import { isPdfFile, loadPdf, type PdfDocument } from '../extraction/pdf';
 import { PdfCropper, type PdfCrop } from './PdfCropper';
+import type { CropThumb } from './FaithfulPanel';
 
-export function ExtractionPanel({ onResult }: { onResult: (r: FaithfulExtraction) => void }) {
+/** A request from the checklist to crop a referenced note or sheet, then extract again with every crop. */
+export interface CropRequest {
+  target: string;
+  nonce: number;
+}
+
+export function ExtractionPanel({
+  onResult,
+  request,
+  confirmRerun,
+}: {
+  onResult: (r: FaithfulExtraction, crops: CropThumb[]) => void;
+  request?: CropRequest | null;
+  /** Asked before a re-run replaces the model; false cancels it. */
+  confirmRerun?: () => boolean;
+}) {
   const [image, setImage] = useState<File | null>(null);
   const [pdf, setPdf] = useState<PdfDocument | null>(null);
   const [crops, setCrops] = useState<PdfCrop[]>([]);
@@ -20,6 +36,9 @@ export function ExtractionPanel({ onResult }: { onResult: (r: FaithfulExtraction
   const [maxCrops, setMaxCrops] = useState(MAX_CROPS);
   const [drag, setDrag] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  const [hint, setHint] = useState<string | undefined>();
+  const rerunOnAdd = useRef(false);
+  const [rerun, setRerun] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -30,6 +49,31 @@ export function ExtractionPanel({ onResult }: { onResult: (r: FaithfulExtraction
       live = false;
     };
   }, []);
+
+  // "Add crop for …" from the checklist: open the picker for that target; adding the crop re-runs extraction.
+  useEffect(() => {
+    if (!request) return;
+    if (!pdf) {
+      setStatus({ kind: 'error', text: `To add ${request.target}, open the PDF that has it here, crop it, and extract again.` });
+      return;
+    }
+    if (crops.length >= maxCrops) {
+      setStatus({ kind: 'error', text: `To add ${request.target}, remove a crop first: ${maxCrops} is the most per extraction.` });
+      return;
+    }
+    rerunOnAdd.current = true;
+    setHint(`Crop ${request.target}, then Add crop: extraction runs again with every crop.`);
+    setPicker(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request?.nonce]);
+
+  useEffect(() => {
+    if (!rerun) return;
+    setRerun(false);
+    if (confirmRerun && !confirmRerun()) return;
+    void run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rerun]);
 
   const clearPdf = useCallback(() => {
     setPdf((d) => {
@@ -109,7 +153,7 @@ export function ExtractionPanel({ onResult }: { onResult: (r: FaithfulExtraction
       const pdfText = crops.map((c) => ({ label: c.label, text: c.text }));
       const prompt = buildFaithfulPrompt(MODULES, notes, labels, pdfText);
       const r = await extractFaithful(sampleExtractor, prompt, { images, notes, mode }, MODULES, undefined, abort.current.signal);
-      onResult(r);
+      onResult(r, image ? (preview ? [{ label: image.name, url: preview }] : []) : crops.map((c) => ({ label: c.label, url: c.url })));
       const els = r.model.views.reduce((n, v) => n + v.elements.length, 0);
       const flags = r.model.views.reduce((n, v) => n + v.flags.length, 0);
       setStatus({
@@ -244,11 +288,22 @@ export function ExtractionPanel({ onResult }: { onResult: (r: FaithfulExtraction
           doc={pdf}
           cropCount={crops.length}
           maxCrops={maxCrops}
+          hint={hint}
           onAdd={(c) => {
             setCrops((cs) => [...cs, c]);
-            if (crops.length + 1 >= maxCrops) setPicker(false);
+            if (rerunOnAdd.current) {
+              rerunOnAdd.current = false;
+              setHint(undefined);
+              setPicker(false);
+              setRerun(true);
+            } else if (crops.length + 1 >= maxCrops) setPicker(false);
           }}
-          onClose={() => setPicker(false)}
+          onClose={() => {
+            // Declining leaves the reference as a flagged label (build Q14).
+            rerunOnAdd.current = false;
+            setHint(undefined);
+            setPicker(false);
+          }}
         />
       )}
     </section>

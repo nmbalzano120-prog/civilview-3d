@@ -93,6 +93,19 @@ export const PHASE_SWATCH: Record<Phase, string> = {
 };
 
 const phased = new Map<string, THREE.MeshStandardMaterial>();
+const lit = new Map<THREE.MeshStandardMaterial, THREE.MeshStandardMaterial>();
+
+/** The same material glowing blue: an element picked in the checklist or the 3D view. */
+export function highlighted(m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
+  let h = lit.get(m);
+  if (!h) {
+    h = m.clone();
+    h.emissive = new THREE.Color('#1d4ed8');
+    h.emissiveIntensity = 0.55;
+    lit.set(m, h);
+  }
+  return h;
+}
 
 /** Diagonal see-through stripes in world space, so a removal reads as hatched from every side. */
 function hatch(m: THREE.MeshStandardMaterial) {

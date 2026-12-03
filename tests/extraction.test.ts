@@ -21,6 +21,11 @@ describe('faithful extraction prompt', () => {
     for (const a of ['"u"', '"v"', '"aligned"', '"radius"']) expect(prompt).toContain(a);
   });
 
+  it('asks for every callout per crop, references to add, and which image each view came from', () => {
+    for (const key of ['"callouts"', '"references"', '"image"', '"modeled"', '"labeled"', '"flagged"', '"target"']) expect(prompt).toContain(key);
+    expect(prompt).toMatch(/every piece of text on each crop/i);
+  });
+
   it('lists every material key and says what to do when none fits', () => {
     for (const k of MATERIAL_KEYS) expect(prompt).toContain(k);
     expect(prompt).toMatch(/drawing's own material text/);

@@ -2,7 +2,21 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import { Line } from '@react-three/drei';
 import type { SceneSpec, Solid, Dimension, Tag, Vec3, SceneLine, LineKind } from '../core/types';
-import { getPhasedMaterial, isTranslucent } from './materials';
+import { getPhasedMaterial, highlighted, isTranslucent } from './materials';
+import { dimLabel } from '../faithful/confidence';
+
+/** What the toolbar can switch off. All on by default (build Q18). */
+export interface Layers {
+  dims: boolean;
+  /** Elevation tags. */
+  elev: boolean;
+  /** Element and line labels, and flags. */
+  labels: boolean;
+  /** Phase styling (muted existing, hatched removal, orange temporary); off draws every solid in its material. */
+  phases: boolean;
+}
+
+export const ALL_LAYERS: Layers = { dims: true, elev: true, labels: true, phases: true };
 import { labelTexture, type LabelStyle } from './labels';
 
 const EXTRUDE_TO_LOCAL = (x1: number) => new THREE.Matrix4().set(0, 0, -1, x1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1);
@@ -67,17 +81,27 @@ function buildGeometry(s: Solid): Built | null {
 
 const EDGE_MAT = new THREE.LineBasicMaterial({ color: '#1f2937', transparent: true, opacity: 0.55 });
 
-function SolidMesh({ s }: { s: Solid }) {
+function SolidMesh({ s, phases, lit, onPick }: { s: Solid; phases: boolean; lit: boolean; onPick?: (ref: string | null) => void }) {
   const built = useMemo(() => buildGeometry(s), [s]);
   // Drawing-faithful solids carry a phase; outline them so adjoining regions read apart, as on the sheet.
   const edges = useMemo(() => (built && s.phase ? new THREE.EdgesGeometry(built.geometry, 25) : null), [built, s.phase]);
   if (!built) return null;
-  const translucent = isTranslucent(s.material, s.phase);
+  const phase = phases ? s.phase : undefined;
+  const translucent = isTranslucent(s.material, phase);
+  const base = getPhasedMaterial(s.material, phase);
   return (
     <group position={built.position} rotation={built.quaternion ? undefined : built.rotation} quaternion={built.quaternion}>
       <mesh
         geometry={built.geometry}
-        material={getPhasedMaterial(s.material, s.phase)}
+        material={lit ? highlighted(base) : base}
+        onClick={
+          s.ref && onPick
+            ? (e) => {
+                e.stopPropagation();
+                onPick(s.ref!);
+              }
+            : undefined
+        }
         castShadow={!translucent}
         receiveShadow
         renderOrder={translucent ? 2 : 0}
@@ -100,14 +124,14 @@ const LINE_STYLE: Record<LineKind, { color: string; dashed: boolean }> = {
   other: { color: '#334155', dashed: false },
 };
 
-function LineView({ l, unit }: { l: SceneLine; unit: number }) {
+function LineView({ l, unit, lit }: { l: SceneLine; unit: number; lit: boolean }) {
   const st = LINE_STYLE[l.kind];
   if (l.points.length < 2) return null;
   return (
     <Line
       points={l.points}
-      color={l.phase === 'remove' ? '#dc2626' : st.color}
-      lineWidth={2}
+      color={lit ? '#2563eb' : l.phase === 'remove' ? '#dc2626' : st.color}
+      lineWidth={lit ? 4 : 2}
       dashed={st.dashed}
       dashSize={unit * 4}
       gapSize={unit * 2.5}
@@ -130,7 +154,7 @@ export function Label({ at, text, style, size = 0.022 }: { at: Vec3; text: strin
 
 const DIM_COLOR = '#1d4ed8';
 
-function DimensionView({ d, unit }: { d: Dimension; unit: number }) {
+function DimensionView({ d, unit, lit }: { d: Dimension; unit: number; lit: boolean }) {
   const a = new THREE.Vector3(...d.a);
   const b = new THREE.Vector3(...d.b);
   const off = new THREE.Vector3(...d.offset);
@@ -158,10 +182,10 @@ function DimensionView({ d, unit }: { d: Dimension; unit: number }) {
     <group>
       {segs.map(([p, q], i) =>
         off.length() < 1e-6 && (i === 1 || i === 2) ? null : (
-          <Line key={i} points={[p, q]} color={DIM_COLOR} lineWidth={1.6} depthTest={false} renderOrder={9} transparent />
+          <Line key={i} points={[p, q]} color={lit ? '#ea580c' : d.conf === 'scaled' ? '#d97706' : DIM_COLOR} lineWidth={lit ? 3 : 1.6} depthTest={false} renderOrder={9} transparent />
         ),
       )}
-      <Label at={[mid.x, mid.y, mid.z]} text={d.label} style="dim" size={0.021} />
+      <Label at={[mid.x, mid.y, mid.z]} text={dimLabel(d.label, d.conf)} style={d.conf === 'scaled' ? 'dimScaled' : 'dim'} size={0.021} />
     </group>
   );
 }
@@ -177,20 +201,34 @@ function TagView({ t }: { t: Tag }) {
   return <Label at={t.at} text={t.text} style={t.kind === 'elev' ? 'elev' : 'note'} size={t.kind === 'elev' ? 0.02 : 0.019} />;
 }
 
-export function SceneView({ scene, showDims, showTags }: { scene: SceneSpec; showDims: boolean; showTags: boolean }) {
+export function SceneView({
+  scene,
+  layers,
+  highlight,
+  onPick,
+}: {
+  scene: SceneSpec;
+  layers: Layers;
+  highlight?: ReadonlySet<string>;
+  onPick?: (ref: string | null) => void;
+}) {
+  const lit = (ref?: string) => !!ref && !!highlight?.has(ref);
+  const tagShown = (t: Tag) => (t.kind === 'elev' ? layers.elev : layers.labels);
   const { min, max } = scene.bounds;
   const extent = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
   const unit = Math.max(0.15, Math.min(extent * 0.006, 6));
   return (
     <group position={[0, -scene.datum, 0]}>
       {scene.solids.map((s, i) => (
-        <SolidMesh key={i} s={s} />
+        <SolidMesh key={i} s={s} phases={layers.phases} lit={lit(s.ref)} onPick={onPick} />
       ))}
       {(scene.lines ?? []).map((l, i) => (
-        <LineView key={i} l={l} unit={unit} />
+        <LineView key={i} l={l} unit={unit} lit={lit(l.ref)} />
       ))}
-      {showDims && scene.dims.map((d, i) => <DimensionView key={i} d={d} unit={unit} />)}
-      {showTags && scene.tags.map((t, i) => <TagView key={i} t={t} />)}
+      {layers.dims && scene.dims.map((d, i) => <DimensionView key={i} d={d} unit={unit} lit={lit(d.ref)} />)}
+      {scene.tags.filter(tagShown).map((t, i) => (
+        <TagView key={i} t={t} />
+      ))}
     </group>
   );
 }

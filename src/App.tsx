@@ -11,7 +11,9 @@ import { exaggerate } from './core/geom';
 import { evaluateFaithful, type FaithfulEvaluated } from './faithful';
 import { FAITHFUL_SAMPLES } from './faithful/samples';
 import { filterStage, PHASES, PHASE_LABEL, type Stage } from './core/phase';
-import { FaithfulPanel } from './ui/FaithfulPanel';
+import { FaithfulPanel, type CropThumb } from './ui/FaithfulPanel';
+import type { CropRequest } from './ui/ExtractionPanel';
+import { ALL_LAYERS, type Layers } from './render/SceneView';
 
 type FaithfulShown = Extract<FaithfulEvaluated, { ok: true }>;
 
@@ -66,8 +68,10 @@ export default function App() {
   const [presetId, setPresetId] = useState(init.presetId);
   const [sources, setSources] = useState<Record<string, FieldSource>>({});
   const [presetIssues, setPresetIssues] = useState<string[]>([]);
-  const [showDims, setShowDims] = useState(true);
-  const [showTags, setShowTags] = useState(true);
+  const [layers, setLayers] = useState<Layers>(ALL_LAYERS);
+  const [highlight, setHighlight] = useState<ReadonlySet<string>>(new Set());
+  const [faithfulCrops, setFaithfulCrops] = useState<CropThumb[]>([]);
+  const [cropRequest, setCropRequest] = useState<CropRequest | null>(null);
   const [showGrid, setShowGrid] = useState(true);
   const [camera, setCamera] = useState<{ preset: CameraPreset; nonce: number }>({ preset: 'iso', nonce: 1 });
   const [tb, setTb] = useState<TitleBlock>(loadTitleBlock);
@@ -137,6 +141,8 @@ export default function App() {
     }
     setFaithfulError(null);
     setFaithful({ ...r, sampleId: id, notes: [] });
+    setFaithfulCrops([]);
+    setHighlight(new Set());
     setStage('both');
     setPresetIssues([]);
     setPresetId('');
@@ -156,7 +162,7 @@ export default function App() {
   };
 
   /** Extraction always gives a faithful model; a preset is used only if the user picks the suggestion. */
-  const onExtract = (r: FaithfulExtraction) => {
+  const onExtract = (r: FaithfulExtraction, crops: CropThumb[]) => {
     const ev = evaluateFaithful(r.model);
     if (!ev.ok) {
       setFaithfulError(ev.issues.join('; '));
@@ -164,6 +170,8 @@ export default function App() {
     }
     setFaithfulError(null);
     setFaithful({ ...ev, sampleId: '', suggestion: r.presetSuggestion, notes: r.notes });
+    setFaithfulCrops(crops);
+    setHighlight(new Set());
     setStage('both');
     setPresetIssues([]);
     setPresetId('');
@@ -297,7 +305,7 @@ export default function App() {
             {faithfulError && <p className="text-[11px] text-red-300">{faithfulError}</p>}
           </section>
 
-          <ExtractionPanel onResult={onExtract} />
+          <ExtractionPanel onResult={onExtract} request={cropRequest} />
 
           {faithful && (faithful.suggestion || faithful.notes.length > 0) && (
             <section className="space-y-1 rounded border border-slate-700 bg-slate-900/60 p-2 text-[11px] text-slate-300">
@@ -331,7 +339,14 @@ export default function App() {
           )}
 
           {faithful ? (
-            <FaithfulPanel model={faithful.model} warnings={faithful.warnings} />
+            <FaithfulPanel
+              model={faithful.model}
+              warnings={faithful.warnings}
+              crops={faithfulCrops}
+              highlight={highlight}
+              onHighlight={(ids) => setHighlight(new Set(ids))}
+              onAddCrop={(target) => setCropRequest((r) => ({ target, nonce: (r?.nonce ?? 0) + 1 }))}
+            />
           ) : (
           <>
           <div className="flex gap-1 rounded bg-slate-800 p-1 text-xs">
@@ -387,7 +402,15 @@ export default function App() {
       {/* Viewport */}
       <main className="relative order-1 h-[62vh] min-h-[320px] w-full md:order-2 md:h-full md:flex-1">
         {displayScene ? (
-          <Viewport ref={viewport} scene={displayScene} showDims={showDims} showTags={showTags} showGrid={showGrid} camera={camera} />
+          <Viewport
+            ref={viewport}
+            scene={displayScene}
+            layers={faithful ? layers : { ...layers, phases: true }}
+            highlight={faithful ? highlight : undefined}
+            onPick={faithful ? (ref) => setHighlight(new Set(ref ? [ref] : [])) : undefined}
+            showGrid={showGrid}
+            camera={camera}
+          />
         ) : (
           <div className="grid h-full place-items-center text-slate-400">Fix the highlighted inputs to build the model.</div>
         )}
@@ -412,15 +435,24 @@ export default function App() {
           <div className="pointer-events-auto flex overflow-hidden rounded-md border border-slate-300 bg-white/95 text-xs shadow">
             {(
               [
-                ['Dims', showDims, setShowDims],
-                ['Elev. tags', showTags, setShowTags],
-                ['Grid', showGrid, setShowGrid],
+                ['Dims', 'dims'],
+                ['Labels', 'labels'],
+                ['Elev. tags', 'elev'],
+                ...(faithful ? ([['Phases', 'phases']] as const) : []),
               ] as const
-            ).map(([label, on, set]) => (
-              <button key={label} onClick={() => set(!on)} aria-pressed={on} className={`px-2.5 py-1.5 font-semibold ${on ? 'bg-sky-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
+            ).map(([label, key]) => (
+              <button
+                key={label}
+                onClick={() => setLayers((l) => ({ ...l, [key]: !l[key] }))}
+                aria-pressed={layers[key]}
+                className={`px-2.5 py-1.5 font-semibold ${layers[key] ? 'bg-sky-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+              >
                 {label}
               </button>
             ))}
+            <button onClick={() => setShowGrid(!showGrid)} aria-pressed={showGrid} className={`px-2.5 py-1.5 font-semibold ${showGrid ? 'bg-sky-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
+              Grid
+            </button>
             <select
               className="border-l border-slate-300 bg-transparent px-1 font-semibold text-slate-700"
               value={ve}

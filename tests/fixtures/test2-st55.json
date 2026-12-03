@@ -538,6 +538,146 @@
           ]
         }
       ],
+      "image": 1,
+      "callouts": [
+        {
+          "text": "℄ OF STONE GUTTER",
+          "status": "labeled",
+          "ids": [
+            "gutter-cl"
+          ]
+        },
+        {
+          "text": "PT",
+          "status": "labeled",
+          "ids": [
+            "gutter-cl"
+          ]
+        },
+        {
+          "text": "2'-6\" 2'-6\"",
+          "status": "labeled",
+          "ids": [
+            "gutter-width"
+          ]
+        },
+        {
+          "text": "R 11'-9\"",
+          "status": "labeled",
+          "ids": [
+            "r-inner"
+          ]
+        },
+        {
+          "text": "R 14'-3\"",
+          "status": "labeled",
+          "ids": [
+            "r-cl"
+          ]
+        },
+        {
+          "text": "R 16'-9\"",
+          "status": "labeled",
+          "ids": [
+            "r-outer"
+          ]
+        },
+        {
+          "text": "STONE CURB (TYPE A) ITEM 609.0301",
+          "status": "modeled",
+          "ids": [
+            "stone-curb"
+          ]
+        },
+        {
+          "text": "CONCRETE BACKING",
+          "status": "modeled",
+          "ids": [
+            "backing-1",
+            "backing-2"
+          ]
+        },
+        {
+          "text": "1'-0\" GAP",
+          "status": "flagged",
+          "ids": [
+            "gap",
+            "backing-1",
+            "backing-2"
+          ]
+        },
+        {
+          "text": "11\"",
+          "status": "labeled",
+          "ids": [
+            "backing-depth"
+          ]
+        },
+        {
+          "text": "5\"",
+          "status": "labeled",
+          "ids": [
+            "curb-width"
+          ]
+        },
+        {
+          "text": "40°",
+          "status": "modeled",
+          "ids": [
+            "stone-curb"
+          ]
+        },
+        {
+          "text": "20°",
+          "status": "modeled",
+          "ids": [
+            "stone-curb"
+          ]
+        },
+        {
+          "text": "4'-1\" (TYP.)",
+          "status": "labeled",
+          "ids": [
+            "stone-length",
+            "stone-length-ab"
+          ]
+        },
+        {
+          "text": "3'-2\" 3'-10\" 2'-1\" 4'-10\"",
+          "status": "labeled",
+          "ids": [
+            "curb-x"
+          ]
+        },
+        {
+          "text": "7'-0\"",
+          "status": "labeled",
+          "ids": [
+            "curb-x-7ft"
+          ]
+        },
+        {
+          "text": "4'-1\" 2'-8\" 1'-5\"",
+          "status": "labeled",
+          "ids": [
+            "curb-y"
+          ]
+        },
+        {
+          "text": "END OF BARRIER",
+          "status": "flagged",
+          "ids": [
+            "barrier-end"
+          ]
+        },
+        {
+          "text": "NOTE: TRANSITION RAIL TUBES NOT SHOWN FOR CLARITY.",
+          "status": "flagged",
+          "ids": [
+            "posts"
+          ]
+        }
+      ],
       "flags": [
         {
           "id": "beyond-pt",
@@ -813,6 +953,51 @@
           ]
         }
       ],
+      "image": 2,
+      "callouts": [
+        {
+          "text": "11\" 1'-4\" 5'-0\" 1'-4\" 11\"",
+          "status": "labeled",
+          "ids": [
+            "top-chain"
+          ]
+        },
+        {
+          "text": "℄ OF STONE GUTTER",
+          "status": "labeled",
+          "ids": [
+            "cl"
+          ]
+        },
+        {
+          "text": "1'-0\" 1'-0\" (MIN.) 9\" (MIN.)",
+          "status": "labeled",
+          "ids": [
+            "depth-chain"
+          ]
+        },
+        {
+          "text": "STONE FILL (LIGHT) ITEM 620.03",
+          "status": "modeled",
+          "ids": [
+            "stone-fill"
+          ]
+        },
+        {
+          "text": "BEDDING MATERIAL ITEM 620.0801",
+          "status": "modeled",
+          "ids": [
+            "bedding"
+          ]
+        },
+        {
+          "text": "LIMITS OF UNCLASSIFIED EXCAVATION, ITEM 203.02",
+          "status": "labeled",
+          "ids": [
+            "excavation-limit"
+          ]
+        }
+      ],
       "anchor": {
         "ref": "gutter-cl",
         "endCut": "curb-line"
@@ -990,6 +1175,44 @@
           ],
           "labels": [
             "6\" (TYP.) (CURB HEIGHT)"
+          ]
+        }
+      ],
+      "image": 3,
+      "callouts": [
+        {
+          "text": "4'-1\" 4'-1\"",
+          "status": "labeled",
+          "ids": [
+            "stones"
+          ]
+        },
+        {
+          "text": "6\" (TYP.) (CURB HEIGHT)",
+          "status": "labeled",
+          "ids": [
+            "curb-height"
+          ]
+        },
+        {
+          "text": "SLOPE LAST SECTION OF CURB TO MEET GROUND LINE",
+          "status": "modeled",
+          "ids": [
+            "stone-curb"
+          ]
+        },
+        {
+          "text": "GROUND LINE",
+          "status": "labeled",
+          "ids": [
+            "ground"
+          ]
+        },
+        {
+          "text": "STONE CURB (TYPE A) ITEM 609.0301",
+          "status": "modeled",
+          "ids": [
+            "stone-curb"
           ]
         }
       ],
