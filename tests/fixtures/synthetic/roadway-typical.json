@@ -1,0 +1,837 @@
+{
+ "title": "Roadway typical section (synthetic)",
+ "views": [
+  {
+   "id": "typ",
+   "type": "section",
+   "image": 1,
+   "title": "TYPICAL SECTION",
+   "scale": "3/8\" = 1'-0\"",
+   "elements": [
+    {
+     "id": "top",
+     "name": "Asphalt top course",
+     "material": "asphalt",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -22.0,
+        -0.64
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -12.0,
+        -0.24
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0,
+        -0.0
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        12.0,
+        -0.24
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        22.0,
+        -0.64
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        22.0,
+        -0.765
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        12.0,
+        -0.365
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0,
+        -0.125
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -12.0,
+        -0.365
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -22.0,
+        -0.765
+       ],
+       "conf": "derived"
+      }
+     ]
+    },
+    {
+     "id": "binder",
+     "name": "Asphalt binder course",
+     "material": "binder",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -22.0,
+        -0.765
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -12.0,
+        -0.365
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0,
+        -0.125
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        12.0,
+        -0.365
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        22.0,
+        -0.765
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        22.0,
+        -0.973333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        12.0,
+        -0.573333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0,
+        -0.333333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -12.0,
+        -0.573333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -22.0,
+        -0.973333
+       ],
+       "conf": "derived"
+      }
+     ]
+    },
+    {
+     "id": "base",
+     "name": "Asphalt base course",
+     "material": "base",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -22.0,
+        -0.973333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -12.0,
+        -0.573333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0,
+        -0.333333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        12.0,
+        -0.573333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        22.0,
+        -0.973333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        22.0,
+        -1.473333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        12.0,
+        -1.073333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0,
+        -0.833333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -12.0,
+        -1.073333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -22.0,
+        -1.473333
+       ],
+       "conf": "derived"
+      }
+     ]
+    },
+    {
+     "id": "subbase",
+     "name": "Subbase course",
+     "material": "subbase",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -22.0,
+        -1.473333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -12.0,
+        -1.073333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0,
+        -0.833333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        12.0,
+        -1.073333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        22.0,
+        -1.473333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        22.0,
+        -2.473333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        12.0,
+        -2.073333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0,
+        -1.833333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -12.0,
+        -2.073333
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        -22.0,
+        -2.473333
+       ],
+       "conf": "derived"
+      }
+     ]
+    },
+    {
+     "id": "curb",
+     "name": "Concrete curb",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        22.0,
+        -1.806667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        22.666667,
+        -1.806667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        22.666667,
+        -0.14
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        22.0,
+        -0.14
+       ],
+       "conf": "labeled"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "cl",
+     "kind": "centerline",
+     "label": "℄ CONSTRUCTION AND P.G.L.",
+     "path": [
+      {
+       "at": [
+        0,
+        -2.5
+       ]
+      },
+      {
+       "at": [
+        0,
+        4.5
+       ]
+      }
+     ]
+    },
+    {
+     "id": "grading",
+     "kind": "groundLine",
+     "label": "Graded ditch",
+     "path": [
+      {
+       "at": [
+        -22.0,
+        -0.64
+       ]
+      },
+      {
+       "at": [
+        -34.0,
+        -3.64
+       ]
+      },
+      {
+       "at": [
+        -36.0,
+        -3.64
+       ]
+      },
+      {
+       "at": [
+        -44.0,
+        0.36
+       ]
+      },
+      {
+       "at": [
+        -47.0,
+        0.36
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ground-r",
+     "kind": "groundLine",
+     "label": "Ground behind curb",
+     "path": [
+      {
+       "at": [
+        22.666667,
+        -0.14
+       ]
+      },
+      {
+       "at": [
+        26.666667,
+        -0.14
+       ]
+      }
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "widths",
+     "axis": "u",
+     "points": [
+      [
+       -22.0,
+       -0.64
+      ],
+      [
+       -12.0,
+       -0.24
+      ],
+      [
+       0,
+       -0.0
+      ],
+      [
+       12.0,
+       -0.24
+      ],
+      [
+       22.0,
+       -0.64
+      ]
+     ],
+     "values": [
+      10.0,
+      12.0,
+      12.0,
+      10.0
+     ],
+     "labels": [
+      "10'-0\"",
+      "12'-0\"",
+      "12'-0\"",
+      "10'-0\""
+     ],
+     "overall": {
+      "value": 44.0,
+      "label": "44'-0\""
+     },
+     "conf": "labeled",
+     "line": 3.5
+    },
+    {
+     "id": "depths",
+     "axis": "v",
+     "points": [
+      [
+       -22.0,
+       -0.64
+      ],
+      [
+       -22.0,
+       -0.765
+      ],
+      [
+       -22.0,
+       -0.973333
+      ],
+      [
+       -22.0,
+       -1.473333
+      ],
+      [
+       -22.0,
+       -2.473333
+      ]
+     ],
+     "values": [
+      0.125,
+      0.208333,
+      0.5,
+      1.0
+     ],
+     "labels": [
+      "1½\"",
+      "2½\"",
+      "6\"",
+      "1'-0\""
+     ],
+     "overall": {
+      "value": 1.8333333333333335,
+      "label": "1'-10\""
+     },
+     "conf": "labeled",
+     "line": -22.5
+    },
+    {
+     "id": "ditch",
+     "axis": "u",
+     "points": [
+      [
+       -44.0,
+       0.36
+      ],
+      [
+       -36.0,
+       -3.64
+      ],
+      [
+       -34.0,
+       -3.64
+      ],
+      [
+       -22.0,
+       -0.64
+      ]
+     ],
+     "values": [
+      8.0,
+      2.0,
+      12.0
+     ],
+     "labels": [
+      "8'-0\"",
+      "2'-0\"",
+      "12'-0\""
+     ],
+     "conf": "labeled",
+     "line": -5.140000000000001
+    },
+    {
+     "id": "ditch-depth",
+     "axis": "v",
+     "points": [
+      [
+       -34.0,
+       -3.64
+      ],
+      [
+       -22.0,
+       -0.64
+      ]
+     ],
+     "values": [
+      3.0
+     ],
+     "labels": [
+      "3'-0\""
+     ],
+     "conf": "labeled",
+     "line": -35.0
+    },
+    {
+     "id": "curb-w",
+     "axis": "u",
+     "points": [
+      [
+       22.0,
+       -0.14
+      ],
+      [
+       22.666667,
+       -0.14
+      ]
+     ],
+     "values": [
+      0.666667
+     ],
+     "labels": [
+      "8\""
+     ],
+     "conf": "labeled",
+     "line": 1.06
+    },
+    {
+     "id": "reveal",
+     "axis": "v",
+     "points": [
+      [
+       22.0,
+       -0.64
+      ],
+      [
+       22.0,
+       -0.14
+      ]
+     ],
+     "values": [
+      0.5
+     ],
+     "labels": [
+      "6\""
+     ],
+     "conf": "labeled",
+     "line": 20.8
+    },
+    {
+     "id": "curb-h",
+     "axis": "v",
+     "points": [
+      [
+       22.666667,
+       -1.806667
+      ],
+      [
+       22.666667,
+       -0.14
+      ]
+     ],
+     "values": [
+      1.666667
+     ],
+     "labels": [
+      "1'-8\""
+     ],
+     "conf": "labeled",
+     "line": 23.866666666666667
+    }
+   ],
+   "callouts": [
+    {
+     "text": "1½\" ASPHALT TOP COURSE",
+     "status": "modeled",
+     "ids": [
+      "top"
+     ]
+    },
+    {
+     "text": "2½\" ASPHALT BINDER COURSE",
+     "status": "modeled",
+     "ids": [
+      "binder"
+     ]
+    },
+    {
+     "text": "6\" ASPHALT BASE COURSE",
+     "status": "modeled",
+     "ids": [
+      "base"
+     ]
+    },
+    {
+     "text": "12\" SUBBASE COURSE",
+     "status": "modeled",
+     "ids": [
+      "subbase"
+     ]
+    },
+    {
+     "text": "CONCRETE CURB",
+     "status": "modeled",
+     "ids": [
+      "curb"
+     ]
+    },
+    {
+     "text": "TRAVEL LANE",
+     "status": "labeled",
+     "ids": [
+      "widths"
+     ]
+    },
+    {
+     "text": "SHOULDER",
+     "status": "labeled",
+     "ids": [
+      "widths"
+     ]
+    },
+    {
+     "text": "10'-0\"",
+     "status": "labeled",
+     "ids": [
+      "widths"
+     ]
+    },
+    {
+     "text": "12'-0\"",
+     "status": "labeled",
+     "ids": [
+      "widths",
+      "ditch"
+     ]
+    },
+    {
+     "text": "44'-0\"",
+     "status": "labeled",
+     "ids": [
+      "widths"
+     ]
+    },
+    {
+     "text": "2%",
+     "status": "labeled",
+     "ids": [
+      "top"
+     ]
+    },
+    {
+     "text": "4%",
+     "status": "labeled",
+     "ids": [
+      "top"
+     ]
+    },
+    {
+     "text": "℄ CONSTRUCTION AND P.G.L.",
+     "status": "labeled",
+     "ids": [
+      "cl"
+     ]
+    },
+    {
+     "text": "1½\"",
+     "status": "labeled",
+     "ids": [
+      "depths"
+     ]
+    },
+    {
+     "text": "2½\"",
+     "status": "labeled",
+     "ids": [
+      "depths"
+     ]
+    },
+    {
+     "text": "6\"",
+     "status": "labeled",
+     "ids": [
+      "depths",
+      "reveal"
+     ]
+    },
+    {
+     "text": "1'-0\"",
+     "status": "labeled",
+     "ids": [
+      "depths"
+     ]
+    },
+    {
+     "text": "1'-10\"",
+     "status": "labeled",
+     "ids": [
+      "depths"
+     ]
+    },
+    {
+     "text": "1:4",
+     "status": "labeled",
+     "ids": [
+      "grading"
+     ]
+    },
+    {
+     "text": "1:2",
+     "status": "labeled",
+     "ids": [
+      "grading"
+     ]
+    },
+    {
+     "text": "DITCH",
+     "status": "labeled",
+     "ids": [
+      "grading"
+     ]
+    },
+    {
+     "text": "8'-0\"",
+     "status": "labeled",
+     "ids": [
+      "ditch"
+     ]
+    },
+    {
+     "text": "2'-0\"",
+     "status": "labeled",
+     "ids": [
+      "ditch"
+     ]
+    },
+    {
+     "text": "3'-0\"",
+     "status": "labeled",
+     "ids": [
+      "ditch-depth"
+     ]
+    },
+    {
+     "text": "8\"",
+     "status": "labeled",
+     "ids": [
+      "curb-w"
+     ]
+    },
+    {
+     "text": "1'-8\"",
+     "status": "labeled",
+     "ids": [
+      "curb-h"
+     ]
+    }
+   ]
+  }
+ ]
+}
