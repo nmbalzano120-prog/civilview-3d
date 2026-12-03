@@ -21,6 +21,18 @@ export function FaithfulPanel({ model, warnings }: { model: FaithfulModel; warni
       ) : (
         <p className="rounded border border-emerald-800 bg-emerald-950/40 p-2 text-[11px] text-emerald-200">✓ Outlines and dimensions agree with each other.</p>
       )}
+      {model.views.some((v) => v.flags.length > 0) && (
+        <div className="space-y-1">
+          <h3 className="text-xs font-semibold text-amber-300">Flagged: not on the crops or not readable</h3>
+          {model.views.flatMap((v) =>
+            v.flags.map((f) => (
+              <p key={`${v.id}/${f.id}`} className="rounded border border-amber-800/70 bg-amber-950/30 p-1.5 text-[11px] text-amber-100">
+                ⚑ {f.text}
+              </p>
+            )),
+          )}
+        </div>
+      )}
       {model.views.map((v) => (
         <div key={v.id} className="space-y-1">
           <h3 className="text-xs font-semibold text-slate-300">

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type LabelStyle = 'dim' | 'elev' | 'note';
+export type LabelStyle = 'dim' | 'elev' | 'note' | 'flag';
 
 interface StyleDef {
   bg: string;
@@ -12,6 +12,7 @@ const STYLES: Record<LabelStyle, StyleDef> = {
   dim: { bg: 'rgba(255,255,255,0.92)', fg: '#0b3d91', border: '#0b3d91' },
   elev: { bg: 'rgba(17,24,39,0.9)', fg: '#facc15', border: '#facc15' },
   note: { bg: 'rgba(17,24,39,0.82)', fg: '#f8fafc', border: 'rgba(248,250,252,0.6)' },
+  flag: { bg: 'rgba(120,53,15,0.92)', fg: '#fde68a', border: '#f59e0b' },
 };
 
 export interface LabelTexture {

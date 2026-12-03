@@ -42,6 +42,16 @@ function buildGeometry(s: Solid): Built | null {
       const q = new THREE.Quaternion().setFromUnitVectors(UP, dir.normalize());
       return { geometry: g, position: a.add(b).multiplyScalar(0.5), rotation: new THREE.Euler(), quaternion: q };
     }
+    case 'mesh': {
+      if (s.indices.length < 3) return null;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(s.positions, 3));
+      g.setIndex(s.indices);
+      // flat shading: sharp corners of a drawn outline stay sharp
+      const flat = g.toNonIndexed();
+      flat.computeVertexNormals();
+      return { geometry: flat, position: new THREE.Vector3(), rotation: new THREE.Euler() };
+    }
     case 'beam': {
       const a = new THREE.Vector3(...s.start);
       const b = new THREE.Vector3(...s.end);
@@ -81,6 +91,8 @@ function SolidMesh({ s }: { s: Solid }) {
 const LINE_STYLE: Record<LineKind, { color: string; dashed: boolean }> = {
   groundLine: { color: '#5b4326', dashed: false },
   centerline: { color: '#1d4ed8', dashed: true },
+  edge: { color: '#334155', dashed: false },
+  outline: { color: '#b45309', dashed: true },
   sawCut: { color: '#dc2626', dashed: true },
   constructionJoint: { color: '#111827', dashed: false },
   waterstop: { color: '#0f766e', dashed: false },
@@ -154,7 +166,14 @@ function DimensionView({ d, unit }: { d: Dimension; unit: number }) {
   );
 }
 
+const FLAG_CHARS = 42;
+
 function TagView({ t }: { t: Tag }) {
+  if (t.kind === 'flag') {
+    // Flags are sentences; the 3D label shows the start, the panel lists them in full.
+    const text = t.text.length > FLAG_CHARS ? `${t.text.slice(0, FLAG_CHARS - 1).trimEnd()}…` : t.text;
+    return <Label at={t.at} text={text} style="flag" size={0.019} />;
+  }
   return <Label at={t.at} text={t.text} style={t.kind === 'elev' ? 'elev' : 'note'} size={t.kind === 'elev' ? 0.02 : 0.019} />;
 }
 

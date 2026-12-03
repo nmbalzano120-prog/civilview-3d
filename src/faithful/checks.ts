@@ -3,8 +3,9 @@ import { visibleIn, type Stage } from '../core/phase';
 import { fmtFtIn } from '../core/geom';
 import type { DimensionString, Element, FaithfulModel, View } from './ir';
 import { TOL, distToPolyline, insidePolygon, properlyCross, segmentsTouch, signedArea, tessellate } from './path';
+import { elementPolygon } from './sweep';
 
-export type WarningCode = 'noArea' | 'selfIntersect' | 'dimMismatch' | 'chainSum' | 'dimOffOutline' | 'overlap' | 'viewNotPlaced';
+export type WarningCode = 'noArea' | 'selfIntersect' | 'dimMismatch' | 'chainSum' | 'dimOffOutline' | 'overlap' | 'viewNotPlaced' | 'widthMismatch' | 'lengthMismatch';
 
 /** A check result: something on the model disagrees with itself or with the drawing. Never fatal. */
 export interface FaithfulWarning {
@@ -62,9 +63,9 @@ function sameStage(p: Phase, q: Phase): boolean {
 
 function checkDimension(d: DimensionString, outlines: Vec2[][], paths: Vec2[][]): FaithfulWarning[] {
   const out: FaithfulWarning[] = [];
-  const k = d.axis === 'u' ? 0 : 1;
+  const measure = (p: Vec2, q: Vec2) => (d.axis === 'u' ? Math.abs(q[0] - p[0]) : d.axis === 'v' ? Math.abs(q[1] - p[1]) : Math.hypot(q[0] - p[0], q[1] - p[1]));
   for (let i = 0; i < d.values.length; i++) {
-    const measured = Math.abs(d.points[i + 1]![k] - d.points[i]![k]);
+    const measured = measure(d.points[i]!, d.points[i + 1]!);
     if (Math.abs(measured - d.values[i]!) > TOL)
       out.push({ code: 'dimMismatch', ids: [d.id], message: `Dimension ${d.labels[i]} is drawn as ${fmtFtIn(measured)} between its witness points.` });
   }
@@ -73,7 +74,9 @@ function checkDimension(d: DimensionString, outlines: Vec2[][], paths: Vec2[][])
     if (Math.abs(sum - d.overall.value) > TOL)
       out.push({ code: 'chainSum', ids: [d.id], message: `Dimensions ${d.labels.join(' + ')} add up to ${fmtFtIn(sum)}, not the overall ${d.overall.label}.` });
   }
-  const off = d.points.filter((p) => !outlines.some((o) => distToPolyline(p, o, true) <= TOL) && !paths.some((o) => distToPolyline(p, o, false) <= TOL));
+  // A radius's centre is a construction point: only the end on the arc must touch the drawing.
+  const witnesses = d.axis === 'radius' ? d.points.slice(1) : d.points;
+  const off = witnesses.filter((p) => !outlines.some((o) => distToPolyline(p, o, true) <= TOL) && !paths.some((o) => distToPolyline(p, o, false) <= TOL));
   if (off.length)
     out.push({ code: 'dimOffOutline', ids: [d.id], message: `${off.length} witness point(s) of ${d.labels.join(', ')} are not on any element or construction line.` });
   return out;
@@ -83,7 +86,7 @@ function checkView(view: View): FaithfulWarning[] {
   const out: FaithfulWarning[] = [];
   const polys = new Map<Element, Vec2[]>();
   for (const el of view.elements) {
-    const poly = tessellate(el.outline, true);
+    const poly = elementPolygon(el);
     if (selfIntersects(poly)) {
       out.push({ code: 'selfIntersect', ids: [el.id], message: `${el.name}'s outline crosses itself.` });
       continue;
@@ -95,7 +98,9 @@ function checkView(view: View): FaithfulWarning[] {
     polys.set(el, poly);
   }
   const placed = [...polys.keys()];
-  for (let i = 0; i < placed.length; i++) {
+  // Overlap only means something in a cut (section, elevation); in plan, elements sit at different heights.
+  const cut = view.type === 'section' || view.type === 'elevation';
+  for (let i = 0; cut && i < placed.length; i++) {
     for (let j = i + 1; j < placed.length; j++) {
       const a = placed[i]!;
       const b = placed[j]!;

@@ -32,7 +32,7 @@ function rectEl(id: string, u0: number, v0: number, u1: number, v1: number, phas
 }
 
 function oneView(view: Partial<View>): FaithfulModel {
-  return { views: [{ id: 'v', type: 'section', elements: [], annotations: [], dimensions: [], ...view }] };
+  return { views: [{ id: 'v', type: 'section', elements: [], annotations: [], dimensions: [], flags: [], ...view }] };
 }
 
 const codes = (m: FaithfulModel) => checkModel(m).map((w) => w.code);
@@ -48,7 +48,7 @@ describe('faithful model parsing', () => {
     if (!r.ok) throw new Error(r.issues.join());
     const el = r.model.views[0]!.elements[0]!;
     expect(el.phase).toBe('new');
-    expect(el.outline.every((v) => v.conf === 'scaled')).toBe(true);
+    expect(el.outline!.every((v) => v.conf === 'scaled')).toBe(true);
   });
 
   it('rejects an outline with fewer than 3 vertices, naming the path', () => {
@@ -97,7 +97,7 @@ describe('arc tessellation', () => {
   });
 
   it('closes an outline back to its first vertex through the last edge arc', () => {
-    const pts = tessellate(golden().views[0]!.elements[0]!.outline, true);
+    const pts = tessellate(golden().views[0]!.elements[0]!.outline!, true);
     // closing arc of the stone fill passes through (0, -2)
     expect(pts.some(([u, v]) => Math.abs(u) < 1e-9 && Math.abs(v + 2) < 1e-9)).toBe(true);
     expect(pts[pts.length - 1]).not.toEqual(pts[0]);
@@ -282,7 +282,7 @@ describe('faithful model to SceneSpec', () => {
 
   it('reports views it cannot place yet instead of guessing', () => {
     const m = golden();
-    m.views.push({ id: 'layout', type: 'plan', elements: [], annotations: [], dimensions: [] });
+    m.views.push({ id: 'layout', type: 'elevation', elements: [], annotations: [], dimensions: [], flags: [] });
     const r = toSceneSpec(m);
     expect(r.warnings.map((w) => w.code)).toEqual(['viewNotPlaced']);
     expect(r.warnings[0]!.ids).toEqual(['layout']);
@@ -406,5 +406,48 @@ describe('a dimension follows the elements it measures', () => {
       }),
     );
     expect(filterStage(scene, 'before').dims.map((d) => d.label)).toEqual(['0"']);
+  });
+});
+
+describe('plan checks', () => {
+  const band = (id: string, path: [number, number][], width: number, side: 'left' | 'right'): Element => ({
+    id,
+    name: id,
+    material: 'stone',
+    phase: 'new',
+    band: { path: path.map((at) => ({ at, conf: 'labeled' as const })), width, side, offset: 0 },
+  });
+
+  it('checks an aligned dimension point to point', () => {
+    const m = oneView({ type: 'plan', elements: [band('curb', [[0, 0], [3, 4]], 0.5, 'left')] });
+    m.views[0]!.dimensions = [{ id: 'len', axis: 'aligned', points: [[0, 0], [3, 4]], values: [5], labels: [`5'-0"`], conf: 'labeled' }];
+    expect(checkModel(m)).toEqual([]);
+    m.views[0]!.dimensions[0]!.values = [4.9];
+    expect(codes(m)).toEqual(['dimMismatch']);
+  });
+
+  it('checks a radius from its centre, which need not lie on anything', () => {
+    const arc = { id: 'edge', kind: 'edge' as const, path: [{ at: [-10, 0] as Vec2, arcMid: [0, 10] as Vec2, conf: 'labeled' as const }, { at: [10, 0] as Vec2, conf: 'labeled' as const }] };
+    const m = oneView({ type: 'plan', annotations: [arc] });
+    m.views[0]!.dimensions = [{ id: 'r', axis: 'radius', points: [[0, 0], [0, 10]], values: [10], labels: [`R 10'-0"`], conf: 'labeled' }];
+    expect(checkModel(m)).toEqual([]);
+    m.views[0]!.dimensions[0]!.values = [10.5];
+    expect(codes(m)).toEqual(['dimMismatch']);
+  });
+
+  it('finds witness points on a band edge', () => {
+    const m = oneView({ type: 'plan', elements: [band('curb', [[0, 0], [10, 0]], 5 / 12, 'left')] });
+    m.views[0]!.dimensions = [{ id: 'w', axis: 'v', points: [[2, 0], [2, 5 / 12]], values: [5 / 12], labels: ['5"'], conf: 'labeled' }];
+    expect(checkModel(m)).toEqual([]);
+  });
+
+  it('does not report overlap in plan, where elements sit at different heights', () => {
+    const m = oneView({ type: 'plan', elements: [rectEl('a', 0, 0, 2, 1), rectEl('b', 1, 0, 3, 1)] });
+    expect(checkModel(m)).toEqual([]);
+  });
+
+  it('rejects an element with both an outline and a band', () => {
+    const r = parseFaithful({ views: [{ id: 'v', type: 'plan', elements: [{ ...rectEl('a', 0, 0, 1, 1), band: { path: [{ at: [0, 0] }, { at: [1, 0] }], width: 1, side: 'left' } }] }] });
+    expect(r.ok).toBe(false);
   });
 });

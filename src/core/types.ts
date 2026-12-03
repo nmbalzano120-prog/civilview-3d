@@ -100,7 +100,18 @@ export interface BeamSolid {
   phase?: Phase;
 }
 
-export type Solid = ExtrudeSolid | BoxSolid | CylinderSolid | BeamSolid;
+/** A ready-made closed triangle mesh in world coordinates (swept drawing-faithful elements). */
+export interface MeshSolid {
+  kind: 'mesh';
+  /** World (x, y, z) triples. */
+  positions: number[];
+  indices: number[];
+  material: MaterialKey;
+  name?: string;
+  phase?: Phase;
+}
+
+export type Solid = ExtrudeSolid | BoxSolid | CylinderSolid | BeamSolid | MeshSolid;
 
 export interface Dimension {
   a: Vec3;
@@ -115,12 +126,14 @@ export interface Dimension {
 export interface Tag {
   at: Vec3;
   text: string;
-  kind: 'elev' | 'note';
+  /** flag: something the drawing refers to that isn't readable or isn't on the crops. */
+  kind: 'elev' | 'note' | 'flag';
   /** The phase of what it labels. Unset: always shown. */
   phase?: Phase;
 }
 
-export type LineKind = 'groundLine' | 'centerline' | 'sawCut' | 'constructionJoint' | 'waterstop' | 'limit' | 'other';
+/** `outline`: a plan element drawn flat because the drawing gives it no height. */
+export type LineKind = 'groundLine' | 'centerline' | 'edge' | 'sawCut' | 'constructionJoint' | 'waterstop' | 'limit' | 'other' | 'outline';
 
 /** A construction line from the drawing (saw cut, joint, centerline...), as a 3D polyline. */
 export interface SceneLine {

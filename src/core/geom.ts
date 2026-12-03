@@ -51,6 +51,9 @@ export function boundsOf(solids: Solid[], extra: Vec3[] = []): { min: Vec3; max:
       case 'beam':
         pts.push(s.start, s.end);
         break;
+      case 'mesh':
+        for (let i = 0; i + 2 < s.positions.length; i += 3) pts.push([s.positions[i]!, s.positions[i + 1]!, s.positions[i + 2]!]);
+        break;
       case 'extrude': {
         const pos = s.position ?? [0, 0, 0];
         const ry = s.rotation?.[1] ?? 0;
@@ -149,6 +152,8 @@ export function exaggerate(scene: SceneSpec, ve: number): SceneSpec {
         return { ...s, start: P(s.start), end: P(s.end) };
       case 'beam':
         return { ...s, start: P(s.start), end: P(s.end), height: s.height * ve };
+      case 'mesh':
+        return { ...s, positions: s.positions.map((x, i) => (i % 3 === 1 ? Y(x) : x)) };
     }
   });
   return {

@@ -1,0 +1,1008 @@
+{
+  "title": "ST-55 Approach drainage: stone curb and stone gutter",
+  "views": [
+    {
+      "id": "layout",
+      "type": "plan",
+      "title": "LAYOUT OF DRAINAGE CURBING AND STONE GUTTER",
+      "scale": "NOT TO SCALE",
+      "elements": [
+        {
+          "id": "stone-curb",
+          "name": "Stone curb (Type A)",
+          "note": "ITEM 609.0301",
+          "material": "stone",
+          "phase": "new",
+          "band": {
+            "path": [
+              {
+                "at": [
+                  -9.083333,
+                  -7.480499
+                ],
+                "conf": "derived"
+              },
+              {
+                "at": [
+                  -5.916667,
+                  -10.147166
+                ],
+                "conf": "derived"
+              },
+              {
+                "at": [
+                  -2.083333,
+                  -11.563833
+                ],
+                "conf": "labeled"
+              },
+              {
+                "at": [
+                  4.833333,
+                  -11.563833
+                ],
+                "conf": "labeled"
+              }
+            ],
+            "width": 0.416667,
+            "side": "left"
+          }
+        },
+        {
+          "id": "backing-1",
+          "name": "Concrete backing",
+          "material": "concrete",
+          "phase": "new",
+          "band": {
+            "path": [
+              {
+                "at": [
+                  -9.083333,
+                  -7.480499
+                ],
+                "conf": "derived"
+              },
+              {
+                "at": [
+                  -5.916667,
+                  -10.147166
+                ],
+                "conf": "derived"
+              },
+              {
+                "at": [
+                  -4.659754,
+                  -10.611677
+                ],
+                "conf": "scaled"
+              }
+            ],
+            "width": 0.5,
+            "side": "left",
+            "offset": 0.416667
+          }
+        },
+        {
+          "id": "backing-2",
+          "name": "Concrete backing",
+          "material": "concrete",
+          "phase": "new",
+          "band": {
+            "path": [
+              {
+                "at": [
+                  -3.72176,
+                  -10.958327
+                ],
+                "conf": "scaled"
+              },
+              {
+                "at": [
+                  -2.083333,
+                  -11.563833
+                ],
+                "conf": "labeled"
+              },
+              {
+                "at": [
+                  4.833333,
+                  -11.563833
+                ],
+                "conf": "labeled"
+              }
+            ],
+            "width": 0.5,
+            "side": "left",
+            "offset": 0.416667
+          }
+        }
+      ],
+      "annotations": [
+        {
+          "id": "gutter-cl",
+          "kind": "centerline",
+          "label": "℄ of stone gutter",
+          "path": [
+            {
+              "at": [
+                -14.25,
+                0
+              ],
+              "arcMid": [
+                -12.683127,
+                -6.496214
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                -8.327081,
+                -11.563833
+              ],
+              "conf": "derived"
+            }
+          ]
+        },
+        {
+          "id": "gutter-edge-out",
+          "kind": "edge",
+          "label": "Edge of stone gutter",
+          "path": [
+            {
+              "at": [
+                -16.75,
+                0
+              ],
+              "arcMid": [
+                -15.548876,
+                -6.228559
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                -12.117767,
+                -11.563833
+              ],
+              "conf": "derived"
+            }
+          ]
+        },
+        {
+          "id": "gutter-edge-in",
+          "kind": "edge",
+          "path": [
+            {
+              "at": [
+                -11.75,
+                0
+              ],
+              "arcMid": [
+                -9.015034,
+                -7.536025
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                -2.083333,
+                -11.563833
+              ],
+              "conf": "labeled"
+            }
+          ]
+        },
+        {
+          "id": "curb-line",
+          "kind": "other",
+          "path": [
+            {
+              "at": [
+                -12.6,
+                -11.563833
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                4.833333,
+                -11.563833
+              ],
+              "conf": "labeled"
+            }
+          ]
+        },
+        {
+          "id": "radius-point-line",
+          "kind": "other",
+          "path": [
+            {
+              "at": [
+                0,
+                -1.5
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                0,
+                -11.563833
+              ],
+              "conf": "labeled"
+            }
+          ]
+        },
+        {
+          "id": "joint-b",
+          "kind": "constructionJoint",
+          "label": "Curb joint (alternate joint detail)",
+          "path": [
+            {
+              "at": [
+                -5.916667,
+                -10.147166
+              ],
+              "conf": "derived"
+            },
+            {
+              "at": [
+                -5.703954,
+                -9.781567
+              ],
+              "conf": "derived"
+            }
+          ]
+        },
+        {
+          "id": "joint-c",
+          "kind": "constructionJoint",
+          "path": [
+            {
+              "at": [
+                -2.083333,
+                -11.563833
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                -2.008804,
+                -11.147166
+              ],
+              "conf": "derived"
+            }
+          ]
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "gutter-width",
+          "axis": "u",
+          "line": 1.4,
+          "points": [
+            [
+              -16.75,
+              0
+            ],
+            [
+              -14.25,
+              0
+            ],
+            [
+              -11.75,
+              0
+            ]
+          ],
+          "values": [
+            2.5,
+            2.5
+          ],
+          "labels": [
+            "2'-6\"",
+            "2'-6\""
+          ]
+        },
+        {
+          "id": "r-inner",
+          "axis": "radius",
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              -11.75,
+              0
+            ]
+          ],
+          "values": [
+            11.75
+          ],
+          "labels": [
+            "R 11'-9\""
+          ]
+        },
+        {
+          "id": "r-cl",
+          "axis": "radius",
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              -13.80231,
+              -3.543831
+            ]
+          ],
+          "values": [
+            14.25
+          ],
+          "labels": [
+            "R 14'-3\""
+          ]
+        },
+        {
+          "id": "r-outer",
+          "axis": "radius",
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              -14.635685,
+              -8.146118
+            ]
+          ],
+          "values": [
+            16.75
+          ],
+          "labels": [
+            "R 16'-9\""
+          ]
+        },
+        {
+          "id": "curb-x",
+          "axis": "u",
+          "line": -13.94,
+          "points": [
+            [
+              -9.083333,
+              -7.480499
+            ],
+            [
+              -5.916667,
+              -10.147166
+            ],
+            [
+              -2.083333,
+              -11.563833
+            ],
+            [
+              0,
+              -11.563833
+            ],
+            [
+              4.833333,
+              -11.563833
+            ]
+          ],
+          "values": [
+            3.166667,
+            3.833333,
+            2.083333,
+            4.833333
+          ],
+          "labels": [
+            "3'-2\"",
+            "3'-10\"",
+            "2'-1\"",
+            "4'-10\""
+          ]
+        },
+        {
+          "id": "curb-x-7ft",
+          "axis": "u",
+          "line": -14.97,
+          "points": [
+            [
+              -9.083333,
+              -7.480499
+            ],
+            [
+              -2.083333,
+              -11.563833
+            ]
+          ],
+          "values": [
+            7
+          ],
+          "labels": [
+            "7'-0\""
+          ]
+        },
+        {
+          "id": "curb-y",
+          "axis": "v",
+          "line": -9.95,
+          "points": [
+            [
+              -9.083333,
+              -7.480499
+            ],
+            [
+              -5.916667,
+              -10.147166
+            ],
+            [
+              -2.083333,
+              -11.563833
+            ]
+          ],
+          "values": [
+            2.666667,
+            1.416667
+          ],
+          "labels": [
+            "2'-8\"",
+            "1'-5\""
+          ],
+          "overall": {
+            "value": 4.083333,
+            "label": "4'-1\""
+          }
+        },
+        {
+          "id": "stone-length-ab",
+          "axis": "aligned",
+          "line": 1.2,
+          "points": [
+            [
+              -9.083333,
+              -7.480499
+            ],
+            [
+              -5.916667,
+              -10.147166
+            ]
+          ],
+          "values": [
+            4.083333
+          ],
+          "labels": [
+            "4'-1\" (TYP.)"
+          ]
+        },
+        {
+          "id": "stone-length",
+          "axis": "aligned",
+          "line": -1.2,
+          "points": [
+            [
+              -5.916667,
+              -10.147166
+            ],
+            [
+              -2.083333,
+              -11.563833
+            ]
+          ],
+          "values": [
+            4.083333
+          ],
+          "labels": [
+            "4'-1\" (TYP.)"
+          ]
+        },
+        {
+          "id": "curb-width",
+          "axis": "v",
+          "line": -0.545,
+          "points": [
+            [
+              -0.545,
+              -11.563833
+            ],
+            [
+              -0.545,
+              -11.147166
+            ]
+          ],
+          "values": [
+            0.416667
+          ],
+          "labels": [
+            "5\""
+          ]
+        },
+        {
+          "id": "backing-depth",
+          "axis": "v",
+          "line": 1.56,
+          "points": [
+            [
+              1.56,
+              -11.563833
+            ],
+            [
+              1.56,
+              -10.647166
+            ]
+          ],
+          "values": [
+            0.916667
+          ],
+          "labels": [
+            "11\""
+          ]
+        }
+      ],
+      "flags": [
+        {
+          "id": "beyond-pt",
+          "at": [
+            -14.25,
+            0.6
+          ],
+          "text": "The stone gutter continues beyond the PT; that length is not shown on this detail."
+        },
+        {
+          "id": "posts",
+          "at": [
+            -4.16,
+            -10.12
+          ],
+          "text": "Guide rail posts are drawn (6) but their size, height and spacing aren't dimensioned here (see ST-52). Transition rail tubes are not shown (sheet note)."
+        },
+        {
+          "id": "barrier-end",
+          "at": [
+            4.833333,
+            -11.563833
+          ],
+          "text": "End of barrier: the barrier is detailed on ST-52 and ST-53, not on this crop."
+        },
+        {
+          "id": "gap",
+          "at": [
+            -4.190757,
+            -10.085002
+          ],
+          "text": "1'-0\" gap: read as a break in the concrete backing at the first post; its position along the curb is scaled, not dimensioned."
+        }
+      ]
+    },
+    {
+      "id": "gutter-section",
+      "type": "section",
+      "title": "SECTION THRU STONE GUTTER",
+      "scale": "NOT TO SCALE",
+      "elements": [
+        {
+          "id": "stone-fill",
+          "name": "Stone fill (light)",
+          "note": "ITEM 620.03",
+          "material": "stoneFill",
+          "phase": "new",
+          "outline": [
+            {
+              "at": [
+                -3.833333,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                -2.5,
+                0
+              ],
+              "arcMid": [
+                0,
+                -1
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                2.5,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                3.833333,
+                0
+              ],
+              "arcMid": [
+                0,
+                -2
+              ],
+              "conf": "labeled"
+            }
+          ]
+        },
+        {
+          "id": "bedding",
+          "name": "Bedding material",
+          "note": "ITEM 620.0801",
+          "material": "bedding",
+          "phase": "new",
+          "outline": [
+            {
+              "at": [
+                -4.75,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                -3.833333,
+                0
+              ],
+              "arcMid": [
+                0,
+                -2
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                3.833333,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                4.75,
+                0
+              ],
+              "arcMid": [
+                0,
+                -2.75
+              ],
+              "conf": "labeled"
+            }
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "id": "ground",
+          "kind": "groundLine",
+          "label": "Ground line",
+          "path": [
+            {
+              "at": [
+                -6,
+                0
+              ]
+            },
+            {
+              "at": [
+                6,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cl",
+          "kind": "centerline",
+          "label": "℄ of stone gutter",
+          "path": [
+            {
+              "at": [
+                0,
+                -1
+              ]
+            },
+            {
+              "at": [
+                0,
+                1.25
+              ]
+            }
+          ]
+        },
+        {
+          "id": "excavation-limit",
+          "kind": "limit",
+          "label": "Limits of unclassified excavation, ITEM 203.02",
+          "path": [
+            {
+              "at": [
+                -4.75,
+                0
+              ],
+              "arcMid": [
+                0,
+                -2.75
+              ]
+            },
+            {
+              "at": [
+                4.75,
+                0
+              ]
+            }
+          ]
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "top-chain",
+          "axis": "u",
+          "line": 1.6,
+          "points": [
+            [
+              -4.75,
+              0
+            ],
+            [
+              -3.833333,
+              0
+            ],
+            [
+              -2.5,
+              0
+            ],
+            [
+              2.5,
+              0
+            ],
+            [
+              3.833333,
+              0
+            ],
+            [
+              4.75,
+              0
+            ]
+          ],
+          "values": [
+            0.916667,
+            1.333333,
+            5,
+            1.333333,
+            0.916667
+          ],
+          "labels": [
+            "11\"",
+            "1'-4\"",
+            "5'-0\"",
+            "1'-4\"",
+            "11\""
+          ]
+        },
+        {
+          "id": "depth-chain",
+          "axis": "v",
+          "line": 6,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              -1
+            ],
+            [
+              0,
+              -2
+            ],
+            [
+              0,
+              -2.75
+            ]
+          ],
+          "values": [
+            1,
+            1,
+            0.75
+          ],
+          "labels": [
+            "1'-0\"",
+            "1'-0\" (MIN.)",
+            "9\" (MIN.)"
+          ]
+        }
+      ],
+      "anchor": {
+        "ref": "gutter-cl",
+        "endCut": "curb-line"
+      }
+    },
+    {
+      "id": "curb-taper",
+      "type": "elevation",
+      "title": "ELEVATION OF CURB TAPER",
+      "scale": "NOT TO SCALE",
+      "anchor": {
+        "ref": "stone-curb"
+      },
+      "elements": [
+        {
+          "id": "stone-curb",
+          "name": "Stone curb (Type A)",
+          "note": "ITEM 609.0301",
+          "material": "stone",
+          "phase": "new",
+          "continues": "end",
+          "outline": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                4.083333,
+                0.5
+              ],
+              "conf": "labeled"
+            },
+            {
+              "at": [
+                8.9,
+                0.5
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                8.9,
+                -0.833333
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                4.083333,
+                -0.833333
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                0.16,
+                -1.3
+              ],
+              "conf": "scaled"
+            }
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "id": "ground",
+          "kind": "groundLine",
+          "label": "Ground line",
+          "path": [
+            {
+              "at": [
+                -3.2,
+                0
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                8.9,
+                0
+              ],
+              "conf": "scaled"
+            }
+          ]
+        },
+        {
+          "id": "joint-1",
+          "kind": "constructionJoint",
+          "path": [
+            {
+              "at": [
+                4.083333,
+                -0.833333
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                4.083333,
+                0.5
+              ],
+              "conf": "labeled"
+            }
+          ]
+        },
+        {
+          "id": "joint-2",
+          "kind": "constructionJoint",
+          "path": [
+            {
+              "at": [
+                8.166667,
+                -0.833333
+              ],
+              "conf": "scaled"
+            },
+            {
+              "at": [
+                8.166667,
+                0.5
+              ],
+              "conf": "labeled"
+            }
+          ]
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "stones",
+          "axis": "u",
+          "line": 1.3,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              4.083333,
+              0.5
+            ],
+            [
+              8.166667,
+              0.5
+            ]
+          ],
+          "values": [
+            4.083333,
+            4.083333
+          ],
+          "labels": [
+            "4'-1\"",
+            "4'-1\""
+          ]
+        },
+        {
+          "id": "curb-height",
+          "axis": "v",
+          "line": 9.6,
+          "points": [
+            [
+              8.9,
+              0
+            ],
+            [
+              8.9,
+              0.5
+            ]
+          ],
+          "values": [
+            0.5
+          ],
+          "labels": [
+            "6\" (TYP.) (CURB HEIGHT)"
+          ]
+        }
+      ],
+      "flags": [
+        {
+          "id": "curb-depth",
+          "at": [
+            2.2,
+            -1.0
+          ],
+          "text": "Curb depth below ground is drawn but not dimensioned; scaled at about 1'-4\"."
+        }
+      ]
+    }
+  ]
+}
