@@ -439,7 +439,7 @@ Settled with the user, all at the recommended answer.
   - synthetic drawing maker;
   - reply fuzzer (proves broken and subtly wrong replies are caught).
 
-  They run on demand with the session's own model and effort. They never commit or push. The ones that edit work in their own worktrees and run `npm run check`.
+  Their shared rules are in `docs/agents/RULES.md`, which each agent reads first. They run on demand with the session's own model and effort. They never commit or push. The ones that edit work in their own worktrees and run `npm run check`.
 - **Reports** go to `docs/reports/<date>-<agent>.md`, with a per-type `docs/reports/SCOREBOARD.md` (Q22).
 - **Network.** Public sources start with NYSDOT; any other site is added only for a named sheet set, with the user's approval (Q23).
 - **Build order** (Q24, after the Q29 spec gaps, now fixed):

@@ -4,3 +4,4 @@ dist
 .env
 .env.*
 fixtures/*.pdf
+fixtures/synthetic/
