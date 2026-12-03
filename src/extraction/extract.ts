@@ -1,18 +1,27 @@
 import { z } from 'zod';
 import type { DisciplineId, DisciplineModule, Params, ParamValue } from '../core/types';
-import { describeObject, type FieldInfo } from '../core/fields';
+import { describeObject } from '../core/fields';
+import { parseFaithful, type FaithfulModel } from '../faithful/ir';
 
 export type FieldSource = 'ai' | 'default' | 'user' | 'preset';
 
-export interface ExtractionResult {
+/** A subtype Claude says the drawing also matches, with its params checked field by field. Never applied on its own. */
+export interface PresetSuggestion {
   discipline: DisciplineId;
   type: string;
   params: Params;
   sources: Record<string, FieldSource>;
-  confidence: Record<string, string>;
-  assumptions: string[];
-  unmapped: string[];
+  /** Fields that were invalid and fell back to the preset default. */
   issues: string[];
+}
+
+/** What extraction returns (build Q11): always a faithful model, sometimes a preset suggestion too. */
+export interface FaithfulExtraction {
+  mode: 'faithful';
+  model: FaithfulModel;
+  presetSuggestion?: PresetSuggestion;
+  /** Things dropped from the reply, such as a suggestion naming an unknown type. */
+  notes: string[];
 }
 
 export interface ExtractInput {
@@ -21,77 +30,35 @@ export interface ExtractInput {
   mode: 'accurate' | 'fast';
 }
 
-/** Anything that can turn an image/notes into raw model text. Swappable (claude.ai sample now; direct API later). */
+/** Anything that can turn images and notes into raw model text. Swappable (claude.ai sample now; direct API later). */
 export interface Extractor {
   available(): Promise<boolean>;
+  /** Images allowed per call, or null when unknown. */
+  maxImages(): Promise<number | null>;
   run(prompt: string, input: ExtractInput, onText?: (t: string) => void, signal?: AbortSignal): Promise<string>;
 }
 
-/* ---------------------------------------------------------------- prompt */
+/** Crops per extraction (build Q15): up to 4, fewer if the image limit is lower. */
+export const MAX_CROPS = 4;
 
-function fieldLine(f: FieldInfo, indent = '    '): string {
-  const unit = f.meta.unit ? ` [${f.meta.unit}]` : '';
-  const help = f.meta.help ? ` — ${f.meta.help}` : '';
-  switch (f.type.kind) {
-    case 'number':
-      return `${indent}"${f.key}": ${f.type.int ? 'integer' : 'number'}${unit} ${f.meta.label}, range ${f.type.min}..${f.type.max}${help}`;
-    case 'enum':
-      return `${indent}"${f.key}": one of ${f.type.options.map((o) => `"${o}"`).join(' | ')} — ${f.meta.label}${help}`;
-    case 'boolean':
-      return `${indent}"${f.key}": boolean — ${f.meta.label}${help}`;
-    case 'string':
-      return `${indent}"${f.key}": string — ${f.meta.label}${help}`;
-    case 'list': {
-      const items = describeObject(f.type.item).map((x) => fieldLine(x, indent + '    ')).join('\n');
-      return `${indent}"${f.key}": array (${f.type.min}..${f.type.max} items) — ${f.meta.label}${help}. Each item:\n${items}`;
-    }
+export function cropLimit(maxImages: number | null): number {
+  return maxImages === null ? MAX_CROPS : Math.max(1, Math.min(MAX_CROPS, maxImages));
+}
+
+/** The reply was cut off before the end. */
+export class TruncatedError extends Error {
+  constructor() {
+    super('The response was cut off.');
+    this.name = 'TruncatedError';
   }
 }
 
-/** Text pulled from a PDF's text layer for one crop. */
-export interface PdfTextRegion {
-  /** For example "Page 3, region 1". */
-  label: string;
-  text: string;
-}
-
-export const PDF_TEXT_HEADING = 'Text extracted from the PDF region (exact values)';
-
-export function buildPrompt(modules: DisciplineModule[], notes: string, hasImage: boolean, pdfText: PdfTextRegion[] = []): string {
-  const regions = pdfText.filter((r) => r.text.trim());
-  const catalog = modules
-    .map((m) => {
-      const types = m.types
-        .map((t) => `  type "${t.id}" (${t.label}):\n${describeObject(t.schema).map((f) => fieldLine(f)).join('\n')}`)
-        .join('\n');
-      return `DISCIPLINE "${m.id}" — ${m.description}\n  Conventions: ${m.extractionHints}\n${types}`;
-    })
-    .join('\n\n');
-  return [
-    'You are a heavy-civil engineering plan reader. Extract exact geometry from the drawing and notes so it can be modeled in 3D.',
-    hasImage ? 'One or more images of a civil detail / plan sheet are attached (PDF pages are attached as rendered crops).' : 'No image is attached; use the notes only.',
-    '',
-    'Rules:',
-    '- Pick the ONE discipline and type that best matches the detail.',
-    '- Units: US customary. Feet for lengths and elevations unless a field says [in]. Convert feet-inches (6\'-6" = 6.5). Percent as a number (2% = 2).',
-    '- Use values that are written on the drawing or in the notes. Do not invent dimensions. Omit a field (do not guess) when it is not shown; defaults will be applied.',
-    '- Read elevations to two decimals exactly as labeled.',
-    '- For every field you include, give a confidence of "high" (clearly labeled), "medium" (derived/scaled from other labels), or "low".',
-    '- Record any assumption you made, and any callouts you could not map to a field.',
-    ...(regions.length
-      ? [`- The section "${PDF_TEXT_HEADING}" below is the PDF's own text layer for the attached crop(s). It is authoritative: when a number there conflicts with what you read from the image, use the number from that text. Use the image to tell which value belongs to which dimension.`]
-      : []),
-    '',
-    'Reply with ONLY a JSON object, no prose and no code fences, in exactly this shape:',
-    '{"discipline": "<id>", "type": "<type id>", "params": { <field>: <value>, ... }, "confidence": { <field>: "high"|"medium"|"low" }, "assumptions": ["..."], "unmapped": ["..."]}',
-    '',
-    'Available disciplines, types, and fields:',
-    catalog,
-    '',
-    'Notes / spec callouts from the user:',
-    notes.trim() ? notes.trim() : '(none)',
-    ...(regions.length ? ['', `${PDF_TEXT_HEADING}:`, ...regions.flatMap((r) => [`--- ${r.label} ---`, r.text.trim()])] : []),
-  ].join('\n');
+/** The reply couldn't be read as a faithful model. `issues` says why, so the question can be put again. */
+export class FaithfulReplyError extends Error {
+  constructor(public issues: string[]) {
+    super(`The reply couldn't be read as a model: ${issues.slice(0, 3).join('; ')}${issues.length > 3 ? ` (+${issues.length - 3} more)` : ''}`);
+    this.name = 'FaithfulReplyError';
+  }
 }
 
 /* ---------------------------------------------------------------- parse */
@@ -116,34 +83,31 @@ function coerce(v: unknown): unknown {
   return v;
 }
 
-const responseShape = z.object({
+const suggestionShape = z.object({
   discipline: z.string(),
-  type: z.string().optional(),
+  type: z.string(),
   params: z.record(z.unknown()).default({}),
-  confidence: z.record(z.string()).default({}),
-  assumptions: z.array(z.string()).default([]),
-  unmapped: z.array(z.string()).default([]),
 });
 
 /**
- * Validates a model response against the module registry. Each field is checked on its own:
- * valid values are kept and marked "ai"; missing or invalid ones fall back to the type's first preset ("default").
+ * Checks a preset suggestion against the module registry. An unknown discipline or type rejects it
+ * (no fallback to the first type). Each field is checked on its own: valid values are kept ("ai"),
+ * missing or invalid ones take the type's first preset value ("default").
  */
-export function parseExtraction(text: string, modules: DisciplineModule[]): ExtractionResult {
-  const raw = responseShape.parse(extractJson(text));
-  const mod = modules.find((m) => m.id === raw.discipline);
-  if (!mod) throw new Error(`Unknown discipline "${raw.discipline}" in response.`);
-  const issues: string[] = [];
-  let sub = mod.types.find((t) => t.id === raw.type);
-  if (!sub) {
-    sub = mod.types[0]!;
-    issues.push(`Type "${raw.type ?? ''}" not recognized; using "${sub.id}".`);
-  }
-  const base = mod.presets.find((p) => p.type === sub!.id)?.params ?? {};
+export function parsePresetSuggestion(raw: unknown, modules: DisciplineModule[]): { ok: true; result: PresetSuggestion } | { ok: false; reason: string } {
+  const shape = suggestionShape.safeParse(raw);
+  if (!shape.success) return { ok: false, reason: 'the preset suggestion was malformed' };
+  const r = shape.data;
+  const mod = modules.find((m) => m.id === r.discipline);
+  if (!mod) return { ok: false, reason: `the suggested discipline "${r.discipline}" doesn't exist` };
+  const sub = mod.types.find((t) => t.id === r.type);
+  if (!sub) return { ok: false, reason: `the suggested type "${r.type}" isn't a ${mod.label} type` };
+  const base = mod.presets.find((p) => p.type === sub.id)?.params ?? {};
   const params: Params = {};
   const sources: Record<string, FieldSource> = {};
+  const issues: string[] = [];
   for (const f of describeObject(sub.schema)) {
-    const given = raw.params[f.key];
+    const given = r.params[f.key];
     if (given !== undefined && given !== null) {
       const ok = f.schema.safeParse(coerce(given));
       if (ok.success) {
@@ -157,18 +121,62 @@ export function parseExtraction(text: string, modules: DisciplineModule[]): Extr
     sources[f.key] = 'default';
   }
   const known = new Set(describeObject(sub.schema).map((f) => f.key));
-  const extra = Object.keys(raw.params).filter((k) => !known.has(k));
+  const extra = Object.keys(r.params).filter((k) => !known.has(k));
   if (extra.length) issues.push(`Ignored unknown fields: ${extra.join(', ')}.`);
-  return {
-    discipline: mod.id,
-    type: sub.id,
-    params,
-    sources,
-    confidence: raw.confidence,
-    assumptions: raw.assumptions,
-    unmapped: raw.unmapped,
-    issues,
-  };
+  return { ok: true, result: { discipline: mod.id, type: sub.id, params, sources, issues } };
+}
+
+const replyShape = z.object({ model: z.unknown(), presetSuggestion: z.unknown().optional() });
+
+/** Read a faithful reply. Throws FaithfulReplyError (with the issues) when the model itself is unusable. */
+export function parseFaithfulExtraction(text: string, modules: DisciplineModule[]): FaithfulExtraction {
+  let json: unknown;
+  try {
+    json = extractJson(text);
+  } catch (e) {
+    throw new FaithfulReplyError([e instanceof Error ? e.message : String(e)]);
+  }
+  const reply = replyShape.safeParse(json);
+  if (!reply.success || reply.data.model === undefined) throw new FaithfulReplyError(['the reply has no "model"']);
+  const m = parseFaithful(reply.data.model);
+  if (!m.ok) throw new FaithfulReplyError(m.issues.map((i) => `model.${i}`));
+  const notes: string[] = [];
+  let presetSuggestion: PresetSuggestion | undefined;
+  if (reply.data.presetSuggestion !== undefined && reply.data.presetSuggestion !== null) {
+    const s = parsePresetSuggestion(reply.data.presetSuggestion, modules);
+    if (s.ok) presetSuggestion = s.result;
+    else notes.push(`Preset suggestion dropped: ${s.reason}.`);
+  }
+  return { mode: 'faithful', model: m.model, presetSuggestion, notes };
+}
+
+/**
+ * Ask once; if the reply is invalid or cut off, ask once more for compact JSON, naming what was wrong (build Q15).
+ * Any other failure (declined, rate limited, cancelled) is passed straight through.
+ */
+export async function extractFaithful(
+  extractor: Extractor,
+  prompt: string,
+  input: ExtractInput,
+  modules: DisciplineModule[],
+  onText?: (t: string) => void,
+  signal?: AbortSignal,
+): Promise<FaithfulExtraction> {
+  let why: string;
+  try {
+    return parseFaithfulExtraction(await extractor.run(prompt, input, onText, signal), modules);
+  } catch (e) {
+    if (e instanceof TruncatedError) why = 'Your previous reply was cut off before the end.';
+    else if (e instanceof FaithfulReplyError) why = `Your previous reply was not valid: ${e.issues.slice(0, 12).join('; ')}.`;
+    else throw e;
+  }
+  const again = `${prompt}\n\n${why} Reply again with the whole JSON object, compact: no indentation or line breaks, short ids, coordinates to 3 decimals, and leave out optional fields that don't apply.`;
+  try {
+    return parseFaithfulExtraction(await extractor.run(again, input, onText, signal), modules);
+  } catch (e) {
+    if (e instanceof TruncatedError) throw new Error('The reply was cut off twice. Try fewer or tighter crops.');
+    throw e;
+  }
 }
 
 /* ---------------------------------------------------------------- claude.ai sample extractor */
@@ -219,6 +227,15 @@ export const sampleExtractor: Extractor = {
   async available() {
     return (await getSample()) !== null;
   },
+  async maxImages() {
+    const sample = await getSample();
+    if (!sample) return null;
+    try {
+      return (await sample.limits()).images?.maxCount ?? 0;
+    } catch {
+      return null;
+    }
+  },
   async run(prompt, input, onText, signal) {
     const sample = await getSample();
     if (!sample) throw new Error('Claude extraction is not available in this view.');
@@ -237,7 +254,7 @@ export const sampleExtractor: Extractor = {
       opts.images = imgs;
     }
     const res = await sample(prompt, opts);
-    if (res.truncated) throw new Error('The response was cut off. Try a tighter crop of the detail.');
+    if (res.truncated) throw new TruncatedError();
     return res.text;
   },
 };

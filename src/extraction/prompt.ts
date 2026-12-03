@@ -1,0 +1,108 @@
+import { MATERIAL_KEYS, type DisciplineModule } from '../core/types';
+import { describeObject, type FieldInfo } from '../core/fields';
+
+/** Text pulled from a PDF's text layer for one crop. */
+export interface PdfTextRegion {
+  /** For example "Page 3, region 1". */
+  label: string;
+  text: string;
+}
+
+export const PDF_TEXT_HEADING = 'Text extracted from the PDF region (exact values)';
+
+function fieldLine(f: FieldInfo, indent = '    '): string {
+  const unit = f.meta.unit ? ` [${f.meta.unit}]` : '';
+  const help = f.meta.help ? ` — ${f.meta.help}` : '';
+  switch (f.type.kind) {
+    case 'number':
+      return `${indent}"${f.key}": ${f.type.int ? 'integer' : 'number'}${unit} ${f.meta.label}, range ${f.type.min}..${f.type.max}${help}`;
+    case 'enum':
+      return `${indent}"${f.key}": one of ${f.type.options.map((o) => `"${o}"`).join(' | ')} — ${f.meta.label}${help}`;
+    case 'boolean':
+      return `${indent}"${f.key}": boolean — ${f.meta.label}${help}`;
+    case 'string':
+      return `${indent}"${f.key}": string — ${f.meta.label}${help}`;
+    case 'list': {
+      const items = describeObject(f.type.item).map((x) => fieldLine(x, indent + '    ')).join('\n');
+      return `${indent}"${f.key}": array (${f.type.min}..${f.type.max} items) — ${f.meta.label}${help}. Each item:\n${items}`;
+    }
+  }
+}
+
+function catalog(modules: DisciplineModule[]): string {
+  return modules
+    .map((m) => {
+      const types = m.types.map((t) => `  type "${t.id}" (${t.label}):\n${describeObject(t.schema).map((f) => fieldLine(f)).join('\n')}`).join('\n');
+      return `DISCIPLINE "${m.id}" — ${m.description}\n  Conventions: ${m.extractionHints}\n${types}`;
+    })
+    .join('\n\n');
+}
+
+const SHAPE = `{"model": {
+  "title": "<detail name>",
+  "views": [{
+    "id": "<id>", "type": "section" | "plan" | "elevation" | "notes" | "barList" | "legend",
+    "title": "<view title as written>", "scale": "<as written, e.g. NOT TO SCALE>",
+    "length": {"value": <ft>, "label": "<as written>"},            // only if the drawing states how long a section runs
+    "anchor": {"ref": "<plan line or band id>", "endCut": "<plan line id>", "flip": false},   // every view after the first geometric one
+    "elements": [{
+      "id": "<id>", "name": "<name as written>", "note": "<pay item or extra callout text>",
+      "material": "<material key, or the drawing's own material text>",
+      "phase": "existing" | "remove" | "new" | "temporary",
+      "outline": [{"at": [u, v], "arcMid": [u, v], "conf": "labeled" | "derived" | "scaled"}, ...],
+      // or, for a plan strip of constant width, instead of "outline":
+      "band": {"path": [{"at": [u, v], "arcMid": [u, v], "conf": "..."}, ...], "width": <ft>, "side": "left" | "right", "offset": <ft>},
+      "continues": "start" | "end" | "both"                          // only where the drawing shows a break line
+    }],
+    "annotations": [{"id": "<id>", "kind": "groundLine" | "centerline" | "edge" | "sawCut" | "constructionJoint" | "waterstop" | "limit" | "other",
+                     "label": "<as written>", "phase": "...", "path": [{"at": [u, v], "arcMid": [u, v]}, ...]}],
+    "dimensions": [{"id": "<id>", "axis": "u" | "v" | "aligned" | "radius", "points": [[u, v], ...],
+                    "values": [<ft per segment>], "labels": ["<text per segment exactly as written>"],
+                    "overall": {"value": <ft>, "label": "<as written>"}, "line": <where the dimension line sits>}],
+    "flags": [{"id": "<id>", "text": "<what is missing or unreadable, and where to find it>", "at": [u, v]}]
+  }]
+},
+ "presetSuggestion": {"discipline": "<id>", "type": "<type id>", "params": {<field>: <value>}}}`;
+
+/**
+ * The drawing-faithful extraction prompt (build Q1, Q2, Q11): Claude describes what the crops show,
+ * never the closest predefined type. The subtype catalog is offered only as an optional suggestion.
+ */
+export function buildFaithfulPrompt(modules: DisciplineModule[], notes: string, imageLabels: string[], pdfText: PdfTextRegion[] = []): string {
+  const regions = pdfText.filter((r) => r.text.trim());
+  return [
+    'You are a heavy-civil engineering plan reader. Describe exactly what the drawing shows, as a drawing-faithful model that will be turned into 3D.',
+    imageLabels.length ? 'The attached images are crops of one detail: different views of the same thing, its notes, or sheets it refers to.' : 'No image is attached; use the notes only.',
+    ...imageLabels.map((l, i) => `Image ${i + 1}: ${l}`),
+    '',
+    'Rules:',
+    '- Show exactly what the drawing shows, and nothing more. Never invent geometry, a size or a length. Never substitute a similar element or type: a permanent barrier is never an MPT lane closure.',
+    '- Every region drawn is its own element (approach slab, existing stem, new backwall, keyway, curb, gutter, bedding, fill...), with its name as written, its material and its phase.',
+    '- Phases: "existing" = existing to remain; "remove" = existing to be removed (hatched, saw-cut out); "new" = proposed work; "temporary" = forms, shoring, temporary barrier.',
+    '- Units: feet. Convert feet-inches (6\'-6" = 6.5, 9" = 0.75).',
+    '- Each crop is a view with its own 2D frame in feet, u to the right and v up as the view is drawn. In a section or elevation v is height: put the ground line, or the datum the view states, at v = 0. In a plan u is to the right on the sheet and v is up the sheet.',
+    '- Build coordinates from the dimension strings. For each vertex, "conf" says how the edge leaving it was obtained: "labeled" (written on the drawing), "derived" (calculated from labeled values) or "scaled" (measured off the image; avoid this on NOT TO SCALE drawings and flag what it affects).',
+    '- An edge that is a circular arc: put a point on the arc, ideally its midpoint, as "arcMid" on the vertex the edge starts from.',
+    '- In plan, a strip of constant width (curb, wall, backing) is a "band": "path" is the face line it is measured from, "side" is the side it lies on looking along the path, "offset" is any gap between the path and the band.',
+    '- The first section, plan or elevation is the origin; put a plan first when there is one. Every later section or elevation needs "anchor": {"ref": <id of a line or band in that plan>}. A section is swept along that line: its u = 0 lies on the line and +u is to the right looking along the line\'s direction ("flip": true if it is to the left). Give "endCut": <plan line id> when the far end is cut along a plan line rather than square. An elevation is unfolded along the line: its u is the distance along it from its start. A section alone, with no plan, needs no anchor.',
+    '- An element drawn in two views keeps the same id in both.',
+    '- Dimension strings, one entry per chain as drawn: "axis" is "u", "v", "aligned" (point to point) or "radius" (first point is the centre); "points" are witness points on the drawn objects; one value and one label (the text exactly as written, e.g. "1\'-0\\" (MIN.)") per segment; "overall" when the chain has an overall dimension.',
+    '- Construction lines go in "annotations". Leave "phase" off reference lines (ground line, centerlines, edges); give the phase of the work a line belongs to (a saw cut belongs to "remove").',
+    '- Anything referred to but not on the crops ("SEE NOTE 6", "SEE DWG ST-45"), anything illegible, and any size or length the drawing does not give: add a flag at its location saying what is missing and where it can be found. Never put a guessed value in its place.',
+    '- "continues" marks an element drawn with a break line: it carries on past what is drawn.',
+    `- Materials: use one of these keys: ${MATERIAL_KEYS.join(', ')}. When none fits, put the drawing's own material text in "material"; never pick the nearest key.`,
+    ...(regions.length
+      ? [`- The section "${PDF_TEXT_HEADING}" below is the PDF's own text layer for the attached crop(s). It is authoritative: when a number there conflicts with what you read from the image, use the number from that text. Use the image to tell which value belongs to which dimension.`]
+      : []),
+    '',
+    'Reply with ONLY a JSON object, no prose and no code fences, in this shape (the // notes are explanations, not part of the JSON; leave out optional parts that do not apply):',
+    SHAPE,
+    '',
+    '"presetSuggestion" is optional. Only if the detail genuinely is one of these predefined types, not merely similar to one, also give that type with the fields the drawing states. Otherwise leave it out. The model above is always required.',
+    catalog(modules),
+    '',
+    'Notes / spec callouts from the user:',
+    notes.trim() ? notes.trim() : '(none)',
+    ...(regions.length ? ['', `${PDF_TEXT_HEADING}:`, ...regions.flatMap((r) => [`--- ${r.label} ---`, r.text.trim()])] : []),
+  ].join('\n');
+}

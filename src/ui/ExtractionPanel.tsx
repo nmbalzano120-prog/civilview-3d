@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MODULES } from '../modules';
-import { buildPrompt, parseExtraction, sampleExtractor, describeSampleError, type ExtractionResult } from '../extraction/extract';
+import { extractFaithful, sampleExtractor, describeSampleError, cropLimit, MAX_CROPS, type FaithfulExtraction } from '../extraction/extract';
+import { buildFaithfulPrompt } from '../extraction/prompt';
 import { isPdfFile, loadPdf, type PdfDocument } from '../extraction/pdf';
 import { PdfCropper, type PdfCrop } from './PdfCropper';
 
-/** Crops per PDF extraction (for example a typical section plus its notes block). The sample image limit still applies. */
-const MAX_PDF_CROPS = 2;
-
-export function ExtractionPanel({ onResult }: { onResult: (r: ExtractionResult) => void }) {
+export function ExtractionPanel({ onResult }: { onResult: (r: FaithfulExtraction) => void }) {
   const [image, setImage] = useState<File | null>(null);
   const [pdf, setPdf] = useState<PdfDocument | null>(null);
   const [crops, setCrops] = useState<PdfCrop[]>([]);
@@ -18,6 +16,8 @@ export function ExtractionPanel({ onResult }: { onResult: (r: ExtractionResult) 
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ kind: 'info' | 'error' | 'ok'; text: string } | null>(null);
   const [available, setAvailable] = useState<boolean | null>(null);
+  // Several views of one detail, its notes and referenced sheets: up to 4 crops, fewer if the image limit is lower.
+  const [maxCrops, setMaxCrops] = useState(MAX_CROPS);
   const [drag, setDrag] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -25,6 +25,7 @@ export function ExtractionPanel({ onResult }: { onResult: (r: ExtractionResult) 
   useEffect(() => {
     let live = true;
     sampleExtractor.available().then((a) => live && setAvailable(a));
+    sampleExtractor.maxImages().then((n) => live && setMaxCrops(cropLimit(n)));
     return () => {
       live = false;
     };
@@ -104,13 +105,17 @@ export function ExtractionPanel({ onResult }: { onResult: (r: ExtractionResult) 
     abort.current = new AbortController();
     try {
       const images: Blob[] = image ? [image] : crops.map((c) => c.blob);
+      const labels = image ? [image.name] : crops.map((c) => c.label);
       const pdfText = crops.map((c) => ({ label: c.label, text: c.text }));
-      const prompt = buildPrompt(MODULES, notes, images.length > 0, pdfText);
-      const text = await sampleExtractor.run(prompt, { images, notes, mode }, undefined, abort.current.signal);
-      const r = parseExtraction(text, MODULES);
+      const prompt = buildFaithfulPrompt(MODULES, notes, labels, pdfText);
+      const r = await extractFaithful(sampleExtractor, prompt, { images, notes, mode }, MODULES, undefined, abort.current.signal);
       onResult(r);
-      const n = Object.values(r.sources).filter((s) => s === 'ai').length;
-      setStatus({ kind: 'ok', text: `Read ${n} field${n === 1 ? '' : 's'} as ${r.discipline} / ${r.type}. Green dots = from drawing, amber = defaults to verify.` });
+      const els = r.model.views.reduce((n, v) => n + v.elements.length, 0);
+      const flags = r.model.views.reduce((n, v) => n + v.flags.length, 0);
+      setStatus({
+        kind: 'ok',
+        text: `Read ${els} element${els === 1 ? '' : 's'} in ${r.model.views.length} view${r.model.views.length === 1 ? '' : 's'}${flags ? `, ${flags} flagged` : ''}. Check them against the crops.`,
+      });
     } catch (e) {
       setStatus({ kind: 'error', text: describeSampleError(e) });
     } finally {
@@ -174,7 +179,7 @@ export function ExtractionPanel({ onResult }: { onResult: (r: ExtractionResult) 
               </div>
             )}
             <button className="w-full rounded border border-slate-600 px-2 py-1 text-[11px] text-slate-200 hover:border-slate-400" onClick={() => setPicker(true)}>
-              {crops.length ? (crops.length < MAX_PDF_CROPS ? 'Add another crop / change page' : 'View pages') : 'Pick page and crop'}
+              {crops.length ? (crops.length < maxCrops ? 'Add another crop / change page' : 'View pages') : 'Pick page and crop'}
             </button>
           </div>
         ) : preview ? (
@@ -238,10 +243,10 @@ export function ExtractionPanel({ onResult }: { onResult: (r: ExtractionResult) 
         <PdfCropper
           doc={pdf}
           cropCount={crops.length}
-          maxCrops={MAX_PDF_CROPS}
+          maxCrops={maxCrops}
           onAdd={(c) => {
             setCrops((cs) => [...cs, c]);
-            if (crops.length + 1 >= MAX_PDF_CROPS) setPicker(false);
+            if (crops.length + 1 >= maxCrops) setPicker(false);
           }}
           onClose={() => setPicker(false)}
         />

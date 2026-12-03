@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MODULES, getModule, getSubtype, evaluate, type Evaluated } from './modules';
 import type { DisciplineId, Params, ParamValue } from './core/types';
-import type { ExtractionResult, FieldSource } from './extraction/extract';
+import type { FaithfulExtraction, FieldSource, PresetSuggestion } from './extraction/extract';
 import { Viewport, gridSpacing, type CameraPreset, type ViewportHandle } from './render/Viewport';
 import { ParamForm } from './ui/ParamForm';
 import { ExtractionPanel } from './ui/ExtractionPanel';
@@ -65,7 +65,7 @@ export default function App() {
   const [params, setParams] = useState<Params>(init.params);
   const [presetId, setPresetId] = useState(init.presetId);
   const [sources, setSources] = useState<Record<string, FieldSource>>({});
-  const [extraction, setExtraction] = useState<ExtractionResult | null>(null);
+  const [presetIssues, setPresetIssues] = useState<string[]>([]);
   const [showDims, setShowDims] = useState(true);
   const [showTags, setShowTags] = useState(true);
   const [showGrid, setShowGrid] = useState(true);
@@ -80,7 +80,7 @@ export default function App() {
     return r.ok ? (r.scene.suggestedVE ?? 1) : 1;
   });
   const viewport = useRef<ViewportHandle>(null);
-  const [faithful, setFaithful] = useState<(FaithfulShown & { sampleId: string }) | null>(null);
+  const [faithful, setFaithful] = useState<(FaithfulShown & { sampleId: string; suggestion?: PresetSuggestion; notes: string[] }) | null>(null);
   const [stage, setStage] = useState<Stage>('both');
   const [faithfulError, setFaithfulError] = useState<string | null>(null);
 
@@ -121,7 +121,7 @@ export default function App() {
     setParams(structuredClone(p.params));
     setPresetId(p.id);
     setSources({});
-    setExtraction(null);
+    setPresetIssues([]);
     setFaithful(null);
     applySuggestedVE(d, p.type, p.params);
     reframe('iso');
@@ -136,9 +136,9 @@ export default function App() {
       return;
     }
     setFaithfulError(null);
-    setFaithful({ ...r, sampleId: id });
+    setFaithful({ ...r, sampleId: id, notes: [] });
     setStage('both');
-    setExtraction(null);
+    setPresetIssues([]);
     setPresetId('');
     setVe(1);
     reframe('iso');
@@ -155,16 +155,32 @@ export default function App() {
     setPresetId('');
   };
 
-  const onExtract = (r: ExtractionResult) => {
-    setDiscipline(r.discipline);
-    setTypeId(r.type);
-    setParams(r.params);
-    setSources(r.sources);
-    setExtraction(r);
+  /** Extraction always gives a faithful model; a preset is used only if the user picks the suggestion. */
+  const onExtract = (r: FaithfulExtraction) => {
+    const ev = evaluateFaithful(r.model);
+    if (!ev.ok) {
+      setFaithfulError(ev.issues.join('; '));
+      return;
+    }
+    setFaithfulError(null);
+    setFaithful({ ...ev, sampleId: '', suggestion: r.presetSuggestion, notes: r.notes });
+    setStage('both');
+    setPresetIssues([]);
+    setPresetId('');
+    setVe(1);
+    reframe('iso');
+  };
+
+  const applyPreset = (s: PresetSuggestion) => {
+    setDiscipline(s.discipline);
+    setTypeId(s.type);
+    setParams(s.params);
+    setSources(s.sources);
+    setPresetIssues(s.issues);
     setFaithful(null);
     setPresetId('');
     setPanel('inputs');
-    applySuggestedVE(r.discipline, r.type, r.params);
+    applySuggestedVE(s.discipline, s.type, s.params);
     reframe('iso');
   };
 
@@ -283,20 +299,33 @@ export default function App() {
 
           <ExtractionPanel onResult={onExtract} />
 
-          {extraction && (extraction.assumptions.length > 0 || extraction.unmapped.length > 0 || extraction.issues.length > 0) && (
+          {faithful && (faithful.suggestion || faithful.notes.length > 0) && (
             <section className="space-y-1 rounded border border-slate-700 bg-slate-900/60 p-2 text-[11px] text-slate-300">
-              {extraction.issues.map((s, i) => (
-                <p key={`i${i}`} className="text-amber-300">
-                  ⚠ {s}
+              {faithful.suggestion && (
+                <>
+                  <p>
+                    Claude says this detail also matches the preset{' '}
+                    <strong>
+                      {getModule(faithful.suggestion.discipline).label} — {getSubtype(getModule(faithful.suggestion.discipline), faithful.suggestion.type).label}
+                    </strong>
+                    . The model above is drawn as the sheet shows it; the preset adds engineering checks but only its own fields.
+                  </p>
+                  <button className="w-full rounded border border-sky-600 px-2 py-1 font-semibold text-sky-200 hover:bg-sky-900/40" onClick={() => applyPreset(faithful.suggestion!)}>
+                    Use preset instead
+                  </button>
+                </>
+              )}
+              {faithful.notes.map((s, i) => (
+                <p key={i} className="text-slate-400">
+                  • {s}
                 </p>
               ))}
-              {extraction.assumptions.map((s, i) => (
-                <p key={`a${i}`}>• Assumed: {s}</p>
-              ))}
-              {extraction.unmapped.map((s, i) => (
-                <p key={`u${i}`} className="text-slate-400">
-                  • Not modeled: {s}
-                </p>
+            </section>
+          )}
+          {!faithful && presetIssues.length > 0 && (
+            <section className="space-y-1 rounded border border-slate-700 bg-slate-900/60 p-2 text-[11px] text-amber-300">
+              {presetIssues.map((s, i) => (
+                <p key={i}>⚠ {s}</p>
               ))}
             </section>
           )}
