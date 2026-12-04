@@ -21,6 +21,14 @@ Every region drawn is its own element (approach slab, existing stem, new backwal
 - **Checked by:** `duplicateId`
 - **Test:** tests/test2.test.ts: models the gutter layers and the curb as solids, and nothing else
 
+### `name-unlabeled-parts`
+
+A part the drawing does not name, or marks only with a placement number in a circle, is named by what it is in the trade's words (footing, stem, backwall, pile, floor slab, riser, base section), keeping the number: "Footing (placement 1)". Never a bare number.
+
+- **Learned from:** Scored run 2026-12-04 (NYSDOT BD-AB6: footing, stem and backwall read as "1", "2", "3"; the user asked for them by name)
+- **Checked by:** `bareName`
+- **Test:** tests/fuzz-checks.test.ts: a part named only by its placement number is caught: say what it is
+
 ### `phases`
 
 Phases: "existing" = existing to remain; "remove" = existing to be removed (hatched, saw-cut out); "new" = proposed work; "temporary" = forms, shoring, temporary barrier.

@@ -87,6 +87,14 @@ describe('6. each witness point off the drawn objects is its own warning', () =>
   });
 });
 
+describe('7b. a part is named by what it is, not by its placement number', () => {
+  const named = (name: string) => checkModel(model({ views: [view({ elements: [{ ...slab, name }] })] })).map((x) => x.code);
+  it('a part named only by its placement number is caught: say what it is', () => {
+    for (const n of ['1', '(2)', '3.', '#4', '①']) expect([n, named(n)]).toEqual([n, ['bareName']]);
+    for (const n of ['Footing (placement 1)', 'Pile 2', 'G8', '2" overlay']) expect([n, named(n)]).toEqual([n, []]);
+  });
+});
+
 describe('7. phase agrees with the element\'s own name', () => {
   const named = (name: string, phase: string) => checkModel(model({ views: [view({ elements: [{ ...slab, name, phase }] })] })).map((x) => x.code);
   it('reports "Existing …" marked new and "Proposed …" marked existing', () => {

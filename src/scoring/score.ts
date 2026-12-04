@@ -68,12 +68,41 @@ function leadsWith(text: string, item: string): boolean {
   return t.startsWith(`"${i}"`) || [':', ' IS ', "'S ", ' (', ',', '.'].some((after) => t.startsWith(i + after)) || t === i;
 }
 
+type Dim = View['dimensions'][number];
+type Norm = (p: readonly [number, number]) => [number, number];
+/** Places a point within its view's extent (0 to 1 each way), so a read's choice of origin and any scaling don't matter. */
+function viewNorm(v: View): Norm {
+  const pts = v.elements.flatMap((e) => (e.outline ?? e.band?.path ?? []).map((x) => x.at));
+  if (!pts.length) return (p) => [p[0], p[1]];
+  const [x0, x1] = [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0]))];
+  const [y0, y1] = [Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))];
+  return (p) => [(p[0] - x0) / (x1 - x0 || 1), (p[1] - y0) / (y1 - y0 || 1)];
+}
+/** Concrete is concrete: "concrete" and "concreteNew" name one material (the phase says new or existing). */
+const family = (m: string) => (m === 'concreteNew' ? 'concrete' : m);
+/** The read's dimension string in the golden one's place: same axis, and the same label (however the read split
+ *  the string) or the same number of segments with the same witness points, each placed within its own view:
+ *  along the string's axis within 5% of the view for a u or v string, within 8% either way for an aligned one. */
+const sameString = (g: Dim, d: Dim, gN: Norm, rN: Norm) =>
+  d.axis === g.axis &&
+  (g.labels.some((l) => l && d.labels.some((x) => norm(x) === norm(l))) ||
+    (d.values.length === g.values.length &&
+    g.points.every((p, i) => {
+      if (!d.points[i]) return false;
+      const [a, b] = [gN(p), rN(d.points[i]!)];
+      // what a u or v string measures is its witnesses' place along that axis; where along the other they sit is free
+      if (g.axis === 'u') return Math.abs(a[0] - b[0]) <= 0.05;
+      if (g.axis === 'v') return Math.abs(a[1] - b[1]) <= 0.05;
+      return Math.hypot(a[0] - b[0], a[1] - b[1]) <= 0.08;
+    })));
+
 type El = View['elements'][number];
 /**
  * Golden to read elements, each read element used once: a maximum matching over pairs whose name fits
- * (half the golden words or more), tried best fit first so the closest name wins when both are possible.
+ * (half the golden words or more), tried best fit first so the closest name wins when both are possible;
+ * then what is left pairs by material and place.
  */
-function pairElements(golden: El[], read: El[]): Map<El, El> {
+function pairElements(golden: El[], read: El[], gN: Norm, rN: Norm): Map<El, El> {
   const fit = (ge: El, re: El) => covered(ge.name, re.name) + (re.id.toLowerCase() === ge.id.toLowerCase() ? 0.01 : 0);
   const options = new Map(golden.map((ge) => [ge, read.map((re) => ({ re, f: fit(ge, re) })).filter((c) => c.f >= 0.5).sort((a, b) => b.f - a.f).map((c) => c.re)]));
   const owner = new Map<El, El>(); // read -> golden
@@ -90,7 +119,26 @@ function pairElements(golden: El[], read: El[]): Map<El, El> {
     return false;
   };
   for (const ge of golden) tryPair(ge, new Set());
-  return new Map([...owner].map(([re, ge]) => [ge, re]));
+  const pairs = new Map([...owner].map(([re, ge]) => [ge, re]));
+  // a part the sheet does not name ("1", "base section (unlabeled)") can't pair by name: pair what is left by
+  // material and place, each centre placed within its own view, so the read's origin and scale don't matter;
+  // near means within 15% of the view
+  const centre = (e: El, n: Norm): [number, number] | null => {
+    const o = (e.outline ?? e.band?.path ?? []).map((v) => n(v.at));
+    return o.length ? [o.reduce((t, p) => t + p[0], 0) / o.length, o.reduce((t, p) => t + p[1], 0) / o.length] : null;
+  };
+  const gAt = (e: El) => centre(e, gN), rAt = (e: El) => centre(e, rN);
+  const takenRead = new Set(pairs.values());
+  const near = golden
+    .filter((ge) => !pairs.has(ge))
+    .flatMap((ge) => read.filter((re) => !takenRead.has(re) && family(re.material) === family(ge.material)).map((re) => {
+      const a = gAt(ge), b = rAt(re);
+      return { ge, re, d: a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : Infinity };
+    }))
+    .filter((c) => c.d <= 0.15)
+    .sort((a, b) => a.d - b.d);
+  for (const { ge, re } of near) if (!pairs.has(ge) && !takenRead.has(re)) (pairs.set(ge, re), takenRead.add(re));
+  return pairs;
 }
 
 /** Pair each golden view with a read view of the same type: same title first, else in order. */
@@ -143,7 +191,8 @@ export function scoreRead(golden: FaithfulModel, read: FaithfulModel): Score {
     // elements: by what they are called, every word of the golden name in the read's. Pair as many as can
     // be paired, best fit first: one greedy pick ("G8" taken by a read "GIRDER (between G8 and G14)") must
     // not leave another golden element unpaired when a full pairing exists
-    const pairs = pairElements(g.elements, r.elements);
+    const gN = viewNorm(g), rN = viewNorm(r);
+    const pairs = pairElements(g.elements, r.elements, gN, rN);
     // a sheet with no existing/proposed marking shows the final condition: a read that says so, and so gives
     // every element one phase, has told the user the phases are not on the sheet (rule "phase-not-stated")
     const phaseUnstated =
@@ -182,7 +231,12 @@ export function scoreRead(golden: FaithfulModel, read: FaithfulModel): Score {
         }
         // caught when a dimension check fires on the read's dimension in the golden one's place
         const near = r.dimensions.filter((d) => d.axis === gd.axis && (d.labels.some((l) => norm(l) === norm(label)) || Math.hypot(d.points[0]![0] - gd.points[0]![0], d.points[0]![1] - gd.points[0]![1]) <= 2));
-        const caught = warnings.some((w) => DIM_CODES.has(w.code) && near.some((d) => w.ids.includes(d.id))) || mentioned(label);
+        // a value both sides had to measure off the drawing is reported when the read marks its own "scaled":
+        // the app lists every scaled dimension for the user to verify
+        const caught =
+          warnings.some((w) => DIM_CODES.has(w.code) && near.some((d) => w.ids.includes(d.id))) ||
+          mentioned(label) ||
+          (gd.conf === 'scaled' && r.dimensions.some((d) => d.conf === 'scaled' && sameString(gd, d, gN, rN)));
         misses.push({ kind: 'dimension', view: g.id, what: label, caught });
       });
     }

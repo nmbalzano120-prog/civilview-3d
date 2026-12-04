@@ -15,6 +15,7 @@ const TITLE: Record<WarningCode, (n: number) => string> = {
   emptyView: (n) => `${n} views have nothing drawn in them`,
   levelMismatch: (n) => `${n} levels disagree with the others in their view`,
   phaseVsName: (n) => `${n} elements are marked a phase their name contradicts`,
+  bareName: (n) => `${n} parts are named only by a number`,
   viewNotPlaced: (n) => `${n} views aren't placed in the model (shown apart)`,
   widthMismatch: (n) => `${n} elements are a different width in two views`,
   lengthMismatch: (n) => `${n} elements are a different length in plan and elevation`,

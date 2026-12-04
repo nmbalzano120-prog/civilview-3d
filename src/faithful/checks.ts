@@ -17,6 +17,7 @@ export type WarningCode =
   | 'emptyView'
   | 'levelMismatch'
   | 'phaseVsName'
+  | 'bareName'
   | 'viewNotPlaced'
   | 'widthMismatch'
   | 'lengthMismatch'
@@ -207,8 +208,17 @@ function phaseVsName(view: View): FaithfulWarning[] {
   });
 }
 
+/** A part named only by a number or a mark ("1", "(2)", "#3"): the sheet's placement circle is not a name. */
+function bareName(view: View): FaithfulWarning[] {
+  return view.elements.flatMap((el) =>
+    /^[\s(#①-⑳]*[0-9]+[\s).]*$/.test(el.name) || /^[①-⑳]$/.test(el.name.trim())
+      ? [{ code: 'bareName' as const, ids: [el.id], message: `Part "${el.name}" is named only by a number: say what it is (footing, stem, backwall...).` }]
+      : [],
+  );
+}
+
 function checkView(view: View): FaithfulWarning[] {
-  const out: FaithfulWarning[] = [...duplicateIds(view), ...levelMismatches(view), ...phaseVsName(view)];
+  const out: FaithfulWarning[] = [...duplicateIds(view), ...levelMismatches(view), ...phaseVsName(view), ...bareName(view)];
   if (GEOMETRIC.has(view.type) && !view.elements.length && !view.annotations.length && !view.dimensions.length && !view.bars.length && !view.levels.length)
     out.push({ code: 'emptyView', ids: [view.id], message: `${view.title ?? view.id} (${view.type}) has nothing drawn in it.` });
   const polys = new Map<Element, Vec2[]>();

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import st24 from './fixtures/generalization/st24-pedestal.json';
 import st32 from './fixtures/generalization/st32-transverse.json';
+import ab6 from './fixtures/nysdot/bd-ab6-abutment-section.json';
 import { parseFaithful, type FaithfulModel } from '../src/faithful/ir';
 import { scoreRead } from '../src/scoring/score';
 
@@ -60,6 +61,51 @@ describe('scoring a read against its golden model', () => {
       e.id = `x-${e.id}`; // no id to break the tie
     }
     expect(scoreRead(model(st32), r).elements).toEqual({ golden: 9, found: 9 });
+  });
+
+  it('a part the sheet does not name pairs by material and place, whatever origin and scale the read chose (NYSDOT BD-AB6)', () => {
+    // as read: footing, stem and backwall named only by their placement circles, from another origin, a little larger
+    const shifted = (move: (id: string) => [number, number] = () => [0, 0]) => {
+      const r = model(ab6);
+      const sec = view(r, 'sec');
+      const names: Record<string, string> = { ftg: '1', stem: '2', bw: '3' };
+      for (const e of sec.elements) {
+        if (names[e.id]) e.name = names[e.id]!;
+        const [dx, dy] = move(e.id);
+        e.outline = e.outline!.map((v) => ({ ...v, at: [(v.at[0] + 20 + dx) * 1.1, (v.at[1] - 4 + dy) * 1.1] as [number, number] }));
+      }
+      return scoreRead(model(ab6), r);
+    };
+    expect(shifted().elements).toEqual({ golden: 5, found: 5 });
+    // no footing read, only a small block called "1" up by the backwall: it is not taken for the footing
+    const r = model(ab6);
+    const sec = view(r, 'sec');
+    sec.elements = sec.elements.filter((e) => e.id !== 'ftg');
+    sec.elements.push({ ...sec.elements[0]!, id: 'x', name: '1', outline: [[3, 15], [4, 15], [4, 16], [3, 16]].map((at) => ({ at: at as [number, number], conf: 'scaled' as const })) });
+    expect(scoreRead(model(ab6), model(r)).misses.filter((m) => m.kind === 'element').map((m) => m.what)).toEqual(['Footing']);
+  });
+
+  it('a value both sides measured off the drawing is reported when the read marks it scaled, silent when it claims it as labeled', () => {
+    // a read that scaled BD-AB6 about 8% larger than the golden model did: its own values and drawing agree, so no
+    // check fires; it keeps only the blank strings (values the sheet never gives), which are what is compared here
+    const larger = (conf: 'scaled' | 'labeled') => {
+      const r = model(ab6);
+      const k = 1.08, at = (p: [number, number]) => [p[0] * k, p[1] * k] as [number, number];
+      for (const v of r.views) {
+        v.elements.forEach((e) => (e.outline = e.outline?.map((x) => ({ ...x, at: at(x.at), arcMid: x.arcMid && at(x.arcMid) }))));
+        v.annotations.forEach((a) => (a.path = a.path.map((x) => ({ ...x, at: at(x.at) }))));
+        v.bars.forEach((b) => (b.points = b.points.map(at)));
+        v.levels.forEach((l) => (l.at = at(l.at)));
+        v.flags.forEach((f) => f.at && (f.at = at(f.at)));
+        v.dimensions.forEach((d) => ((d.points = d.points.map(at)), (d.values = d.values.map((x) => x * k)), d.line !== undefined && (d.line *= k), d.overall && (d.overall.value *= k)));
+        v.dimensions = v.dimensions.filter((d) => d.labels.every((l) => l === '')); // only the blank strings, so no other check speaks for them
+        v.dimensions.forEach((d) => (d.conf = conf));
+      }
+      return scoreRead(model(ab6), model(r)).misses.filter((m) => m.kind === 'dimension' && m.what === '');
+    };
+    expect(larger('scaled').length).toBeGreaterThan(0);
+    expect(larger('scaled').every((m) => m.caught)).toBe(true);
+    expect(larger('labeled').some((m) => !m.caught)).toBe(true);
   });
 
   it('a missing element that nothing reports is a silent failure', () => {

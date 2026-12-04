@@ -49,6 +49,14 @@ export const RULES: Rule[] = [
     test: 'tests/test2.test.ts: models the gutter layers and the curb as solids, and nothing else',
   },
   {
+    id: 'name-unlabeled-parts',
+    chapter: 'core',
+    text: '- A part the drawing does not name, or marks only with a placement number in a circle, is named by what it is in the trade\'s words (footing, stem, backwall, pile, floor slab, riser, base section), keeping the number: "Footing (placement 1)". Never a bare number.',
+    learnedFrom: 'Scored run 2026-12-04 (NYSDOT BD-AB6: footing, stem and backwall read as "1", "2", "3"; the user asked for them by name)',
+    checks: ['bareName'],
+    test: 'tests/fuzz-checks.test.ts: a part named only by its placement number is caught: say what it is',
+  },
+  {
     id: 'phases',
     chapter: 'core',
     text: '- Phases: "existing" = existing to remain; "remove" = existing to be removed (hatched, saw-cut out); "new" = proposed work; "temporary" = forms, shoring, temporary barrier.',

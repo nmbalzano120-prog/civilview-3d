@@ -95,7 +95,7 @@
     },
     {
      "id": "emb",
-     "name": "Embankment in place (behind the payment line)",
+     "name": "Embankment in place",
      "material": "earthFill",
      "phase": "new",
      "outline": [
@@ -129,7 +129,7 @@
       }
      ],
      "continues": "start",
-     "note": "ITEM 203.03"
+     "note": "ITEM 203.03; behind the vertical payment line"
     },
     {
      "id": "emb6",
@@ -184,7 +184,7 @@
     },
     {
      "id": "emb-front",
-     "name": "Embankment in place (in front of the footing)",
+     "name": "Embankment in place",
      "material": "earthFill",
      "phase": "new",
      "outline": [
@@ -238,7 +238,7 @@
        "conf": "labeled"
       }
      ],
-     "note": "ITEM 203.03"
+     "note": "ITEM 203.03; in front of the footing"
     },
     {
      "id": "sp",

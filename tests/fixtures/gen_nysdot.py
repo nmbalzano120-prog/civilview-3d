@@ -137,12 +137,12 @@ write('bd-ee2-section-aa', {"title": "Section A-A, no existing abutment (BD-EE2)
      el("ftg", "Abutment footing", "concreteNew", "new", outline((HEEL, 0, D), (TOE, 0, S), (TOE, FTG_T, S), (HEEL, FTG_T, S))),
      el("stem", "Abutment stem and backwall", "concreteNew", "new", outline(
        (0, FTG_T, S), (STEM_F, FTG_T, S), (STEM_F, SEAT, S), (BW_T, SEAT, S), (BW_T, BW_TOP, S), (0, BW_TOP, S))),
-     el("emb", "Embankment in place (behind the payment line)", "earthFill", "new", outline(
-       (X_START, SUBG, S), (PAY_L, SUBG, S), (PAY_L, 0, L), (X_START, slope_l(X_START), D)), continues="start", note="ITEM 203.03"),
+     el("emb", "Embankment in place", "earthFill", "new", outline(
+       (X_START, SUBG, S), (PAY_L, SUBG, S), (PAY_L, 0, L), (X_START, slope_l(X_START), D)), continues="start", note="ITEM 203.03; behind the vertical payment line"),
      el("emb6", "Embankment in place (6\" topsize)", "earthFill", "new", outline(
        (PAY_L, 0, L), (HEEL, 0, S), (HEEL, FTG_T, S), (0, FTG_T, S), (0, SUBG, S), (PAY_L, SUBG, S)), note="ITEM 203.03, compacted to 95% of standard Proctor maximum density"),
-     el("emb-front", "Embankment in place (in front of the footing)", "earthFill", "new", outline(
-       (STEM_F, FTG_T, S), (TOE, FTG_T, S), (TOE, 0, L), (PAY_R, 0, S), (PAY_R, C_TOP, S), (BERM_EDGE, BERM_V - SP_T, L), (STEM_F, BERM_V - SP_T, L)), note="ITEM 203.03"),
+     el("emb-front", "Embankment in place", "earthFill", "new", outline(
+       (STEM_F, FTG_T, S), (TOE, FTG_T, S), (TOE, 0, L), (PAY_R, 0, S), (PAY_R, C_TOP, S), (BERM_EDGE, BERM_V - SP_T, L), (STEM_F, BERM_V - SP_T, L)), note="ITEM 203.03; in front of the footing"),
      el("sp", "Slope protection", "slope protection (as specified by the designer)", "new", outline(
        (STEM_F, BERM_V - SP_T, L), (BERM_EDGE, BERM_V - SP_T, S), (X_END, fg(X_END) - SP_T, S), (X_END, fg(X_END), S), (BERM_EDGE, BERM_V, L), (STEM_F, BERM_V, L)), continues="end"),
    ],
