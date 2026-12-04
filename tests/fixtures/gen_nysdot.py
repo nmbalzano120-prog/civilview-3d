@@ -6,8 +6,7 @@ strings, "X" in a batter, an empty haunch table). A faithful model flags each on
 where a size is needed to draw at all, it is scaled off the sheet, marked "scaled" and flagged.
 None of these details states a scale. Dimensions and labels only: no seals or names.
 
-UNVERIFIED: every model here is a first draft from reading the sheet; it stays out of the score until the
-user checks it against the sheet in the app (tests/fixtures/README.md).
+VERIFIED: each model was checked by the user against its sheet on the review page (2026-12-04).
 """
 import json, math, os
 
@@ -343,7 +342,8 @@ write('bd-ab6-abutment-section', {"title": "Abutment section, pile foundation (B
      bar("dowel-f", [(3.33, 4.6), (3.33, MAT_B), (2.33, MAT_B)], label="INDICATE BAR"),
      bar("stem-b", [(0.11, 3.6), (0.11, 10.3)], label="INDICATE BAR"),
      bar("stem-f", [(3.33, 3.6), (3.33, 9.17)], label="INDICATE BAR"),
-     bar("stem-b-x", [(0.21, v) for v in (2.87, 4.35, 5.8, 7.27, 8.73)], endOn=True, label="#5 BARS @ 1'-6\" MAX. SPACING", size=5, spacing={"value": 1.5, "label": "1'-6\" MAX. SPACING"}),
+     bar("stem-b-x", [(0.21, v) for v in (2.87, 4.35, 5.8, 7.27, 8.73, 10.25)], endOn=True,  # 6: the top one at the joint (user-confirmed bar)
+         label="#5 BARS @ 1'-6\" MAX. SPACING", size=5, spacing={"value": 1.5, "label": "1'-6\" MAX. SPACING"}),
      bar("stem-f-x", [(3.25, 9.0 - 0.9 * k) for k in range(8)], endOn=True,  # 8 as drawn, the lowest just above the footing
          label="INDICATE BARS @ 1'-0\" MAX. SPACING", spacing={"value": 1.0, "label": "1'-0\" MAX. SPACING"}),
      bar("seat", [(0.23, SEAT_BAR), (3.29, SEAT_BAR), (3.29, SEAT_BAR - 1)], label="INDICATE BAR"),
