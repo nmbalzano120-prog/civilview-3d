@@ -59,8 +59,8 @@ export const RULES: Rule[] = [
   {
     id: 'phase-not-stated',
     chapter: 'core',
-    text: '- A sheet that marks nothing as existing (no EXIST. labels, no light linework, no existing/proposed note) shows the final condition: model what is shown as "new", and add one flag starting "Phase not stated:" saying which parts may be existing to remain is not on this sheet.',
-    learnedFrom: 'Scored run 2026-12-04 (ST-32 transverse section: the final condition, its existing girders known only from the field)',
+    text: '- A sheet that marks nothing as existing (no EXIST. labels, no light linework, no existing/proposed note) shows the final condition: model what is shown as "new". Only when some of it could plausibly be existing work kept in place (girders under a new deck, a substructure under a new superstructure, pavement under an overlay) add one flag starting "Phase not stated:" that names those parts and says whether they are existing to remain is not on this sheet. A detail that is all new construction (a new gutter, footing, pedestal or typical section) gets no such flag.',
+    learnedFrom: 'Scored run 2026-12-04 (ST-32 transverse section: the final condition, its existing girders known only from the field; the user then asked for the flag only where existing work is plausible, as it appeared on all 48 reads)',
     test: 'tests/score.test.ts: a sheet that states no phase: the read that says so has reported its phase misses, and only when it gives every element one phase',
   },
   {
