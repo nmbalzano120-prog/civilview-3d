@@ -25,3 +25,5 @@ Agreement with the golden models, per drawing type (SPEC "Test set, rulebook and
 | 2026-12-04 structures | 9 | 39/39 | 18/39 | 71/72 | 152/214 | 0 |
 | 2026-12-04 roadway | 3 | 15/15 | 15/15 | 45/45 | 94/118 | 0 |
 | 2026-12-04 scan | 4 | 18/18 | 11/18 | 39/39 | 85/113 | 0 |
+| 2026-12-04 standard | 5 | 12/17 | 12/17 | 28/34 | 140/164 | 11 |
+| 2026-12-04 drainage | 1 | 7/8 | 7/8 | 3/6 | 9/9 | 1 |
