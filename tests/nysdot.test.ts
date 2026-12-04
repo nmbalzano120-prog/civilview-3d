@@ -20,8 +20,8 @@ const flags = (s: SceneSpec) => s.tags.filter((t) => t.kind === 'flag').map((t) 
 const profile = (s: SceneSpec, name: string) => s.solids.find((x): x is ExtrudeSolid => x.kind === 'extrude' && x.name === name)!.profile;
 
 describe('NYSDOT standard sheets: every model reads cleanly', () => {
-  it('has all five sheet sets', () =>
-    expect(FILES.sort()).toEqual(['606-13-precast-barrier.json', 'bd-ab6-abutment-section.json', 'bd-ee2-section-aa.json', 'bd-pr9-column-bb.json', 'bd-ss8-girder-haunch.json']));
+  it('has all six sheet sets', () =>
+    expect(FILES.sort()).toEqual(['604-02-drainage-structure.json', '606-13-precast-barrier.json', 'bd-ab6-abutment-section.json', 'bd-ee2-section-aa.json', 'bd-pr9-column-bb.json', 'bd-ss8-girder-haunch.json']));
 
   for (const f of FILES)
     it(`${f}: every check passes, every callout links to what it became`, () => {
@@ -107,5 +107,22 @@ describe('what each standard sheet exercises', () => {
     expect(flags(scene).some((f) => f.includes('"X : 1"'))).toBe(true);
     // Piles stop at the footing: the embedded tops are hidden lines, so nothing overlaps the concrete.
     expect(sec.annotations.filter((x) => x.id.endsWith('-top')).length).toBe(2);
+  });
+
+  it('604-02 drainage structure: WIDTH, RISER HEIGHT, HEIGHT "A" and PAY LIMITS scaled and flagged; the MIN. slabs at their limit', () => {
+    const { scene, model } = run('604-02-drainage-structure');
+    const sec = model.views[0]!;
+    const d = (id: string) => sec.dimensions.find((x) => x.id === id)!;
+    for (const id of ['width', 'riser', 'ha', 'pay']) expect([id, d(id).conf]).toEqual([id, 'scaled']);
+    for (const t of ['WIDTH', 'RISER HEIGHT', 'HEIGHT "A"', 'PAY LIMITS']) expect(sec.callouts.find((c) => c.text === t)!.status).toBe('flagged');
+    expect(d('ts').values[0]).toBeCloseTo(10 / 12, 5);
+    expect(d('ts').conf).toBe('labeled');
+    expect(d('floor').values[0]).toBeCloseTo(8 / 12, 5);
+    expect(d('floor').conf).toBe('labeled');
+    // HEIGHT "A" (top of pavement to top of floor) = riser height + top slab + frame.
+    expect(d('ha').values[0]).toBeGreaterThan(d('riser').values[0]! + 10 / 12);
+    // Walls are 8" from the reinforcement table, not from a dimension on this detail.
+    expect(flags(scene).some((f) => f.includes('Reinforcement table'))).toBe(true);
+    expect(sec.annotations.filter((x) => x.label === 'Manhole step').length).toBe(8);
   });
 });

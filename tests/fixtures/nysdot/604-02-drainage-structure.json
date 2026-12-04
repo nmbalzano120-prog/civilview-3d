@@ -1,0 +1,1007 @@
+{
+ "title": "Drainage structure Type A through P, with curb box (604-02)",
+ "views": [
+  {
+   "id": "sec",
+   "type": "section",
+   "image": 1,
+   "title": "DRAINAGE STRUCTURE TYPE A THROUGH P SHOWN WITH CURB BOX, FORMED INVERT, AND A MONOLITHICALLY CAST FLOOR SLAB",
+   "elements": [
+    {
+     "id": "base",
+     "name": "Floor slab and lower riser (cast monolithically)",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -0.666667,
+        0
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        3.666667,
+        0
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        3.666667,
+        6.026667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.0,
+        6.026667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.0,
+        0.666667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0,
+        0.666667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        0,
+        6.026667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -0.666667,
+        6.026667
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "riser-l",
+     "name": "Riser (left wall)",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -0.666667,
+        6.026667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        6.026667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        10.306667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -0.666667,
+        10.306667
+       ],
+       "conf": "derived"
+      }
+     ]
+    },
+    {
+     "id": "riser-r",
+     "name": "Riser (right wall)",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        3.0,
+        6.026667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.666667,
+        6.026667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.666667,
+        10.306667
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        3.0,
+        10.306667
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "slab-l",
+     "name": "Top slab",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -0.666667,
+        10.306667
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        0,
+        10.306667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        11.14
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -0.666667,
+        11.14
+       ],
+       "conf": "labeled"
+      }
+     ]
+    },
+    {
+     "id": "slab-r",
+     "name": "Top slab",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        2.15,
+        10.306667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        3.666667,
+        10.306667
+       ],
+       "conf": "derived"
+      },
+      {
+       "at": [
+        3.666667,
+        11.14
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        2.15,
+        11.14
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "frame",
+     "name": "Cast frame and grate",
+     "material": "castIron",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0.56,
+        11.14
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.48,
+        11.14
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.16,
+        11.78
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0.56,
+        11.7
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "curb",
+     "name": "Curb box",
+     "material": "castIron",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        -0.12,
+        11.14
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0.06,
+        11.14
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0.06,
+        12.22
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        -0.12,
+        12.22
+       ],
+       "conf": "scaled"
+      }
+     ]
+    },
+    {
+     "id": "invert",
+     "name": "Formed invert",
+     "material": "concreteNew",
+     "phase": "new",
+     "outline": [
+      {
+       "at": [
+        0,
+        0.666667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        3.0,
+        0.666667
+       ],
+       "conf": "labeled"
+      },
+      {
+       "at": [
+        3.0,
+        1.551667
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        2.313019,
+        1.266876
+       ],
+       "conf": "scaled",
+       "arcMid": [
+        1.52,
+        0.761667
+       ]
+      },
+      {
+       "at": [
+        0.726981,
+        1.266876
+       ],
+       "conf": "scaled"
+      },
+      {
+       "at": [
+        0,
+        1.551667
+       ],
+       "conf": "scaled"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "tp",
+     "kind": "edge",
+     "label": "TOP OF PAVEMENT",
+     "path": [
+      {
+       "at": [
+        0.56,
+        11.7
+       ]
+      },
+      {
+       "at": [
+        2.16,
+        11.78
+       ]
+      }
+     ]
+    },
+    {
+     "id": "joint-l",
+     "kind": "constructionJoint",
+     "label": "Riser joint",
+     "path": [
+      {
+       "at": [
+        -0.666667,
+        6.026667
+       ]
+      },
+      {
+       "at": [
+        0,
+        6.026667
+       ]
+      }
+     ]
+    },
+    {
+     "id": "joint-r",
+     "kind": "constructionJoint",
+     "label": "Riser joint",
+     "path": [
+      {
+       "at": [
+        3.0,
+        6.026667
+       ]
+      },
+      {
+       "at": [
+        3.666667,
+        6.026667
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pipe-o",
+     "kind": "other",
+     "label": "Outlet pipe, outside (beyond, end flush with the inside of the wall)",
+     "path": [
+      {
+       "at": [
+        2.395,
+        1.636667
+       ],
+       "arcMid": [
+        2.138718,
+        2.255385
+       ]
+      },
+      {
+       "at": [
+        1.52,
+        2.511667
+       ],
+       "arcMid": [
+        0.901282,
+        2.255385
+       ]
+      },
+      {
+       "at": [
+        0.645,
+        1.636667
+       ],
+       "arcMid": [
+        0.901282,
+        1.017948
+       ]
+      },
+      {
+       "at": [
+        1.52,
+        0.761667
+       ],
+       "arcMid": [
+        2.138718,
+        1.017948
+       ]
+      },
+      {
+       "at": [
+        2.395,
+        1.636667
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pipe-i",
+     "kind": "other",
+     "label": "Outlet pipe, inside (beyond)",
+     "path": [
+      {
+       "at": [
+        2.23,
+        1.636667
+       ],
+       "arcMid": [
+        2.022046,
+        2.138712
+       ]
+      },
+      {
+       "at": [
+        1.52,
+        2.346667
+       ],
+       "arcMid": [
+        1.017954,
+        2.138712
+       ]
+      },
+      {
+       "at": [
+        0.81,
+        1.636667
+       ],
+       "arcMid": [
+        1.017954,
+        1.134621
+       ]
+      },
+      {
+       "at": [
+        1.52,
+        0.926667
+       ],
+       "arcMid": [
+        2.022046,
+        1.134621
+       ]
+      },
+      {
+       "at": [
+        2.23,
+        1.636667
+       ]
+      }
+     ]
+    },
+    {
+     "id": "step1",
+     "kind": "other",
+     "label": "Manhole step",
+     "path": [
+      {
+       "at": [
+        0,
+        2.28
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        2.28
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        2.2
+       ]
+      }
+     ]
+    },
+    {
+     "id": "step2",
+     "kind": "other",
+     "label": "Manhole step",
+     "path": [
+      {
+       "at": [
+        0,
+        3.33
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        3.33
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        3.25
+       ]
+      }
+     ]
+    },
+    {
+     "id": "step3",
+     "kind": "other",
+     "label": "Manhole step",
+     "path": [
+      {
+       "at": [
+        0,
+        4.39
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        4.39
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        4.31
+       ]
+      }
+     ]
+    },
+    {
+     "id": "step4",
+     "kind": "other",
+     "label": "Manhole step",
+     "path": [
+      {
+       "at": [
+        0,
+        5.44
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        5.44
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        5.36
+       ]
+      }
+     ]
+    },
+    {
+     "id": "step5",
+     "kind": "other",
+     "label": "Manhole step",
+     "path": [
+      {
+       "at": [
+        0,
+        6.49
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        6.49
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        6.41
+       ]
+      }
+     ]
+    },
+    {
+     "id": "step6",
+     "kind": "other",
+     "label": "Manhole step",
+     "path": [
+      {
+       "at": [
+        0,
+        7.54
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        7.54
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        7.46
+       ]
+      }
+     ]
+    },
+    {
+     "id": "step7",
+     "kind": "other",
+     "label": "Manhole step",
+     "path": [
+      {
+       "at": [
+        0,
+        8.58
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        8.58
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        8.5
+       ]
+      }
+     ]
+    },
+    {
+     "id": "step8",
+     "kind": "other",
+     "label": "Manhole step",
+     "path": [
+      {
+       "at": [
+        0,
+        9.63
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        9.63
+       ]
+      },
+      {
+       "at": [
+        0.4,
+        9.55
+       ]
+      }
+     ]
+    }
+   ],
+   "dimensions": [
+    {
+     "id": "ts",
+     "axis": "v",
+     "points": [
+      [
+       -0.666667,
+       10.306667
+      ],
+      [
+       -0.666667,
+       11.14
+      ]
+     ],
+     "values": [
+      0.833333
+     ],
+     "labels": [
+      "10\" MIN."
+     ],
+     "conf": "labeled",
+     "line": -2.3
+    },
+    {
+     "id": "floor",
+     "axis": "v",
+     "points": [
+      [
+       -0.666667,
+       0
+      ],
+      [
+       -0.666667,
+       0.666667
+      ]
+     ],
+     "values": [
+      0.666667
+     ],
+     "labels": [
+      "8\" MIN."
+     ],
+     "conf": "labeled",
+     "line": -2.3
+    },
+    {
+     "id": "width",
+     "axis": "u",
+     "points": [
+      [
+       0,
+       7.99
+      ],
+      [
+       3.0,
+       7.99
+      ]
+     ],
+     "values": [
+      3.0
+     ],
+     "labels": [
+      "WIDTH"
+     ],
+     "conf": "scaled",
+     "line": 7.99
+    },
+    {
+     "id": "riser",
+     "axis": "v",
+     "points": [
+      [
+       3.0,
+       0.666667
+      ],
+      [
+       3.666667,
+       10.306667
+      ]
+     ],
+     "values": [
+      9.64
+     ],
+     "labels": [
+      "RISER HEIGHT"
+     ],
+     "conf": "scaled",
+     "line": 4.86
+    },
+    {
+     "id": "ha",
+     "axis": "v",
+     "points": [
+      [
+       3.0,
+       0.666667
+      ],
+      [
+       2.16,
+       11.78
+      ]
+     ],
+     "values": [
+      11.113333
+     ],
+     "labels": [
+      "HEIGHT \"A\""
+     ],
+     "conf": "scaled",
+     "line": 6.26
+    },
+    {
+     "id": "pay",
+     "axis": "v",
+     "points": [
+      [
+       -0.666667,
+       0
+      ],
+      [
+       -0.666667,
+       11.14
+      ]
+     ],
+     "values": [
+      11.14
+     ],
+     "labels": [
+      "PAY LIMITS"
+     ],
+     "conf": "scaled",
+     "line": -3.83
+    }
+   ],
+   "flags": [
+    {
+     "id": "f-size",
+     "text": "WIDTH, RISER HEIGHT and HEIGHT \"A\" are the designer's (by structure type and site): drawn scaled off the sheet, never read as values.",
+     "at": [
+      1.5,
+      7.5
+     ]
+    },
+    {
+     "id": "f-pay",
+     "text": "PAY LIMITS: the payment extent, top of the top slab to the bottom of the floor slab. No value is given.",
+     "at": [
+      -2.166667,
+      5.5
+     ]
+    },
+    {
+     "id": "f-wall",
+     "text": "The wall thickness is not dimensioned on this detail: 8\" from the Rectangular Drainage Structure Reinforcement table (8\" for every height up to 21'-0\").",
+     "at": [
+      3.666667,
+      3.5
+     ]
+    },
+    {
+     "id": "f-floor",
+     "text": "8\" MIN. is drawn at its limit; the sheet draws the floor about 10\" thick.",
+     "at": [
+      1.5,
+      0.333333
+     ]
+    },
+    {
+     "id": "f-frame",
+     "text": "Frame, grate and curb box: see Standard Sheets 655 (Note 3). Shape drawn as the section shows, scaled.",
+     "at": [
+      1.3,
+      12.28
+     ]
+    },
+    {
+     "id": "f-invert",
+     "text": "Formed invert: flush with the flow line of the outlet pipe (Note 2); its shape is in the FORMED INVERT DETAIL, drawn here as the section shows.",
+     "at": [
+      0.3,
+      1.2
+     ]
+    },
+    {
+     "id": "f-pipe",
+     "text": "Outlet pipe size and type are not shown: drawn about 21\" outside diameter, scaled. Pipe ends are flush with the inside of the wall (Notes 4 & 6).",
+     "at": [
+      1.52,
+      2.736667
+     ]
+    },
+    {
+     "id": "f-steps",
+     "text": "Manhole steps are not labeled on this detail: required where HEIGHT \"A\" is more than 4'-0\" (Note 7); 16\" MAX. spacing per the next detail. Positions as drawn.",
+     "at": [
+      0.6,
+      6.0
+     ]
+    },
+    {
+     "id": "f-scale",
+     "text": "No scale is stated: values without a dimension are scaled off the sheet.",
+     "at": [
+      -2.166667,
+      9.5
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r-note3",
+     "text": "SEE NOTE 3",
+     "target": "Note 3 (frames and grates) on 604-02 sheet 2; Standard Sheets 655",
+     "flag": "f-frame"
+    },
+    {
+     "id": "r-invert",
+     "text": "SEE \"FORMED INVERT DETAIL\"",
+     "target": "Formed invert detail, 604-02 sheet 2",
+     "flag": "f-invert"
+    }
+   ],
+   "callouts": [
+    {
+     "text": "CAST FRAME WITH CURB BOX (SEE NOTE 3)",
+     "status": "modeled",
+     "ids": [
+      "frame",
+      "curb",
+      "f-frame"
+     ]
+    },
+    {
+     "text": "TOP OF PAVEMENT",
+     "status": "labeled",
+     "ids": [
+      "tp"
+     ]
+    },
+    {
+     "text": "10\" MIN.",
+     "status": "labeled",
+     "ids": [
+      "ts"
+     ]
+    },
+    {
+     "text": "8\" MIN.",
+     "status": "labeled",
+     "ids": [
+      "floor",
+      "f-floor"
+     ]
+    },
+    {
+     "text": "WIDTH",
+     "status": "flagged",
+     "ids": [
+      "width",
+      "f-size"
+     ]
+    },
+    {
+     "text": "RISER HEIGHT",
+     "status": "flagged",
+     "ids": [
+      "riser",
+      "f-size"
+     ]
+    },
+    {
+     "text": "HEIGHT \"A\"",
+     "status": "flagged",
+     "ids": [
+      "ha",
+      "f-size"
+     ]
+    },
+    {
+     "text": "PAY LIMITS",
+     "status": "flagged",
+     "ids": [
+      "pay",
+      "f-pay"
+     ]
+    },
+    {
+     "text": "SEE \"FORMED INVERT DETAIL\"",
+     "status": "modeled",
+     "ids": [
+      "invert",
+      "f-invert"
+     ]
+    }
+   ]
+  }
+ ]
+}

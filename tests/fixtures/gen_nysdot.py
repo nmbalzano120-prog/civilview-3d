@@ -336,14 +336,16 @@ write('bd-ab6-abutment-section', {"title": "Abutment section, pile foundation (B
      bar("ftg-bot", [(FH + 0.3, MAT_B), (FT2 - 0.3, MAT_B)], label="INDICATE BAR"),
      bar("ftg-top-x", [(u, MAT_T - 0.09) for u in (-3.6, -2.36, -1.12, 0.16, 1.23, 2.23, 3.29, 4.65, 6.12, 7.59)], endOn=True,
          label="#5 BARS @ 1'-6\" MAX. SPACING (TOP)", size=5, spacing={"value": 1.5, "label": "1'-6\" MAX. SPACING"}),
-     bar("ftg-bot-x", [(u, MAT_B + 0.09) for u in (-3.6, -2.36, -1.12, 1.23, 2.23, 4.65, 6.12, 7.59)], endOn=True,
+     bar("ftg-bot-x", sorted([(u, MAT_B + 0.09) for u in (-3.6, -2.36, -1.12, 1.23, 2.23, 4.65, 6.12, 7.59)]
+                           + [(u, MAT_B + 0.24) for u in (0.16, 3.29)]), endOn=True,  # 10 as drawn: two sit in the dowel hooks
          label="#5 BARS @ 1'-0\" MAX. SPACING (BOT.) *", size=5, spacing={"value": 1.0, "label": "1'-0\" MAX. SPACING"}),
      bar("dowel-b", [(0.11, 4.75), (0.11, MAT_B), (0.96, MAT_B)], label="INDICATE BAR"),
      bar("dowel-f", [(3.33, 4.6), (3.33, MAT_B), (2.33, MAT_B)], label="INDICATE BAR"),
      bar("stem-b", [(0.11, 3.6), (0.11, 10.3)], label="INDICATE BAR"),
      bar("stem-f", [(3.33, 3.6), (3.33, 9.17)], label="INDICATE BAR"),
      bar("stem-b-x", [(0.21, v) for v in (2.87, 4.35, 5.8, 7.27, 8.73)], endOn=True, label="#5 BARS @ 1'-6\" MAX. SPACING", size=5, spacing={"value": 1.5, "label": "1'-6\" MAX. SPACING"}),
-     bar("stem-f-x", [(3.25, 9.0 - 0.9 * k) for k in range(7)], endOn=True, label="INDICATE BARS @ 1'-0\" MAX. SPACING", spacing={"value": 1.0, "label": "1'-0\" MAX. SPACING"}),
+     bar("stem-f-x", [(3.25, 9.0 - 0.9 * k) for k in range(8)], endOn=True,  # 8 as drawn, the lowest just above the footing
+         label="INDICATE BARS @ 1'-0\" MAX. SPACING", spacing={"value": 1.0, "label": "1'-0\" MAX. SPACING"}),
      bar("seat", [(0.23, SEAT_BAR), (3.29, SEAT_BAR), (3.29, SEAT_BAR - 1)], label="INDICATE BAR"),
      bar("seat-x", [(u, SEAT_BAR + 0.06) for u in (1.49, 1.91, 2.31, 2.72, 3.15)], endOn=True,
          label="#8 BARS @ 6\" MAX. SPACING FOR STEEL GIRDERS AND 8\" MAX. SPACING FOR PRESTRESSED BEAMS AND SLAB UNITS", size=8),
@@ -423,5 +425,85 @@ write('bd-ab6-abutment-section', {"title": "Abutment section, pile foundation (B
      co("BARS TO BE PROVIDED WITH HOOK IF NECESSARY FOR DEVELOPMENT.", "flagged", "f-bars"),
      co("FOR TYPE \"D\" WATERSTOP DETAILS, SEE BD-MS3.", "flagged", "f-ws"),
      co("* #5 BARS @ 1'-6\" MAX. SPACING REQUIRED FOR SPREAD FOOTINGS.", "flagged", "f-star"),
+   ]},
+]})
+
+# ---------------------------------------------------------------- 6. 604-02 drainage structure Type A through P (sheet 2 of 6)
+# Section through a rectangular drainage structure "shown with curb box, formed invert, and a monolithically
+# cast floor slab". u = 0 at the inside face of the left wall, v = 0 at the bottom of the floor slab.
+# Only 10" MIN. (top slab) and 8" MIN. (floor) carry values; WIDTH, RISER HEIGHT, HEIGHT "A" and PAY LIMITS
+# are the designer's and are scaled off the sheet (10" top slab = 0.1625" as printed). The wall is 8" from the
+# reinforcement table on the same sheet. The floor is drawn at its 8" minimum (the sheet draws about 10"), so
+# levels above it are measured from the top of the floor. The riser joint's tongue and groove is drawn square.
+DW, DWIDTH, DFL, DTS = FT(8), 3.0, FT(8), FT(10)
+D_RT = DFL + 9.64                                   # riser height, scaled
+D_ST = D_RT + DTS                                   # top of top slab
+D_TP = D_ST + 0.64                                  # top of pavement at the frame, scaled
+D_JV = DFL + 5.36                                   # riser joint, scaled
+D_OPEN = 2.15                                       # right edge of the top slab opening, scaled
+PC, PRO, PRI = (1.52, DFL + 0.97), 0.875, 0.71      # outlet pipe beyond: centre, outside and inside radii (scaled)
+pc = lambda r, deg: (PC[0] + r * math.cos(math.radians(deg)), PC[1] + r * math.sin(math.radians(deg)))
+def circle(r):
+    pts = [pc(r, a) for a in (0, 90, 180, 270)]
+    mids = [pc(r, a) for a in (45, 135, 225, 315)]
+    return [{"at": P(*pts[i]), "arcMid": P(*mids[i])} for i in range(4)] + [{"at": P(*pts[0])}]
+INV_L, INV_R, INV_W = pc(PRO, 205), pc(PRO, 335), DFL + 0.885   # formed invert: slopes from the walls to the pipe
+RUNGS = [2.28, 3.33, 4.39, 5.44, 6.49, 7.54, 8.58, 9.63]           # manhole steps as drawn (about 12.6" apart)
+write('604-02-drainage-structure', {"title": "Drainage structure Type A through P, with curb box (604-02)", "views": [
+  {"id": "sec", "type": "section", "image": 1,
+   "title": "DRAINAGE STRUCTURE TYPE A THROUGH P SHOWN WITH CURB BOX, FORMED INVERT, AND A MONOLITHICALLY CAST FLOOR SLAB",
+   "elements": [
+     el("base", "Floor slab and lower riser (cast monolithically)", "concreteNew", "new", outline(
+       (-DW, 0, D), (DWIDTH + DW, 0, D), (DWIDTH + DW, D_JV, S), (DWIDTH, D_JV, S), (DWIDTH, DFL, L), (0, DFL, L), (0, D_JV, S), (-DW, D_JV, S))),
+     el("riser-l", "Riser (left wall)", "concreteNew", "new", outline((-DW, D_JV, S), (0, D_JV, S), (0, D_RT, S), (-DW, D_RT, D))),
+     el("riser-r", "Riser (right wall)", "concreteNew", "new", outline((DWIDTH, D_JV, S), (DWIDTH + DW, D_JV, S), (DWIDTH + DW, D_RT, D), (DWIDTH, D_RT, S))),
+     el("slab-l", "Top slab", "concreteNew", "new", outline((-DW, D_RT, D), (0, D_RT, S), (0, D_ST, S), (-DW, D_ST, L))),
+     el("slab-r", "Top slab", "concreteNew", "new", outline((D_OPEN, D_RT, S), (DWIDTH + DW, D_RT, D), (DWIDTH + DW, D_ST, L), (D_OPEN, D_ST, S))),
+     el("frame", "Cast frame and grate", "castIron", "new", outline((0.56, D_ST, S), (2.48, D_ST, S), (2.16, D_TP, S), (0.56, D_ST + 0.56, S))),
+     el("curb", "Curb box", "castIron", "new", outline((-0.12, D_ST, S), (0.06, D_ST, S), (0.06, D_ST + 1.08, S), (-0.12, D_ST + 1.08, S))),
+     el("invert", "Formed invert", "concreteNew", "new", [
+       V(0, DFL), V(DWIDTH, DFL), V(DWIDTH, INV_W, S), {"at": P(*INV_R), "conf": S, "arcMid": P(*pc(PRO, 270))}, V(*INV_L, S), V(0, INV_W, S)]),
+   ],
+   "annotations": [
+     {"id": "tp", "kind": "edge", "label": "TOP OF PAVEMENT", "path": line((0.56, D_ST + 0.56), (2.16, D_TP))},
+     {"id": "joint-l", "kind": "constructionJoint", "label": "Riser joint", "path": line((-DW, D_JV), (0, D_JV))},
+     {"id": "joint-r", "kind": "constructionJoint", "label": "Riser joint", "path": line((DWIDTH, D_JV), (DWIDTH + DW, D_JV))},
+     {"id": "pipe-o", "kind": "other", "label": "Outlet pipe, outside (beyond, end flush with the inside of the wall)", "path": circle(PRO)},
+     {"id": "pipe-i", "kind": "other", "label": "Outlet pipe, inside (beyond)", "path": circle(PRI)},
+     *[{"id": f"step{i + 1}", "kind": "other", "label": "Manhole step", "path": line((0, v), (0.4, v), (0.4, v - 0.08))} for i, v in enumerate(RUNGS)],
+   ],
+   "dimensions": [
+     dim("ts", "v", [(-DW, D_RT), (-DW, D_ST)], [DTS], ['10" MIN.'], conf=L, line=-2.3),
+     dim("floor", "v", [(-DW, 0), (-DW, DFL)], [DFL], ['8" MIN.'], conf=L, line=-2.3),
+     dim("width", "u", [(0, 7.99), (DWIDTH, 7.99)], [DWIDTH], ["WIDTH"], conf=S, line=7.99),
+     dim("riser", "v", [(DWIDTH, DFL), (DWIDTH + DW, D_RT)], [D_RT - DFL], ["RISER HEIGHT"], conf=S, line=4.86),
+     dim("ha", "v", [(DWIDTH, DFL), (2.16, D_TP)], [D_TP - DFL], ['HEIGHT "A"'], conf=S, line=6.26),
+     dim("pay", "v", [(-DW, 0), (-DW, D_ST)], [D_ST], ["PAY LIMITS"], conf=S, line=-3.83),
+   ],
+   "flags": [
+     flag("f-size", "WIDTH, RISER HEIGHT and HEIGHT \"A\" are the designer's (by structure type and site): drawn scaled off the sheet, never read as values.", (DWIDTH / 2, 7.5)),
+     flag("f-pay", "PAY LIMITS: the payment extent, top of the top slab to the bottom of the floor slab. No value is given.", (-DW - 1.5, 5.5)),
+     flag("f-wall", "The wall thickness is not dimensioned on this detail: 8\" from the Rectangular Drainage Structure Reinforcement table (8\" for every height up to 21'-0\").", (DWIDTH + DW, 3.5)),
+     flag("f-floor", "8\" MIN. is drawn at its limit; the sheet draws the floor about 10\" thick.", (DWIDTH / 2, DFL / 2)),
+     flag("f-frame", "Frame, grate and curb box: see Standard Sheets 655 (Note 3). Shape drawn as the section shows, scaled.", (1.3, D_TP + 0.5)),
+     flag("f-invert", "Formed invert: flush with the flow line of the outlet pipe (Note 2); its shape is in the FORMED INVERT DETAIL, drawn here as the section shows.", (0.3, 1.2)),
+     flag("f-pipe", "Outlet pipe size and type are not shown: drawn about 21\" outside diameter, scaled. Pipe ends are flush with the inside of the wall (Notes 4 & 6).", (PC[0], PC[1] + 1.1)),
+     flag("f-steps", "Manhole steps are not labeled on this detail: required where HEIGHT \"A\" is more than 4'-0\" (Note 7); 16\" MAX. spacing per the next detail. Positions as drawn.", (0.6, 6.0)),
+     flag("f-scale", "No scale is stated: values without a dimension are scaled off the sheet.", (-DW - 1.5, 9.5)),
+   ],
+   "references": [
+     {"id": "r-note3", "text": "SEE NOTE 3", "target": "Note 3 (frames and grates) on 604-02 sheet 2; Standard Sheets 655", "flag": "f-frame"},
+     {"id": "r-invert", "text": "SEE \"FORMED INVERT DETAIL\"", "target": "Formed invert detail, 604-02 sheet 2", "flag": "f-invert"},
+   ],
+   "callouts": [
+     co("CAST FRAME WITH CURB BOX (SEE NOTE 3)", "modeled", "frame", "curb", "f-frame"),
+     co("TOP OF PAVEMENT", "labeled", "tp"),
+     co('10" MIN.', "labeled", "ts"),
+     co('8" MIN.', "labeled", "floor", "f-floor"),
+     co("WIDTH", "flagged", "width", "f-size"),
+     co("RISER HEIGHT", "flagged", "riser", "f-size"),
+     co('HEIGHT "A"', "flagged", "ha", "f-size"),
+     co("PAY LIMITS", "flagged", "pay", "f-pay"),
+     co('SEE "FORMED INVERT DETAIL"', "modeled", "invert", "f-invert"),
    ]},
 ]})

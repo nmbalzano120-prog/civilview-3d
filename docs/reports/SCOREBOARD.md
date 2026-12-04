@@ -13,7 +13,7 @@ Agreement with the golden models, per drawing type (SPEC "Test set, rulebook and
 | Scans and photos | 4 synthetic scans | synthetic drawings |
 | Work zones (MPT) | 0 | – |
 | Utilities | 0 | – |
-| Drainage | 0 | – |
+| Drainage | 1 unverified (604-02 sheet 2, Type A through P) | NYSDOT standard sheet 604-02 uploaded by the user |
 
 ## History
 
