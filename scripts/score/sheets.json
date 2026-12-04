@@ -8,6 +8,14 @@
     { "id": "syn-gutter-scan", "type": "scan", "golden": "test2-gutter-section.json", "crops": ["synthetic/test2-gutter-section-scan.png"], "verified": true },
     { "id": "syn-st24-scan", "type": "scan", "golden": "generalization/st24-pedestal.json", "crops": ["synthetic/st24-pedestal-scan.png"], "verified": true },
     { "id": "syn-st32-scan", "type": "scan", "golden": "generalization/st32-transverse.json", "crops": ["synthetic/st32-transverse-scan.png"], "verified": true },
-    { "id": "syn-roadway-scan", "type": "scan", "golden": "synthetic/roadway-typical.json", "crops": ["synthetic/roadway-typical-scan.png"], "verified": true }
+    { "id": "syn-roadway-scan", "type": "scan", "golden": "synthetic/roadway-typical.json", "crops": ["synthetic/roadway-typical-scan.png"], "verified": true },
+    { "id": "syn-gutter-nts", "type": "structures", "golden": "test2-gutter-section.json", "crops": ["synthetic/test2-gutter-section-nts.pdf"], "verified": true },
+    { "id": "syn-st24-nts", "type": "structures", "golden": "generalization/st24-pedestal.json", "crops": ["synthetic/st24-pedestal-nts.pdf"], "verified": true },
+    { "id": "syn-st32-nts", "type": "structures", "golden": "generalization/st32-transverse.json", "crops": ["synthetic/st32-transverse-nts.pdf"], "verified": true },
+    { "id": "syn-roadway-nts", "type": "roadway", "golden": "synthetic/roadway-typical.json", "crops": ["synthetic/roadway-typical-nts.pdf"], "verified": true },
+    { "id": "syn-gutter-rot3", "type": "structures", "golden": "test2-gutter-section.json", "crops": ["synthetic/test2-gutter-section-rot3.pdf"], "verified": true },
+    { "id": "syn-st24-rot3", "type": "structures", "golden": "generalization/st24-pedestal.json", "crops": ["synthetic/st24-pedestal-rot3.pdf"], "verified": true },
+    { "id": "syn-st32-rot3", "type": "structures", "golden": "generalization/st32-transverse.json", "crops": ["synthetic/st32-transverse-rot3.pdf"], "verified": true },
+    { "id": "syn-roadway-rot3", "type": "roadway", "golden": "synthetic/roadway-typical.json", "crops": ["synthetic/roadway-typical-rot3.pdf"], "verified": true }
   ]
 }
