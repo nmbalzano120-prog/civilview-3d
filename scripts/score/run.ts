@@ -1,6 +1,6 @@
 // A scored run: reads each sheet in scripts/score/sheets.json through the Claude API, exactly as
 // the app's Accurate mode does, and scores it against its golden model (SPEC "Test set, rulebook and
-// agents"). Run with `npm run score` (needs ANTHROPIC_API_KEY), or `npm run score -- --dry` to check the
+// agents"). Run with `npm run score` (needs CIVILVIEW_API_KEY or ANTHROPIC_API_KEY), or `npm run score -- --dry` to check the
 // plumbing by playing each golden model back as the reply (no API calls, no report in docs/).
 //   --only <id,id>   run only these sheets      --unverified   include unverified golden models
 import { execFileSync } from 'node:child_process';
@@ -11,6 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { parseFaithful } from '../../src/faithful/ir';
 import { MAX_IMAGE_DIM, type Extractor } from '../../src/extraction/extract';
 import { apiExtractor } from '../../src/scoring/apiExtractor';
+import { scoringApiKey, SCORING_KEY_VARS } from '../../src/scoring/apiKey';
 import { runScoring, type SheetCase, type DrawingType } from '../../src/scoring/run';
 import { runReport } from '../../src/scoring/report';
 
@@ -61,11 +62,12 @@ if (dry) {
   const order = cases.flatMap((c) => [c, c, c]);
   extractor = { available: async () => true, maxImages: async () => null, run: async () => JSON.stringify({ model: order[k++]!.golden }) };
 } else {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    console.error('ANTHROPIC_API_KEY is not set. Add it to this environment (see docs/SPEC.md, "Test set, rulebook and agents"), or run with --dry.');
+  const apiKey = scoringApiKey(process.env);
+  if (!apiKey) {
+    console.error(`No API key: set ${SCORING_KEY_VARS.join(' or ')} (see docs/SPEC.md, "Test set, rulebook and agents"), or run with --dry.`);
     process.exit(2);
   }
-  extractor = apiExtractor(new Anthropic(), { onUsage: (u) => ((tokens.input += u.input_tokens), (tokens.output += u.output_tokens)) });
+  extractor = apiExtractor(new Anthropic({ apiKey }), { onUsage: (u) => ((tokens.input += u.input_tokens), (tokens.output += u.output_tokens)) });
 }
 
 const result = await runScoring(cases, extractor, {
