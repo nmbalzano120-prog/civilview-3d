@@ -1,6 +1,7 @@
 """Cutaway plate of the proposed abutment backwall (ST-25 / ST-26 Section A-A, B-B), from the verified
 test1-st26 golden model. Cabinet oblique: front face is the true section; depth recedes up-right."""
-import json, math
+import json, math, os
+os.makedirs("scripts/plates/prototype/out", exist_ok=True)
 m = json.load(open('tests/fixtures/test1-st26.json'))
 sec = next(v for v in m['views'] if v['id'] == 'proposed')
 E = {e['id']: e for e in sec['elements']}

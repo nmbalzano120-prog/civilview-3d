@@ -1,6 +1,7 @@
 """Cutaway illustration of 604-02 Type A-P drainage structure, from the verified golden model's geometry.
 Cabinet oblique: the front face is the true section; depth recedes up-right at 35 deg, half scale."""
-import json, math
+import json, math, os
+os.makedirs("scripts/plates/prototype/out", exist_ok=True)
 m = json.load(open('tests/fixtures/nysdot/604-02-drainage-structure.json'))
 sec = m['views'][0]
 E = {e['id']: e for e in sec['elements']}

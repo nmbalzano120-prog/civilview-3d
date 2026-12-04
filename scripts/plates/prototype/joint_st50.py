@@ -1,7 +1,8 @@
 """Cutaway plate of ST-50 Section A-A: multicell modular joint at the approach and sleeper slab.
 Read off the sheet: labeled values used where given (2'-0" each way, 10 1/2" assumed, 4" min.); the joint
 hardware is placed as drawn (the section measures true at 2'-0" = 24"). Inches in, feet out."""
-import math
+import math, os
+os.makedirs("scripts/plates/prototype/out", exist_ok=True)
 I = lambda *v: tuple(x / 12 for x in v)
 SB, TOP = 13.3, 25.7                               # top of sleeper slab, top of slab (in), scaled
 EL = [  # (name, polygon in inches, style, depth fraction)
