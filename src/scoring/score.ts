@@ -40,11 +40,19 @@ const DIM_CODES = new Set(['dimMismatch', 'labelMismatch', 'chainSum', 'dimOffOu
 const words = (t: string) => new Set(t.toUpperCase().split(/[^A-Z0-9]+/).filter((w) => w.length > 1));
 const norm = (t: string) => t.toUpperCase().replace(/\s+/g, ' ').trim();
 
+/** Phase words in a name ("Existing girder G8"): the phase is scored on its own, so pairing ignores them. */
+const PHASE_WORDS = new Set(['EXISTING', 'EXIST', 'EX', 'PROPOSED', 'PROP', 'NEW', 'TEMPORARY', 'TEMP', 'REMOVE', 'REMOVED']);
+const nameWords = (t: string) => {
+  const all = words(t);
+  const kept = new Set([...all].filter((w) => !PHASE_WORDS.has(w)));
+  return kept.size ? kept : all;
+};
+
 /** Share of a's words that b has: 1 when every word of a name appears in b. Used to pair elements. */
 function covered(a: string, b: string): number {
-  const wa = words(a);
+  const wa = nameWords(a);
   if (!wa.size) return 0;
-  const wb = words(b);
+  const wb = nameWords(b);
   return [...wa].filter((w) => wb.has(w)).length / wa.size;
 }
 
@@ -58,6 +66,31 @@ function leadsWith(text: string, item: string): boolean {
   const i = norm(item);
   if (!i) return false;
   return t.startsWith(`"${i}"`) || [':', ' IS ', "'S ", ' (', ',', '.'].some((after) => t.startsWith(i + after)) || t === i;
+}
+
+type El = View['elements'][number];
+/**
+ * Golden to read elements, each read element used once: a maximum matching over pairs whose name fits
+ * (half the golden words or more), tried best fit first so the closest name wins when both are possible.
+ */
+function pairElements(golden: El[], read: El[]): Map<El, El> {
+  const fit = (ge: El, re: El) => covered(ge.name, re.name) + (re.id.toLowerCase() === ge.id.toLowerCase() ? 0.01 : 0);
+  const options = new Map(golden.map((ge) => [ge, read.map((re) => ({ re, f: fit(ge, re) })).filter((c) => c.f >= 0.5).sort((a, b) => b.f - a.f).map((c) => c.re)]));
+  const owner = new Map<El, El>(); // read -> golden
+  const tryPair = (ge: El, seen: Set<El>): boolean => {
+    for (const re of options.get(ge)!) {
+      if (seen.has(re)) continue;
+      seen.add(re);
+      const held = owner.get(re);
+      if (!held || tryPair(held, seen)) {
+        owner.set(re, ge);
+        return true;
+      }
+    }
+    return false;
+  };
+  for (const ge of golden) tryPair(ge, new Set());
+  return new Map([...owner].map(([re, ge]) => [ge, re]));
 }
 
 /** Pair each golden view with a read view of the same type: same title first, else in order. */
@@ -107,22 +140,23 @@ export function scoreRead(golden: FaithfulModel, read: FaithfulModel): Score {
     }
     score.views.found++;
 
-    // elements: by what they are called, every word of the golden name in the read's
-    const used = new Set<string>();
+    // elements: by what they are called, every word of the golden name in the read's. Pair as many as can
+    // be paired, best fit first: one greedy pick ("G8" taken by a read "GIRDER (between G8 and G14)") must
+    // not leave another golden element unpaired when a full pairing exists
+    const pairs = pairElements(g.elements, r.elements);
+    // a sheet with no existing/proposed marking shows the final condition: a read that says so, and so gives
+    // every element one phase, has told the user the phases are not on the sheet (rule "phase-not-stated")
+    const phaseUnstated =
+      r.flags.some((f) => /^PHASE NOT STATED\b/.test(norm(f.text))) && new Set(r.elements.map((e) => e.phase)).size <= 1;
     for (const ge of g.elements) {
-      const re = r.elements
-        .filter((x) => !used.has(x.id))
-        .map((x) => ({ x, fit: covered(ge.name, x.name) + (x.id === ge.id ? 0.01 : 0) }))
-        .filter((c) => c.fit >= 0.5)
-        .sort((a, b) => b.fit - a.fit)[0]?.x;
+      const re = pairs.get(ge);
       if (!re) {
         misses.push({ kind: 'element', view: g.id, what: ge.name, caught: mentioned(ge.name) });
         continue;
       }
-      used.add(re.id);
       score.elements.found++;
       if (re.phase === ge.phase) score.phases.right++;
-      else misses.push({ kind: 'phase', view: g.id, what: ge.name, caught: warnings.some((w) => w.code === 'phaseVsName' && w.ids.includes(re.id)) });
+      else misses.push({ kind: 'phase', view: g.id, what: ge.name, caught: phaseUnstated || warnings.some((w) => w.code === 'phaseVsName' && w.ids.includes(re.id)) });
     }
 
     // dimension segments: a read segment on the same axis with the value, to the tolerance; each read

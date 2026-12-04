@@ -69,6 +69,15 @@ if (dry) {
   }
   extractor = apiExtractor(new Anthropic({ apiKey }), { onUsage: (u) => ((tokens.input += u.input_tokens), (tokens.output += u.output_tokens)) });
 }
+// keep every raw reply beside the crops, so a miss can be traced to what the model actually wrote
+let replyNo = 0;
+const inner = extractor;
+extractor = { ...inner, run: async (...a: Parameters<Extractor['run']>) => {
+  const reply = await inner.run(...a);
+  writeFileSync(join(tmp, `reply-${++replyNo}.json`), typeof reply === 'string' ? reply : JSON.stringify(reply));
+  return reply;
+} };
+console.log(`Crops and raw replies: ${tmp}`);
 
 const result = await runScoring(cases, extractor, {
   includeUnverified: args.includes('--unverified'),

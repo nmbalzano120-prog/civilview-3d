@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import st24 from './fixtures/generalization/st24-pedestal.json';
+import st32 from './fixtures/generalization/st32-transverse.json';
 import { parseFaithful, type FaithfulModel } from '../src/faithful/ir';
 import { scoreRead } from '../src/scoring/score';
 
@@ -35,6 +36,30 @@ describe('scoring a read against its golden model', () => {
     const s = scoreRead(golden(), read((m) => m.views.forEach((v) => v.elements.forEach((e) => (e.id = `x-${e.id}`)))));
     expect(s.elements.found).toBe(2);
     expect(s.misses).toEqual([]);
+  });
+
+  it('pairs elements by what they are, not their phase: a read "G8" or "GIRDER" is the golden "Existing girder G8" (scored run 2026-12-04)', () => {
+    // as read on ST-32: only G8 and G14 are labeled, the five between are just girders; the phase is scored on its own
+    const r = model(st32);
+    const x = view(r, 'x');
+    for (const e of x.elements.filter((e) => e.id.startsWith('g'))) e.name = ['g8', 'g14'].includes(e.id) ? e.id.toUpperCase() : 'GIRDER';
+    const s = scoreRead(model(st32), r);
+    expect(s.elements).toEqual({ golden: 9, found: 9 });
+    expect(s.misses).toEqual([]);
+    // read as new, it is still found, and the phase is the miss
+    x.elements.filter((e) => e.id.startsWith('g')).forEach((e) => (e.phase = 'new'));
+    const p = scoreRead(model(st32), r);
+    expect(p.elements.found).toBe(9);
+    expect(p.misses.filter((m) => m.kind === 'phase').length).toBe(7);
+  });
+
+  it('pairs as many elements as can be paired: a read "GIRDER (between G8 and G14)" does not take G8 from the read "G8"', () => {
+    const r = model(st32);
+    for (const e of view(r, 'x').elements.filter((e) => e.id.startsWith('g'))) {
+      e.name = ['g8', 'g14'].includes(e.id) ? e.id.toUpperCase() : 'GIRDER (unlabeled, between G8 and G14)';
+      e.id = `x-${e.id}`; // no id to break the tie
+    }
+    expect(scoreRead(model(st32), r).elements).toEqual({ golden: 9, found: 9 });
   });
 
   it('a missing element that nothing reports is a silent failure', () => {
@@ -107,6 +132,27 @@ describe('scoring a read against its golden model', () => {
     expect(h(1.0, 'labeled').misses.map((x) => x.kind)).toEqual(['scaled']);
   });
 
+  it('a dimension written as a letter, scaled and flagged with its label first, is a miss the read reports, not a silent one', () => {
+    // ST-24 "H": its value is in a table that is not on the sheet, so the read can only scale it
+    const off = (flag: string) =>
+      read((m) => {
+        const el = view(m, 'elev');
+        el.dimensions.find((d) => d.id === 'h')!.values = [1.5];
+        el.flags = el.flags.filter((f) => f.id !== 'f-h').concat({ id: 'f-h', text: flag, at: [5.5, 1] });
+      });
+    const told = scoreRead(golden(), off('H: varies by girder, see the abutment pedestal elevation table.'));
+    expect(told.misses.map((x) => [x.kind, x.what])).toEqual([['dimension', 'H']]);
+    expect(told.silent).toEqual([]);
+    // what the refused-then-retried reads did: dropped the dimension, kept only a flag naming something else first
+    const dropped = read((m) => {
+      const el = view(m, 'elev');
+      el.dimensions = el.dimensions.filter((d) => d.id !== 'h');
+      el.callouts = el.callouts.map((c) => ({ ...c, ids: c.ids.filter((id) => id !== 'h') }));
+      el.flags = el.flags.filter((f) => f.id !== 'f-h').concat({ id: 'f-h', text: 'Pedestal height H varies by girder.', at: [5.5, 1] });
+    });
+    expect(scoreRead(golden(), dropped).silent.map((x) => x.what)).toEqual(['H']);
+  });
+
   it('a wrong phase is a miss: caught when the name says otherwise, silent when nothing does', () => {
     const named = scoreRead(golden(), read((m) => m.views.forEach((v) => v.elements.forEach((e) => (e.phase = 'existing')))));
     expect(named.phases.right).toBe(0);
@@ -116,6 +162,23 @@ describe('scoring a read against its golden model', () => {
     plain(g);
     const unnamed = scoreRead(model(g), read((m) => (plain(m), m.views.forEach((v) => v.elements.forEach((e) => (e.phase = 'existing'))))));
     expect(unnamed.silent.filter((x) => x.kind === 'phase').length).toBe(2);
+  });
+
+  it('a sheet that states no phase: the read that says so has reported its phase misses, and only when it gives every element one phase', () => {
+    // ST-32 shows the final bridge; that G8-G14 are existing is field knowledge, not on the sheet
+    const asFinal = (flag: string | null, mixed = false) => {
+      const r = model(st32);
+      const x = view(r, 'x');
+      x.elements.forEach((e, i) => (e.phase = mixed && i === 0 ? 'existing' : 'new'));
+      // named as read: only G8 and G14 are labeled, and nothing in a name says existing
+      x.elements.filter((e) => e.id.startsWith('g')).forEach((e) => (e.name = ['g8', 'g14'].includes(e.id) ? e.id.toUpperCase() : 'GIRDER'));
+      if (flag) x.flags.push({ id: 'f-phase', text: flag, at: [0, 0] });
+      return scoreRead(model(st32), model(r)).silent.filter((m) => m.kind === 'phase').length;
+    };
+    expect(asFinal(null)).toBe(7);
+    expect(asFinal('Phase not stated: shown as the final condition; which parts are existing to remain is not on this sheet.')).toBe(0);
+    // a read that marks some elements existing did see a phase, so the flag does not cover it
+    expect(asFinal('Phase not stated: shown as the final condition.', true)).toBe(8); // the 7 girders, and the deck it marked existing
   });
 
   it('a view the read leaves out is a miss of everything in it', () => {

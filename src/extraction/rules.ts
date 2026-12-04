@@ -57,6 +57,13 @@ export const RULES: Rule[] = [
     test: 'tests/faithful.test.ts: Before shows existing and remove only',
   },
   {
+    id: 'phase-not-stated',
+    chapter: 'core',
+    text: '- A sheet that marks nothing as existing (no EXIST. labels, no light linework, no existing/proposed note) shows the final condition: model what is shown as "new", and add one flag starting "Phase not stated:" saying which parts may be existing to remain is not on this sheet.',
+    learnedFrom: 'Scored run 2026-12-04 (ST-32 transverse section: the final condition, its existing girders known only from the field)',
+    test: 'tests/score.test.ts: a sheet that states no phase: the read that says so has reported its phase misses, and only when it gives every element one phase',
+  },
+  {
     id: 'units-feet',
     chapter: 'core',
     text: '- Units: feet. Convert feet-inches (6\'-6" = 6.5, 9" = 0.75).',
@@ -78,6 +85,13 @@ export const RULES: Rule[] = [
     learnedFrom: 'Build Q1, Q17 (confidence: labeled, derived, scaled)',
     checks: ['dimMismatch'],
     test: 'tests/checklist.test.ts: lists scaled values to verify: dimensions and element edges measured off the image',
+  },
+  {
+    id: 'word-dimensions',
+    chapter: 'core',
+    text: '- A dimension written as a letter or a word instead of a number (H, A, WIDTH, RISER HEIGHT) is still a dimension string: keep its label as written, give the value measured off the image with "conf": "scaled", and add a flag that starts with the label, e.g. "H: varies by girder, see the pedestal elevation table". A value is always a number, never null.',
+    learnedFrom: 'Scored run 2026-12-04 (ST-24 pedestal "H": a null value was refused, and the retry dropped the dimension)',
+    test: 'tests/score.test.ts: a dimension written as a letter, scaled and flagged with its label first, is a miss the read reports, not a silent one',
   },
   {
     id: 'arcs',
