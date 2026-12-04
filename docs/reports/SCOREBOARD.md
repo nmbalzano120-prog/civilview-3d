@@ -19,3 +19,6 @@ Agreement with the golden models, per drawing type (SPEC "Test set, rulebook and
 
 | Date and type | Sheets | Elements found | Phases right | Dimensions within tolerance | Callouts linked | Silent failures |
 |---|---|---|---|---|---|---|
+| 2026-12-04 structures | 3 | 6/13 | 6/13 | 23/24 | 50/72 | 8 |
+| 2026-12-04 roadway | 1 | 5/5 | 5/5 | 15/15 | 26/34 | 0 |
+| 2026-12-04 scan | 4 | 11/18 | 11/18 | 38/39 | 82/112 | 8 |
