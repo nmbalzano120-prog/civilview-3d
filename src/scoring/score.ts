@@ -40,12 +40,24 @@ const DIM_CODES = new Set(['dimMismatch', 'labelMismatch', 'chainSum', 'dimOffOu
 const words = (t: string) => new Set(t.toUpperCase().split(/[^A-Z0-9]+/).filter((w) => w.length > 1));
 const norm = (t: string) => t.toUpperCase().replace(/\s+/g, ' ').trim();
 
-/** Share of a's words that b has: 1 when every word of a name appears in b. */
+/** Share of a's words that b has: 1 when every word of a name appears in b. Used to pair elements. */
 function covered(a: string, b: string): number {
   const wa = words(a);
   if (!wa.size) return 0;
   const wb = words(b);
   return [...wa].filter((w) => wb.has(w)).length / wa.size;
+}
+
+/**
+ * Does `text` tell the user about `item`? Only when it leads with it, the way the app's flags and
+ * problems are written: `Proposed pedestal: height not shown`, `Proposed pedestal is drawn only…`,
+ * `"4'-0" MIN." is linked to…`. A word shared in passing ("bottom of footing") names nothing.
+ */
+function leadsWith(text: string, item: string): boolean {
+  const t = norm(text).replace(/^⚑\s*/, '');
+  const i = norm(item);
+  if (!i) return false;
+  return t.startsWith(`"${i}"`) || [':', ' IS ', "'S ", ' (', ',', '.'].some((after) => t.startsWith(i + after)) || t === i;
 }
 
 /** Pair each golden view with a read view of the same type: same title first, else in order. */
@@ -72,7 +84,7 @@ export function scoreRead(golden: FaithfulModel, read: FaithfulModel): Score {
   const checklist = buildChecklist(read);
   // everything the app tells the user in words
   const said = [...sceneFlags, ...read.views.flatMap((v) => v.flags.map((f) => f.text)), ...checklist.problems, ...warnings.map((w) => w.message)];
-  const mentioned = (name: string) => said.some((t) => covered(name, t) === 1);
+  const mentioned = (item: string) => said.some((t) => leadsWith(t, item));
 
   const misses: Miss[] = [];
   const score: Score = {
@@ -113,12 +125,22 @@ export function scoreRead(golden: FaithfulModel, read: FaithfulModel): Score {
       else misses.push({ kind: 'phase', view: g.id, what: ge.name, caught: warnings.some((w) => w.code === 'phaseVsName' && w.ids.includes(re.id)) });
     }
 
-    // dimension segments: a read segment on the same axis with the value, to the tolerance
+    // dimension segments: a read segment on the same axis with the value, to the tolerance; each read
+    // segment answers one golden segment, so a second 12'-0" read wrong can't hide behind the first
+    const usedSeg = new Set<string>();
     for (const gd of g.dimensions) {
       gd.values.forEach((value, i) => {
         const label = gd.labels[i]!;
         const tol = gd.conf === 'scaled' ? scaledTol(value) : LABELED_TOL;
-        const hit = r.dimensions.filter((d) => d.axis === gd.axis).find((d) => d.values.some((v) => Math.abs(v - value) <= tol));
+        let hit: (typeof r.dimensions)[number] | undefined;
+        for (const d of r.dimensions.filter((x) => x.axis === gd.axis)) {
+          const k = d.values.findIndex((v, j) => !usedSeg.has(`${d.id}#${j}`) && Math.abs(v - value) <= tol);
+          if (k >= 0) {
+            usedSeg.add(`${d.id}#${k}`);
+            hit = d;
+            break;
+          }
+        }
         if (hit) {
           score.dimensions.within++;
           if (gd.conf === 'scaled' && hit.conf !== 'scaled') misses.push({ kind: 'scaled', view: g.id, what: label, caught: false });

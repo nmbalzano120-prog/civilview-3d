@@ -172,7 +172,7 @@ export async function extractFaithful(
     return parseFaithfulExtraction(await extractor.run(prompt, input, onText, signal), modules);
   } catch (e) {
     if (e instanceof TruncatedError) why = 'Your previous reply was cut off before the end.';
-    else if (e instanceof FaithfulReplyError) why = `Your previous reply was not valid: ${e.issues.slice(0, 12).join('; ')}.`;
+    else if (e instanceof FaithfulReplyError) why = `Your previous reply was not valid: ${e.issues.slice(0, 12).map((i) => i.replace(/\.+$/, '')).join('; ')}.`;
     else throw e;
   }
   onRetry?.(why);

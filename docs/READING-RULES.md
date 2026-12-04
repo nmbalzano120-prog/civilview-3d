@@ -11,7 +11,7 @@ Every rule Claude is given for reading a drawing, where it was learned, the test
 Show exactly what the drawing shows, and nothing more. Never invent geometry, a size or a length. Never substitute a similar element or type: a permanent barrier is never an MPT lane closure.
 
 - **Learned from:** Build Q2 (faithful replaces subtype-first, ADR 0001); generalization sheet ST-51 (a permanent barrier is not an MPT device)
-- **Test:** tests/generalization.test.ts: ST-51 barrier: a permanent barrier stays a barrier
+- **Test:** tests/generalization.test.ts: ST-51 barrier: a permanent barrier stays a barrier (new concrete), not an MPT device
 
 ### `element-per-region`
 
@@ -19,7 +19,7 @@ Every region drawn is its own element (approach slab, existing stem, new backwal
 
 - **Learned from:** Build Q1; Test 2 (ST-55 stone gutter layers)
 - **Checked by:** `duplicateId`
-- **Test:** tests/test2.test.ts: models the gutter layers and the curb as solids
+- **Test:** tests/test2.test.ts: models the gutter layers and the curb as solids, and nothing else
 
 ### `phases`
 
@@ -50,7 +50,7 @@ Build coordinates from the dimension strings. For each vertex, "conf" says how t
 
 - **Learned from:** Build Q1, Q17 (confidence: labeled, derived, scaled)
 - **Checked by:** `dimMismatch`
-- **Test:** tests/checklist.test.ts: lists scaled values to verify
+- **Test:** tests/checklist.test.ts: lists scaled values to verify: dimensions and element edges measured off the image
 
 ### `arcs`
 
@@ -66,7 +66,7 @@ In plan, a strip of constant width (curb, wall, backing) is a "band": "path" is 
 
 - **Learned from:** Build Q9; Test 2 (ST-55 curb)
 - **Checked by:** `widthMismatch`
-- **Test:** tests/sweep.test.ts: a band beside a straight path is width × length
+- **Test:** tests/sweep.test.ts: a band beside a straight path is width × length, on the stated side
 
 ### `anchors`
 
@@ -74,7 +74,7 @@ The first section, plan or elevation is the origin; put a plan first when there 
 
 - **Learned from:** Build Q7, Q8; Test 2 (ST-55); review of 63f0861..d6904e7 (an elevation of a lone section, Q29)
 - **Checked by:** `viewNotPlaced`, `heightMismatch`
-- **Test:** tests/register.test.ts: an elevation gives a lone section its length
+- **Test:** tests/register.test.ts: extrudes the shared element as long as the elevation draws it, with no typical-slice label
 
 ### `plan-shapes-and-elevations`
 
@@ -82,21 +82,21 @@ A plan shape that is not a constant-width strip (a pedestal, a skewed backwall, 
 
 - **Learned from:** Generalization sheets ST-21, ST-23, ST-24, ST-25
 - **Checked by:** `lengthMismatch`, `overlap`
-- **Test:** tests/generalization.test.ts: ST-24 pedestal: the plan shape is raised to the height drawn
+- **Test:** tests/generalization.test.ts: ST-24 pedestal: the plan shape is raised to the height drawn, and H is flagged to the table
 
 ### `stages-are-not-phases`
 
 Construction stages (STAGE 2, STAGE 3) are not phases: keep the phase of the work and draw the stage line as a "limit" annotation labeled as written.
 
 - **Learned from:** Generalization sheet ST-21 (STAGE 2 / STAGE 3)
-- **Test:** tests/generalization.test.ts: ST-21 abutment: skewed backwall ends, both stages
+- **Test:** tests/generalization.test.ts: ST-21 abutment: skewed backwall ends, both stages, and a crowned top that follows the elevation
 
 ### `tables`
 
 A table (pedestal elevations, a bar list, a hoop table) is a "notes" or "barList" view of callouts. A value that varies by item and is only in a table (H, SEE PEDESTAL ELEVATION TABLE) is flagged, not picked from one row.
 
 - **Learned from:** Generalization sheets ST-21, ST-24 (pedestal height H only in a table)
-- **Test:** tests/generalization.test.ts: and H is flagged to the table
+- **Test:** tests/generalization.test.ts: ST-24 pedestal: the plan shape is raised to the height drawn, and H is flagged to the table
 
 ### `details-apart`
 
@@ -104,7 +104,7 @@ An enlarged detail of part of another view (a fascia detail, a stud detail) is i
 
 - **Learned from:** Real reply ST-32, Accurate (fascia and stud details were hidden)
 - **Checked by:** `viewNotPlaced`
-- **Test:** tests/real-replies.test.ts: draws the fascia, stud connector and stud details apart
+- **Test:** tests/real-replies.test.ts: draws the fascia, stud connector and stud details apart, beside the section, instead of hiding them
 
 ### `shared-ids`
 
@@ -112,7 +112,7 @@ An element drawn in two views keeps the same id in both. Existing and proposed s
 
 - **Learned from:** Build Q1, Q7; Test 1 (ST-26 existing and proposed sections of one cut)
 - **Checked by:** `widthMismatch`
-- **Test:** tests/test1.test.ts: models each region once
+- **Test:** tests/test1.test.ts: models each region once: the stem drawn in both sections is one element
 
 ### `levels`
 
@@ -128,14 +128,14 @@ Dimension strings, one entry per chain as drawn: "axis" is "u", "v", "aligned" (
 
 - **Learned from:** Build Q1, Q12; real reply ST-32, Accurate (witness points put on dimension lines)
 - **Checked by:** `dimMismatch`, `chainSum`, `dimOffOutline`, `labelMismatch`
-- **Test:** tests/real-replies.test.ts: the only warnings are witness points put on dimension lines
+- **Test:** tests/real-replies.test.ts: parses, and the only warnings are witness points put on dimension lines (the prompt now says not to)
 
 ### `construction-lines`
 
 Construction lines go in "annotations". Leave "phase" off reference lines (ground line, centerlines, edges); give the phase of the work a line belongs to (a saw cut belongs to "remove").
 
 - **Learned from:** Build Q18
-- **Test:** tests/faithful.test.ts: keeps reference lines with no phase
+- **Test:** tests/faithful.test.ts: keeps reference lines with no phase (ground line, ℄) and their labels in every stage
 
 ### `flag-never-guess`
 
@@ -149,14 +149,14 @@ Anything referred to but not on the crops ("SEE NOTE 6", "SEE DWG ST-45"), anyth
 "continues" marks an element drawn with a break line: it carries on past what is drawn.
 
 - **Learned from:** Test 2 (ST-55 curb carried past what is drawn)
-- **Test:** tests/test2.test.ts: stands the curb
+- **Test:** tests/test2.test.ts: stands the curb 6" above ground, sloping the last stone down to the ground at the gutter
 
 ### `stated-height`
 
 "height" is for a plan element whose height is stated in words or a callout (e.g. 2'-6" HIGH, TOP EL. 102.50 with a bottom level) when no section or elevation draws it: "value" is the height in feet, "label" the text exactly as written, "bottom" its stated bottom level if any. Never estimate a height that isn't written.
 
 - **Learned from:** Review of 63f0861..d6904e7 (Q8, Q29: a height written only in plan)
-- **Test:** tests/pedestal.test.ts: a plan shape takes a height stated in the plan
+- **Test:** tests/pedestal.test.ts: raises the outline by the stated height, from the stated bottom, and labels the height as written
 
 ### `callouts`
 
@@ -170,14 +170,14 @@ Anything referred to but not on the crops ("SEE NOTE 6", "SEE DWG ST-45"), anyth
 "references": every callout pointing elsewhere ("SEE NOTE 6", "SEE DWG ST-45") whose target is not among the crops, with what the user should crop and the id of the flag placed for it.
 
 - **Learned from:** Build Q14 (Add crop for …)
-- **Test:** tests/checklist.test.ts: for every reference
+- **Test:** tests/checklist.test.ts: offers an "add crop" for every reference
 
 ### `materials`
 
 Materials: use one of these keys: asphalt, binder, base, subbase, concrete, concreteNew, stone, earthCut, earthFill, earthExisting, earthGhost, orange, stripeWhite, stripeYellow, steel, castIron, rcp, pvc, dip, hdpe, water, signFace, apwaRed, apwaYellow, apwaOrange, apwaBlue, apwaGreen, apwaPurple, workZone, stoneFill, bedding, repairMortar, waterstop, timber, generic. When none fits, put the drawing's own material text in "material"; never pick the nearest key.
 
 - **Learned from:** Build Q16 (no nearest material); generalization sheet ST-50 (a seal material the library lacks)
-- **Test:** tests/generalization.test.ts: ST-50 joint: steel edge beams and a seal of a material the library lacks
+- **Test:** tests/generalization.test.ts: ST-50 joint: steel edge beams and a seal of a material the library lacks, kept as written
 
 ### `pdf-text-is-exact`
 

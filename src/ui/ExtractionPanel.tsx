@@ -197,7 +197,7 @@ export function ExtractionPanel({
       const flags = r.model.views.reduce((n, v) => n + v.flags.length, 0);
       setStatus({
         kind: 'ok',
-        text: `Read ${els} element${els === 1 ? '' : 's'} in ${r.model.views.length} view${r.model.views.length === 1 ? '' : 's'}${flags ? `, ${flags} flagged` : ''}. Check them against the crops.`,
+        text: `Read ${els} element${els === 1 ? '' : 's'} in ${r.model.views.length} view${r.model.views.length === 1 ? '' : 's'}${flags ? `, ${flags} flag${flags === 1 ? '' : 's'} on the model` : ''}. Check them against the crops.`,
       });
     } catch (e) {
       // a failed call can carry the partial reply: keep it so it can be copied

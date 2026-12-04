@@ -100,7 +100,9 @@ const amount = (whole?: string, num?: string, den?: string, glyph?: string): num
  * (H, VARIES, 6 SPACES @ 8'-6" = 51'-0").
  */
 export function parseDimensionLabel(label: string): number | null {
-  if (label.includes('=')) return null;
+  // a range (± …, VARIES, 1'-6" TO 2'-0") states no single measurement. A limit (MIN., MAX.) does:
+  // its value is the number as written, so it is compared like any other.
+  if (/=|±|\bVARIES\b|\bTO\b/i.test(label)) return null;
   const m = LABEL.exec(label.trim());
   if (!m) return null;
   const feet = amount(m[1], m[2], m[3], m[4]);
@@ -179,14 +181,23 @@ function levelMismatches(view: View): FaithfulWarning[] {
     .map(({ l, off }) => ({ code: 'levelMismatch' as const, ids: [l.id], message: `${l.label} sits ${fmtFtIn(Math.abs(off - best))} ${off > best ? 'below' : 'above'} where the other levels put it.` }));
 }
 
-/** The phase a name states, if it states one: "Existing …", "Proposed …", "Temporary …", "… to be removed". */
+const PHASE_WORDS: [RegExp, Phase[]][] = [
+  [/\b(?:remove|removed|removal)\b/, ['remove']],
+  [/\b(?:temporary|temp\.)/, ['temporary']],
+  [/\bexisting\b|\bexist\.|\(e\)/, ['existing', 'remove']],
+  [/\b(?:proposed|new)\b|\(n\)/, ['new', 'temporary']],
+];
+
+/**
+ * The phase a name states, if it states one: "Existing …", "Proposed …", "Temporary …", "… to be removed".
+ * The name's first phase word is its own; a later one names what it sits on ("New overlay on existing
+ * deck"). "Existing … to be removed" is the exception: removal is said after what is removed.
+ */
 function namedPhases(name: string): Phase[] | null {
   const n = name.toLowerCase().replace(/new jersey/g, '');
-  if (/\b(remove|removed|removal)\b/.test(n)) return ['remove'];
-  if (/\b(temporary|temp\.)/.test(n)) return ['temporary'];
-  if (/\bexisting\b|\bexist\.|\(e\)/.test(n)) return ['existing', 'remove'];
-  if (/\b(proposed|new)\b|\(n\)/.test(n)) return ['new', 'temporary'];
-  return null;
+  if (/\bexisting\b.*\b(?:to be )?removed\b/.test(n)) return ['remove'];
+  const hits = PHASE_WORDS.map(([re, phases]) => ({ at: n.search(re), phases })).filter((h) => h.at >= 0);
+  return hits.length ? hits.reduce((a, b) => (b.at < a.at ? b : a)).phases : null;
 }
 
 function phaseVsName(view: View): FaithfulWarning[] {

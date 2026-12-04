@@ -41,10 +41,14 @@ describe('3. a dimension label says what its value is', () => {
   it('reads the leading measurement of every label form on the sheets', () => {
     const cases: [string, number | null][] = [
       [`1'-6"`, 1.5], [`6"`, 0.5], [`1'-6⅞"`, 1 + 6.875 / 12], [`19'-5 1/4"`, 19 + 5.25 / 12], [`1 1/2" COV.`, 0.125], [`3/4" DIA.`, 0.0625],
-      [`1'-0" (MIN.)`, 1], [`*10½" ASSUMED`, 10.5 / 12], [`R 11'-9"`, 11.75], [`NB 3.18'`, 3.18], [`4¾" @ 68°F`, 4.75 / 12], [`2½"`, 2.5 / 12],
+ [`*10½" ASSUMED`, 10.5 / 12], [`R 11'-9"`, 11.75], [`NB 3.18'`, 3.18], [`4¾" @ 68°F`, 4.75 / 12], [`2½"`, 2.5 / 12],
       // feet written with a fraction: how inches mistyped as feet read
       [`9½'`, 9.5], [`1 1/2' MIN.`, 1.5], [`4¾' @ 68°F`, 4.75],
       ['H', null], ['VARIES', null], [`6 SPACES @ 8'-6" = 51'-0"`, null],
+      // a range states no single measurement: a right value anywhere in it must not be flagged
+      [`2'-0" ± (VARIES)`, null], [`1'-6" TO 2'-0"`, null],
+      // a limit does: its value is the number as written
+      [`1'-0" (MIN.)`, 1], [`4" (MAX.)`, 4 / 12],
     ];
     for (const [label, ft] of cases) {
       const got = parseDimensionLabel(label);
@@ -95,6 +99,9 @@ describe('7. phase agrees with the element\'s own name', () => {
     expect(named('Existing stem', 'existing')).toEqual([]);
     expect(named('New Jersey barrier', 'existing')).toEqual([]);
     expect(named('Deck slab', 'new')).toEqual([]);
+    // the name's own phase word comes first; a later one names what it sits on
+    expect(named('New overlay on existing deck', 'new')).toEqual([]);
+    expect(named('Removal of existing curb', 'remove')).toEqual([]);
   });
   it('shows the phases of what each checklist row links to', () => {
     const list = buildChecklist(model({ views: [view({ callouts: [{ text: 'SLAB', status: 'modeled', ids: ['slab'] }] })] }));

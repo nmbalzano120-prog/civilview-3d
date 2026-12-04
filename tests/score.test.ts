@@ -84,6 +84,8 @@ describe('scoring a read against its golden model', () => {
         for (const v of view(m, 'plan').elements[0]!.outline!) if (v.at[0] > 0) v.at = [v.at[0] + 0.5, v.at[1]];
         const right = view(m, 'plan').dimensions.find((d) => d.id === 'right')!;
         right.points = right.points.map(([u, v]) => [u + 0.5, v]);
+        // and the callout read as 4'-6" too, so the checklist has nothing to compare
+        for (const c of view(m, 'plan').callouts) if (c.text === `4'-0"`) c.text = `4'-6"`;
       }),
     );
     expect(s.silent).toContainEqual(expect.objectContaining({ kind: 'dimension', what: `4'-0"` }));
@@ -125,5 +127,43 @@ describe('scoring a read against its golden model', () => {
   it('counts the read\'s callouts that link to what they became', () => {
     const s = scoreRead(golden(), read((m) => (view(m, 'plan').callouts[0]!.ids = ['nowhere'])));
     expect(s.callouts).toEqual({ read: 11, linked: 10 });
+  });
+});
+
+describe('a miss is caught only when something names that item (review of 0294db9..a37953b)', () => {
+  const nysdot = (name: string) => import.meta.glob<{ default: unknown }>('./fixtures/nysdot/*.json', { eager: true })[`./fixtures/nysdot/${name}.json`]!.default;
+  it('a flag that only shares a word with a missing element does not catch it', () => {
+    const g = model(nysdot('bd-ab6-abutment-section'));
+    const footing = g.views.flatMap((v) => v.elements).find((e) => e.name === 'Footing');
+    if (!footing) throw new Error('bd-ab6 has no element named Footing');
+    const r = structuredClone(g);
+    r.views.forEach((v) => (v.elements = v.elements.filter((e) => e.name !== 'Footing')));
+    const s = scoreRead(g, model(r));
+    expect(s.silent.map((x) => [x.kind, x.what])).toContainEqual(['element', 'Footing']);
+  });
+
+  it('a missing dimension is not caught by a flag about a different value with the same qualifier', () => {
+    const g = model(nysdot('bd-ee2-section-aa'));
+    const v = g.views.find((x) => x.dimensions.some((d) => d.labels.includes(`4'-0" MIN.`)))!;
+    const r = structuredClone(g);
+    const rv = r.views.find((x) => x.id === v.id)!;
+    rv.dimensions = rv.dimensions.filter((d) => !d.labels.includes(`4'-0" MIN.`));
+    // skipped with its callout, so no callout is left linking to nothing
+    rv.callouts = rv.callouts.filter((c) => !c.text.includes(`4'-0" MIN.`));
+    const s = scoreRead(g, model(r));
+    expect(s.silent.map((x) => [x.kind, x.what])).toContainEqual(['dimension', `4'-0" MIN.`]);
+  });
+
+  it('one read segment answers one golden segment: a second 12\'-0" read wrong is a miss', async () => {
+    const road = (await import('./fixtures/synthetic/roadway-typical.json')).default;
+    const g = model(road);
+    const r = structuredClone(g);
+    const d = r.views.flatMap((x) => x.dimensions).find((x) => x.values.filter((v) => Math.abs(v - 12) < 1e-9).length >= 2)!;
+    const i = d.values.findIndex((v) => Math.abs(v - 12) < 1e-9);
+    d.values[i] = 11;
+    d.labels[i] = `11'-0"`;
+    const s = scoreRead(g, model(r));
+    expect(s.dimensions.within).toBe(s.dimensions.golden - 1);
+    expect(s.misses.map((x) => [x.kind, x.what])).toContainEqual(['dimension', `12'-0"`]);
   });
 });

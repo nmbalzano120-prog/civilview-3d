@@ -434,7 +434,8 @@ Settled with the user, all at the recommended answer.
   - the API key is entered by the user in the environment's secure form, never in chat.
 - **One rulebook** (Q14–Q18): `src/extraction/rules.ts`.
   - It has a core that applies to every sheet, plus a chapter for each drawing type.
-  - Each rule records the sheet or reply that taught it and has a test that fails without it.
+  - Each rule records the sheet or reply that taught it, and names (by its exact name) the one test that holds its lesson in code: the behaviour, check or golden model the rule is about.
+  - Code tests can't show that a prompt rule changes what Claude does. Only a scored run can: a rule whose lesson a real read keeps missing is the prompt tuner's evidence.
   - A rule is also a check wherever it can be checked in code.
   - Every rulebook change must keep every golden sheet passing.
   - The prompt and `docs/READING-RULES.md` are generated from it.

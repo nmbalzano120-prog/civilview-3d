@@ -25,12 +25,16 @@ describe('the rulebook', () => {
     for (const r of RULES) expect(r.learnedFrom.trim().length, r.id).toBeGreaterThan(5);
   });
 
-  it('names, for each rule, a test that exists and holds the lesson', () => {
+  /** The exact names of the tests in a file: it('…'), it("…"), it(`…`), it.fails(…). */
+  const testNames = (body: string) =>
+    [...body.matchAll(/\bit(?:\.fails)?\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => m[2]!.replace(/\\(['"`\\])/g, '$1'));
+
+  it('names, for each rule, one test by its exact name, which holds the lesson', () => {
     for (const r of RULES) {
       const [file, name] = r.test.split(/: (.*)/s) as [string, string];
       const body = TESTS[file.replace(/^tests\//, './')];
       expect(body, `${r.id}: ${file}`).toBeDefined();
-      expect(body, `${r.id}: "${name}" in ${file}`).toContain(name);
+      expect(testNames(body!), `${r.id}: a test named exactly "${name}" in ${file}`).toContain(name);
     }
   });
 

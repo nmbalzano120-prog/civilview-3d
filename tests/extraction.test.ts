@@ -227,6 +227,14 @@ describe('extractFaithful: one retry, then a clear error', () => {
     expect(prompts[1]).toMatch(/compact/i);
   });
 
+  it('names what was wrong in plain sentences, without a doubled period', async () => {
+    const why: string[] = [];
+    // a reply with no JSON at all: its issue already ends with a period
+    await extractFaithful(fake(['no json here', good]).ex, 'PROMPT', input, MODULES, undefined, undefined, (w) => why.push(w));
+    expect(why[0]).toMatch(/not valid: .*[^.]\.$/);
+    expect(why[0]).not.toContain('..');
+  });
+
   it('asks again when the reply was cut off', async () => {
     const { ex, prompts } = fake([new TruncatedError(), good]);
     await extractFaithful(ex, 'PROMPT', input, MODULES);
