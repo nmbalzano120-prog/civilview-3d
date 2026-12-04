@@ -1,5 +1,5 @@
 {
-  "about": "Sheets a scored run reads (npm run score). Crops are paths under fixtures/ (git-ignored); golden paths are under tests/fixtures/. Synthetic sheets are drawn from their golden model, so it is exact for them (verified). Regenerate them with: python3 -I tests/fixtures/gen_synthetic.py && python3 -I scripts/synth/build.py",
+  "about": "Sheets a scored run reads (npm run score). Crops are paths under fixtures/ (git-ignored); golden paths are under tests/fixtures/. Synthetic sheets are drawn from their golden model, so it is exact for them (verified). Regenerate them with: python3 -I tests/fixtures/gen_synthetic.py && python3 -I scripts/synth/build.py. The nysdot crops are cut from the user's uploads (fixtures/nysdot/*.pdf) by python3 -I tests/fixtures/crop_nysdot.py",
   "sheets": [
     { "id": "syn-gutter-clean", "type": "structures", "golden": "test2-gutter-section.json", "crops": ["synthetic/test2-gutter-section-clean.pdf"], "verified": true },
     { "id": "syn-st24-clean", "type": "structures", "golden": "generalization/st24-pedestal.json", "crops": ["synthetic/st24-pedestal-clean.pdf"], "verified": true },
@@ -16,6 +16,12 @@
     { "id": "syn-gutter-rot3", "type": "structures", "golden": "test2-gutter-section.json", "crops": ["synthetic/test2-gutter-section-rot3.pdf"], "verified": true },
     { "id": "syn-st24-rot3", "type": "structures", "golden": "generalization/st24-pedestal.json", "crops": ["synthetic/st24-pedestal-rot3.pdf"], "verified": true },
     { "id": "syn-st32-rot3", "type": "structures", "golden": "generalization/st32-transverse.json", "crops": ["synthetic/st32-transverse-rot3.pdf"], "verified": true },
-    { "id": "syn-roadway-rot3", "type": "roadway", "golden": "synthetic/roadway-typical.json", "crops": ["synthetic/roadway-typical-rot3.pdf"], "verified": true }
+    { "id": "syn-roadway-rot3", "type": "roadway", "golden": "synthetic/roadway-typical.json", "crops": ["synthetic/roadway-typical-rot3.pdf"], "verified": true },
+    { "id": "nysdot-606-13", "type": "standard", "golden": "nysdot/606-13-precast-barrier.json", "crops": ["nysdot/crops/606-13-precast-barrier-1.pdf", "nysdot/crops/606-13-precast-barrier-2.pdf"], "verified": true },
+    { "id": "nysdot-bd-ee2", "type": "standard", "golden": "nysdot/bd-ee2-section-aa.json", "crops": ["nysdot/crops/bd-ee2-section-aa-1.pdf", "nysdot/crops/bd-ee2-section-aa-2.pdf"], "verified": true },
+    { "id": "nysdot-bd-pr9", "type": "standard", "golden": "nysdot/bd-pr9-column-bb.json", "crops": ["nysdot/crops/bd-pr9-column-bb-1.pdf", "nysdot/crops/bd-pr9-column-bb-2.pdf", "nysdot/crops/bd-pr9-column-bb-3.pdf", "nysdot/crops/bd-pr9-column-bb-4.pdf"], "verified": true },
+    { "id": "nysdot-bd-ss8", "type": "standard", "golden": "nysdot/bd-ss8-girder-haunch.json", "crops": ["nysdot/crops/bd-ss8-girder-haunch-1.pdf", "nysdot/crops/bd-ss8-girder-haunch-2.pdf"], "verified": true },
+    { "id": "nysdot-bd-ab6", "type": "standard", "golden": "nysdot/bd-ab6-abutment-section.json", "crops": ["nysdot/crops/bd-ab6-abutment-section-1.pdf", "nysdot/crops/bd-ab6-abutment-section-2.pdf", "nysdot/crops/bd-ab6-abutment-section-3.pdf"], "verified": true },
+    { "id": "nysdot-604-02", "type": "drainage", "golden": "nysdot/604-02-drainage-structure.json", "crops": ["nysdot/crops/604-02-drainage-structure-1.pdf"], "verified": true }
   ]
 }

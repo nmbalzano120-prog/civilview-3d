@@ -8,12 +8,12 @@ Agreement with the golden models, per drawing type (SPEC "Test set, rulebook and
 |---|---|---|
 | Structures | 12 hand-read (ST-26, ST-55, 10 generalization; PDFs not in this container), 3 synthetic | user uploads; synthetic drawings |
 | Roadway typical sections | 1 synthetic | synthetic drawings |
-| Standard sheets (NYSDOT) | 4 verified, not yet scored (606-13, BD-PR9, BD-SS8, BD-AB6) | NYSDOT standard sheets uploaded by the user |
-| Earthwork (excavation and embankment) | 1 verified, not yet scored (BD-EE2) | NYSDOT BD-EE sheets uploaded by the user |
+| Standard sheets (NYSDOT) | 4 verified (606-13, BD-PR9, BD-SS8, BD-AB6) | NYSDOT standard sheets uploaded by the user |
+| Earthwork (excavation and embankment) | 1 verified (BD-EE2), scored as a standard sheet | NYSDOT BD-EE sheets uploaded by the user |
 | Scans and photos | 4 synthetic scans | synthetic drawings |
 | Work zones (MPT) | 0 | – |
 | Utilities | 0 | – |
-| Drainage | 1 verified, not yet scored (604-02 sheet 2, Type A through P) | NYSDOT standard sheet 604-02 uploaded by the user |
+| Drainage | 1 verified (604-02 sheet 2, Type A through P) | NYSDOT standard sheet 604-02 uploaded by the user |
 
 ## History
 

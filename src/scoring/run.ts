@@ -41,7 +41,7 @@ export interface RunResult {
 /** Reads per sheet: Claude's reads vary, so each sheet is read 3 times and scored on the worst (Q13). */
 export const READS_PER_SHEET = 3;
 /** Reads per run (Q19); an agent asks the user before going past it. */
-export const READ_CAP = 48;
+export const READ_CAP = 66;
 
 /** Overall share found: elements, phases and dimensions together. */
 const share = (s: Score) => {
