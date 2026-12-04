@@ -5,3 +5,4 @@ dist
 .env.*
 fixtures/**/*.pdf
 fixtures/synthetic/
+scripts/plates/prototype/out/
