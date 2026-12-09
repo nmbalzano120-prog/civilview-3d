@@ -1,0 +1,31 @@
+MODEL CHECKS
+  OK   E-W: 13 1/4 + 24-1 + 6 3/4 + 36-1 + 13 1/4 = L | 62'-11 1/4" vs 62'-11 1/4"
+  OK   E-W: 13 1/4 + 24-1 + 37-9 deck = L | 62'-11 1/4" vs 62'-11 1/4"
+  OK   N-S: 13 1/4 + 36-0 + 13 1/4 = D | 38'-2 1/2" vs 38'-2 1/2"
+  OK   S string 16'-0 + 20'-1 = 36'-1 | 36'-1" vs 36'-1"
+  OK   Basement 13'-9 1/2 + 14'-3 + 7'-11 1/2 = 36'-0 | 36'-0" vs 36'-0"
+  OK   2F 13'-5 1/4 + 11'-2 1/2 = 24'-7 3/4 | 24'-7 3/4" vs 24'-7 3/4"
+  OK   2F 24'-7 3/4 = 24'-1 + 6 3/4 | 24'-7 3/4" vs 24'-7 3/4"
+  OK   ICF 8 + 2 x 2 5/8 = 13 1/4 | 1'-1 1/4" vs 1'-1 1/4"
+  OK   Ridge = T/Blocks + heel + pitch x half depth | 24'-2 5/8" vs 24'-2 5/8"
+  OK   N string (S-03 v4) short of 36'-1 by two partitions | 10 1/4" (D-08)
+  OK   East patio 46'-4 vs D + 8'-1 (D-14) | 1/2" difference on the plans
+  OK   Window counts = S-03 schedule | {'D': 19, 'I': 2, 'J': 1, 'C': 1, 'E': 1, 'B': 2}
+  OK   Every window sill = schedule sill above its floor | 26 checked
+  OK   Openings inside walls, none overlapping | 30 openings
+  OK   first: 16 written-dimension window jambs (N/S walls) against Sheet 03 heavy linework | worst 0.93 in (tolerance 2 in)
+  OK   basement: 0 written-dimension window jambs (N/S walls) against Sheet 03 heavy linework | worst 0.00 in (tolerance 2 in)
+SHEET SCAN (text overlap / text outside border)
+  A-00_cover: 0 flags
+  A-01_basement_plan: 0 flags
+  A-02_first_floor_plan: 0 flags
+  A-03_second_floor_plan: 0 flags
+  A-04_south_elevation: 0 flags
+  A-05_west_elevation: 0 flags
+  A-06_north_elevation: 0 flags
+  A-07_east_elevation: 0 flags
+  A-08_interior_elevations: 0 flags
+  A-09_section_AA: 0 flags
+  A-10_wall_section_details: 0 flags
+  A-11_3d_views: 0 flags
+TOTAL FLAGS 0
