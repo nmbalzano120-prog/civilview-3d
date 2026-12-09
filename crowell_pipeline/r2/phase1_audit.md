@@ -89,13 +89,13 @@ coordinates typed into `make_views.py` (see section 6), so those views were not 
 | C1 | First-floor south string reads 16'-0" (west) + 20'-1" (east) to the partition and deck-stair line at 41'-9". The basement bearing wall and the S-02 beam line sit at the mirror position, 20'-1" from the garage/house wall and 16'-0" from the east wall. Both are drawn that way. Either coincidence or one string is flipped | S-03 v4, S-03 Basement, S-02 view 2 |
 | C2 | Footing note: #5 vertical dowels at 3'-0" o.c. lapped into the wall. Takeoff log S-01 carries #5 wall verticals at 16". These may be different bars, but the set gives no wall vertical spacing | S-02, Assumptions_Log S-01 |
 | C3 | Basement slab 2,500 psi with 6x6 WWM "recommended" and one layer of 2" rigid; garage slab 3,500 psi with two layers. Log A-07 carries 3,500 psi for both | S-02, S-05 |
-| C4 | First-floor system is TJI 560 I-joists 18" deep at 16"; the wall section calls a 2x12 ledger with LUS210 hangers (a 2x10 hanger) | S-02, S-05 |
+| C4 | Withdrawn 2026-12-09. The first issue of this audit read the TJI 560 note as the first floor. It is on S-02 view 3 (suite floor over the garage). The first floor is 2x10 / 2x12 joists (S-02 view 2), so the 2x12 ledger and LUS210 hangers on S-05 are consistent | S-02, S-05 |
 | C5 | ICF lintel schedule lists WIN F and WIN G, which are not in the window schedule (log A-18) | S-02, S-03 |
 | C6 | Exterior wall drawn 14 3/4" thick on S-03; S-05 assembly adds to 13 1/4" ICF + 1/2" GWB = 13 3/4" | S-03, S-05 |
 | C7 | Second-floor exterior walls are drawn about 7 3/4" thick (a framed wall) at the plan cut, but Top of Blocks is 13'-8", above any plausible second floor. Bears on A-03a and A-03c | S-03, S-04 |
 | C8 | Drain stone: 12" x 12" min. around the pipe and "6" deep" on the same detail (log A-14) | S-05 |
 | C9 | East patio 46'-4" against 46'-3 1/2" by addition | S-03 Basement |
-| C10 | Log A-03d derives the first-floor ceiling from "2x8 joists"; S-02 shows 2x8 at 16" over the loft and 2x10 at 16" elsewhere on the second floor | S-02 |
+| C10 | Withdrawn 2026-12-09. S-02 view 3 shows 2x8 at 16" over the loft and TJI 560 over the garage; the 2x10 at 16" note is the deck (view 2). Log A-03d (2x8 joists under the loft) stands | S-02 |
 
 ## 7. Code audit (`make_views.py`, 1,017 lines; `crowell_model.py`, 149 lines)
 

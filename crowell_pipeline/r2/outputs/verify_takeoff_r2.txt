@@ -1,0 +1,18 @@
+TAKEOFF r2 CHECKS
+  OK   No unit price entered on any line | 180 lines, 0 priced
+  OK   No price typed on the Summary tab | 
+  OK   'From plans' and 'Alternate' lines unchanged from the draft | 54 lines compared, 0 cells differ
+  OK   Formulas on Takeoff detail preserved | 180 in draft, 180 in r2
+  OK   Every populated line cites a sheet or, where the plans are silent, a log ID | no sheet at all: H05 H07 FB6 GA2 E04; of these populated on log A-05 only: H05 H07 FB6
+  OK   Every assumed line names Assumptions_Log IDs that exist | 
+  OK   Every held line names the item it waits on | 17 held
+  OK   Hand check F01 footing concrete (S-02 21"x7") | 5.577 vs 5.577 CY
+  OK   Hand check R01 trusses (S-02 view 4 zones, 24" o.c. S-05) | 23 vs 23
+  OK   Hand check R05 roofing squares (A-01a/b/c, D-06) | 30.638 vs 30.638 SQ
+  OK   Hand check F22 garage slab (S-02, S-03 v4) | 13.38 vs 13.380 CY
+  OK   FR10 = joist lines counted on S-02 view 3 x 2 | 26
+  OK   Windows on the takeoff = S-03 schedule (26) | 26
+  OK   Doors on the takeoff = S-03 schedule (20) | 20
+  OK   Order qty = net x (1 + waste %), EA rounded up | 
+  OK   Every quantity that differs from r1 is on the Changes_r2 tab with a reason | 20 lines moved
+TOTAL FLAGS 0

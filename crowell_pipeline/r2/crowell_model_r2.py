@@ -39,7 +39,7 @@ PLANS = dict(
     ftg_w=21 / 12, ftg_d=7 / 12, slab_t=5 / 12, ins_t=2 / 12, stone_t=6 / 12,
     loft_clear=(ft(21, 5.25), ft(12, 2.5)), suite_ew=ft(24, 7.75),
     brg_wall=(ft(7, 11.5), ft(14, 3)), brg_from_e=16.0,
-    joist_1f=18 / 12, guard_h=3.0, mantel_clear=27 / 12,
+    joist_1f=11.25 / 12, joist_1f_e=9.25 / 12, joist_suite=18 / 12, guard_h=3.0, mantel_clear=27 / 12,
     deck_ftg_dia=21 / 12, deck_ftg_depth=4.0,
 )
 SRC = dict(
@@ -48,8 +48,16 @@ SRC = dict(
     t_sep='S-03 v4 (6 3/4")', deck_l='S-03 v4', deck_d='S-03 v4', deck_stair_w='S-03 v4', stair_from_sep="S-03 v4 south string 16'-0\"",
     patio_n='S-03 Basement', patio_e='S-03 Basement', ftg_w='S-02 footer note', ftg_d='S-02 footer note',
     slab_t='S-02 / S-05', ins_t='S-05', stone_t='S-05', loft_clear='S-03 Second Floor', suite_ew='S-03 Second Floor',
-    brg_wall='S-03 Basement', joist_1f='S-02 floor system (TJI 560, 18" deep)', guard_h='S-00 guard requirements (36" min.)',
+    brg_wall='S-03 Basement', joist_1f='S-02 view 2 joist table, west bay: 2x12 min.', joist_1f_e='S-02 view 2 joist table, east bay: 2x10 min. @ 12"',
+    joist_suite='S-02 view 3: TJI 560, 18" deep @ 16" (suite floor over the garage)', guard_h='S-00 guard requirements (36" min.)',
     mantel_clear='S-05 view 5', deck_ftg_dia='S-02', deck_ftg_depth='S-02',
+)
+# counted on the permit linework (a count, not a scaled length)
+COUNTED = dict(
+    joists_1f_drawn=36,      # S-02 view 2: 36 joist lines drawn in each bay at 12" spacing
+    tji_suite_drawn=28,      # S-02 view 3: 28 I-joist lines over the garage
+    loft_joist_lines=13,     # S-02 view 3: 13 lines of 2x8, each in two pieces (D-21)
+    deck_beam_segments=3,    # S-02 view 2: three (3)2x10 beam segments, so 4 posts
 )
 WIN = {  # S-03 Window Schedule: width, height, sill.  All double hung; E is a triple unit.
     'B': (3.0, 5.0, 3.0), 'C': (ft(3, 5), ft(3, 6), ft(3, 4)), 'D': (ft(2, 11.5), ft(4, 11.75), 3.0),
@@ -80,7 +88,11 @@ SCALED = dict(
     xg0=ft(25, 1.25), xg1=ft(47, 8.625),   # D-06  cross-gable outside faces, S-03 Second Floor linework
     xbw0=ft(24, 11.75), xbw1=ft(26, 1.0),  # D-07  garage/basement ICF wall, S-03 Basement linework
     # D-11 kitchen fixtures, S-03 First Floor linework, feet north of the inside south face
-    k_dw=(2.3, 4.4), k_sink=(4.95, 6.85), k_range=(9.1, 11.85), k_pen=(14.1, 17.05),
+    k_dw=(2.3, 4.4), k_sink=(4.95, 6.85), k_range=(9.1, 12.1), k_pen=(14.1, 17.05),
+    # D-11 cabinet runs for the takeoff, S-03 First Floor counter linework (decimal feet)
+    k_ctr_d=2.08, k_e_run=14.0, k_s_run=9.57, k_ref_gap=3.18, k_range_w=2.99, k_dw_w=1.98, k_pen_len=7.97, k_pen_d=3.0,
+    # D-20 roof framing zones, S-02 view 4: trusses west and east of the cross gable, roof joists between
+    truss_zone_w='xg0', truss_zone_e='xg1',
     # D-09 deck posts: S-02 shows posts and footings without dimensions
     deck_posts=4,
 )
@@ -90,7 +102,7 @@ DRAW_LOG = [   # new Assumptions_Log rows for r2 (drawing-only items and open qu
     ('D-03', 'Opening position', 'Basement north windows and second WIN B', 'North windows directly below the first-floor windows; WIN B units mulled as a pair', 'S-03 Basement linework; only the pair\'s 8\'-4 1/2" tie is written', 'A-01, A-06, A-07'),
     ('D-04', 'Opening position', 'Second-floor west windows', 'Two pairs centred on the gable, 3" (double 2x6) inside each pair', 'S-03 Second Floor: 1\'-4" between pairs is written, the rest is scaled', 'A-03, A-05'),
     ('D-05', 'Opening position', 'Loft windows I-J-I', 'Mulled group centred on the cross gable, 3/8" joints', 'S-03 Second Floor linework', 'A-03, A-06'),
-    ('D-06', 'Cross gable', 'Outside faces of the loft / cross gable', '25\'-1 1/4" and 47\'-8 5/8" from the outside west face (22\'-7 3/8" out-to-out)', 'S-03 Second Floor linework; 21\'-5 1/4" is the interior dimension. r1 drew 21\'-5 1/4" out-to-out. Takeoff lines on A-01b / A-04 still use the r1 width', 'A-03, A-06, A-11'),
+    ('D-06', 'Cross gable', 'Outside faces of the loft / cross gable', '25\'-1 1/4" and 47\'-8 5/8" from the outside west face (22\'-7 3/8" out-to-out)', 'S-03 Second Floor linework; 21\'-5 1/4" is the interior dimension. r1 drew 21\'-5 1/4" out-to-out. The r2 takeoff uses this width', 'A-03, A-06, A-11'),
     ('D-07', 'Garage/basement wall', 'Plan position of the ICF wall below the garage/house wall', '24\'-11 3/4" to 26\'-1" from the outside west face', 'S-03 Basement linework (13 1/4" thick); supports A-02d but is not dimensioned', 'A-01, A-09'),
     ('D-08', 'Partitions', 'Two first-floor partitions crossed by the north string', '4 1/2" and 5 3/4" by subtraction', "S-03 view 4: 11'-5 1/4\" + 2'-2\" + 7'-7\" + 14'-0 1/2\" is 10 1/4\" short of 36'-1\"", 'not drawn'),
     ('D-09', 'Deck', 'Deck posts, beam and guard', '4 posts shown evenly spaced; guard drawn at the 36" minimum', 'S-02 shows 6x6 PT posts on 21" dia. x 4\'-0" footings without spacing; S-00 gives the guard minimum; no guard design in the set', 'A-04, A-05, A-07, A-11'),
@@ -101,9 +113,12 @@ DRAW_LOG = [   # new Assumptions_Log rows for r2 (drawing-only items and open qu
     ('D-14', 'Source conflict', 'East patio length', "46'-4\" written; 38'-2 1/2\" + 8'-1\" = 46'-3 1/2\"", 'S-03 Basement. Drawn as written', 'A-01'),
     ('D-15', 'Source conflict', 'Wall thickness on plan', '13 1/4" drawn in r2 (S-05)', 'S-03 linework shows 14 3/4"; S-05 assembly is 13 1/4" + 1/2" GWB', 'A-01 to A-03'),
     ('D-16', 'Source conflict', 'Slab and footing notes', 'No change to A-07 / S-01', 'S-02: basement slab 2,500 psi, garage 3,500 psi; footing dowels #5 at 3\'-0". Log carries 3,500 psi for both and #5 verticals at 16"', 'A-10 notes'),
-    ('D-17', 'Source conflict', 'First-floor ledger', 'Drawn as noted on S-05', 'S-05: 2x12 PT ledger with LUS210 hangers; S-02: TJI 560 joists 18" deep', 'A-10'),
+    ('D-17', 'Corrected', 'First-floor joists', '2x12 west bay, 2x10 min. east bay @ 12" (S-02 view 2)', 'The first issue of r2 read the TJI 560 note as the first floor. On S-02 that note is on view 3 (suite floor over the garage). There is no ledger conflict; this row is closed', 'A-09, A-10'),
     ('D-18', 'Illustrative', 'Siding lines, shingle courses, glass tint, shadows, sun angle, colours, 3D shading', 'Graphic only', 'S-05 says only "EXTERIOR SIDING" and "ARCHITECTURAL ROOF SHINGLES"', 'A-04 to A-07, A-11'),
     ('D-19', 'Not shown', 'True north', 'Plan north only', 'S-01 shows plan north and true north; the angle between them is not written', 'A-01 to A-03'),
+    ('D-20', 'Roof framing', 'Truss and roof-joist zones', 'Trusses west and east of the cross gable; roof joists over the centre section between the D-06 faces, both slopes', 'S-02 view 4 labels the centre section ROOF JOISTS on the south slope too. Zone limits are scaled; joist size and spacing are not given (A-10)', 'takeoff R01, R02, R03, R12'),
+    ('D-21', 'Source conflict', 'Loft floor joists', '13 lines x 2 pieces counted on S-02; floor area kept at the written 21\'-5 1/4" x 12\'-2 1/2"', 'S-02 view 3 draws the 2x8 joists over about 16 ft north-south; S-03 Second Floor dimensions the loft 12\'-2 1/2" deep. Architect to confirm what is floored', 'takeoff FR10, FR11, FB3, IW3'),
+    ('D-22', 'First floor', 'Joist count, subfloor and ceiling below', '37 per bay by spacing; 36 lines are drawn', 'S-02 view 2 draws 36 joists per bay at 12"; length / spacing + 1 gives 37. First-floor subfloor and the ceiling under it are not specified on S-02 (the 48/24 T&G and resilient-channel note is on view 3)', 'takeoff FR01, FR02, FR08'),
 ]
 
 # ---------------------------------------------------------------- derived geometry

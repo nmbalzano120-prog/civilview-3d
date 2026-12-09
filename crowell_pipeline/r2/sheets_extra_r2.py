@@ -64,12 +64,12 @@ def cover():
       "D-14  East patio 46'-4\" written; the parts add to 46'-3 1/2\" (S-03 Basement).\n"
       'D-15  Exterior wall 14 3/4" on S-03 linework; 13 1/4" + 1/2" GWB on S-05.\n'
       'D-16  Slab strength and footing dowel notes (S-02) differ from log entries A-07 and Log S-01.\n'
-      'D-17  2x12 ledger with LUS210 hangers (S-05) against 18" TJI 560 joists (S-02).\n'
+      'D-21  Loft joists are drawn over about 16 ft on S-02; the loft is 12\'-2 1/2" deep on S-03.\n'
       'Also: lintel schedule marks WIN F and G are not in the window schedule (A-18); second-floor exterior\n'
       'walls are drawn 7 3/4" thick on S-03 while Top of Blocks is 13\'-8" (bears on A-03a, A-03c).', fs=6.6)
     t(x, 1.75, 'FILES', fs=8.5, weight='bold')
     t(x, 1.45, 'phase1_audit.md: audit of r1.   CHANGELOG_r2.md: every change from r1 with its sheet reference.\n'
-      'Assumptions_Log tab of the r2 workbook: rows D-01 to D-19 added; no existing row changed.', fs=6.6)
+      'phase1_takeoff_audit.md: audit of the r1 takeoff.   r2 workbook: Assumptions_Log rows D-01 to D-22 added; Changes_r2 tab lists every quantity changed.', fs=6.6)
     return ('A-00_cover', fig)
 
 # ================================================================= A-08 interior elevations
@@ -174,13 +174,12 @@ def section():
     ax.add_patch(Rectangle((T, -5 - st), xb0 - T, st, fc=CONC, ec=BLK, lw=LW['cut'], zorder=6, hatch='....'))
     ax.add_patch(Rectangle((xb1, -10 - st), xe - xb1, st, fc=CONC, ec=BLK, lw=LW['cut'], zorder=6, hatch='....'))
     ax.add_patch(Rectangle((L, -10 - st), G['patio_e'][0], st, fc=CONC, ec=BLK, lw=LW['obj'], zorder=6, hatch='....'))
-    # first floor: 18" TJI + sheathing (S-02)
+    # first floor: 2x12 joists running east-west (S-02 view 2) + subfloor (A-16)
     ax.add_patch(Rectangle((xb1, -jd), xe - xb1, jd, fc=WOOD, ec=BLK, lw=LW['cut'], zorder=6))
-    for x in np.arange(xb1 + 1.333, xe, 1.333): ax.plot([x, x], [-jd, -0.0625], color='#b08f55', lw=0.3, zorder=6.2)
     # basement bearing wall and beam line
     ax.add_patch(Rectangle((G['x_brg0'], -10), G['x_brg1'] - G['x_brg0'], 10 - jd, fc=WOOD, ec=BLU, lw=LW['profile'], zorder=6))
     # suite floor (assumed level) and ceilings
-    z2 = G['z_2f']; ax.add_patch(Rectangle((T, z2 - 0.83), xs0 - T, 0.83, fc=WOOD, ec=BLU, lw=LW['profile'], zorder=6))
+    z2 = G['z_2f']; ax.add_patch(Rectangle((T, z2 - G['joist_suite'] - 0.0625), xs0 - T, G['joist_suite'] + 0.0625, fc=WOOD, ec=BLU, lw=LW['profile'], zorder=6))
     ax.plot([T, xs0], [G['z_clg2']] * 2, color=BLU, lw=0.7, ls=(0, (6, 3)), zorder=6)
     # roof at the cut (y = 10 ft) and ridge beyond
     oh = G['oh_rake']
@@ -202,17 +201,17 @@ def section():
     chain(ax, [(0, L, f"{ftin(L)} out-to-out", BLK)], -23.4)
     chain(ax, [(-5.0, 0.0, None, BLK), (0.0, G['z_tob'], None, BLK)], -5.5, orient='v')
     chain(ax, [(-5.0, z2, rnd(z2 + 5) + ' (A-03a)', BLU), (z2, G['z_clg2'], "8'-0\" (A-03b)", BLU)], 2.7, orient='v')
-    chain(ax, [(-10.0, -jd, rnd(10 - jd), BLK), (-jd, 0, '1\'-6 3/4"', BLK)], xe - 4.0, orient='v')
+    chain(ax, [(-10.0, -jd, rnd(10 - jd), BLU), (-jd, 0, rnd(jd) + ' (A-16)', BLU)], xe - 4.0, orient='v')
     note(ax, 8, -8.6, f"T/FTG {ftin(G['tof_garage'])} (A-02a)", c=BLU, fs=5.4, to=(T / 2 + 0.9, G['tof_garage'] - 0.2))
     note(ax, L + 3.0, -14.6, f"T/FTG {ftin(G['tof_walkout'])} (A-02b)", c=BLU, fs=5.4, to=(xe + T / 2, G['tof_walkout'] - 0.3))
     note(ax, 14.5, -12.6, "garage/basement wall: 8\" core ICF, T/FTG -10'-10\" (S-04) to 0'-0\" (A-02d, D-07)", c=BLU, fs=5.4, to=(xb0 + T / 2, -9.0))
-    note(ax, 33, -3.4, 'TJI 560 joists 18" deep @ 16", T&G sheathing (S-02)', fs=5.4, to=(36, -0.8))
+    note(ax, 33, -3.4, 'Floor joists 2x12 min. @ 12" (S-02 view 2); 3/4" subfloor assumed (A-16)', fs=5.4, to=(36, -0.6))
     note(ax, 50, -13.2, '5" slab on 2" rigid insulation, 6 mil VB, 6" #2 stone (S-05)', fs=5.4, to=(52, -10.2))
     note(ax, 3.2, -6.9, '5" garage slab, (2) layers 2" rigid (S-02)', fs=5.4, to=(8, -5.2))
     note(ax, G['x_brg1'] + 1.0, -8.4, 'bearing wall (S-03 Basement)', c=BLU, fs=5.4, to=(G['x_brg1'], -8.4))
     note(ax, xs0 - 1.0, 4.4, '2x6 studs @ 16" to roof (S-02)', fs=5.4, ha='right', to=(xs0 + 0.2, 4.4))
     note(ax, 20, zr + 1.6, 'Roof system per S-05: shingles, 5/8" ZIP, trusses @ 24" by manufacturer, R-49. Slope and height assumed (A-01).', c=BLU, fs=5.6)
-    note(ax, 2.0, z2 - 1.6, 'suite floor framing: 2x10 @ 16" (S-02)', c=BLU, fs=5.4)
+    note(ax, 2.0, z2 - 2.3, 'suite floor: TJI 560, 18" deep @ 16" (S-02 view 3)', fs=5.4)
     title(ax, -14, -26.6, 'A', "SECTION A-A   east-west, 10'-0\" north of the south face, looking north", SCALE_NAME[8]); scalebar(ax, 50, -27.0)
     return ('A-09_section_AA', fig)
 
@@ -254,18 +253,16 @@ def details():
     title(ov, 0.75, 5.95, 1, 'BASE OF WALL', SCALE_NAME[1])
     # ---- 2 first floor at wall
     ax = axs(fig, (-1.3, 3.3), (-2.6, 1.4), 1, cx=7.45, cy=8.3)
-    wall_piece(ax, -2.6, 1.4); jd = G['joist_1f']; x0 = T + G['t_gwb']
+    wall_piece(ax, -2.6, 1.4); jd = G['joist_1f_e']; x0 = T + G['t_gwb']
     ax.add_patch(Rectangle((T, -11.25 / 12 - 0.06), 1.5 / 12, 11.25 / 12, fc=WOOD, ec=BLK, lw=LW['cut'], zorder=7))
     ax.add_patch(Rectangle((T + 0.125, -jd - 0.06), 3.3 - T - 0.125, jd, fc='#f3e6cc', ec=BLK, lw=LW['obj'], zorder=6))
-    for z in (-0.06 - 0.115, -jd - 0.06 + 0.115): ax.plot([T + 0.125, 3.3], [z, z], color=BLK, lw=LW['fine'], zorder=6.5)
     ax.add_patch(Rectangle((T + 0.125, -0.06), 3.3 - T - 0.125, 0.06, fc=WOOD, ec=BLK, lw=LW['obj'], zorder=7))
-    ax.add_patch(Rectangle((x0, -jd - 0.06 - 0.085), 3.3 - x0, 0.042, fc='white', ec=BLK, lw=LW['fine'], zorder=6))
     ax.plot([e + c - 5 / 12, T + 0.125], [-0.5, -0.5], color=BLK, lw=1.3, zorder=8)
-    chain(ax, [(-jd - 0.06, -0.06, '18" (S-02)', BLK)], 2.9, orient='v', flip=True)
+    chain(ax, [(-jd - 0.06, -0.06, '9 1/4" (S-02)', BLK)], 2.9, orient='v', flip=True)
     chain(ax, [(-11.25 / 12 - 0.06, -0.06, '11 1/4"', BLK)], 1.75, orient='v', flip=True)
     ax.text(3.25, 0.04, "FIRST FLOOR 0'-0\"", ha='right', va='bottom', fontsize=5.6)
     for n, x, y, to in ((11, 2.9, 1.15, (T + G['t_gwb'] / 2, 0.8)), (12, -0.8, 0.9, (e / 2, 0.7)), (13, -0.8, -0.5, (T + 0.06, -0.75)), (14, -0.8, -1.4, (e + c - 0.2, -0.5)),
-                        (15, 2.4, -2.2, (2.5, -1.0)), (16, 2.0, 0.85, (2.0, -0.03)), (17, 1.6, -2.3, (2.0, -jd - 0.12))):
+                        (15, 2.4, -2.2, (2.5, -0.5)), (16, 2.0, 0.85, (2.0, -0.03)), (17, 1.6, -2.3, (T + 0.22, -0.7))):
         key(ax, n, x, y, to)
     title(ov, 5.45, 5.95, 2, 'FIRST FLOOR AT WALL', SCALE_NAME[1])
     # ---- 3 top of wall / eave
@@ -293,8 +290,8 @@ def details():
             '5   #2 crushed stone 6" deep min. (S-05)', '6   4" perforated drain pipe with filter fabric in #2 stone,\n     12" x 12" min. (S-05)', '7   21" x 7" min. continuous footing, 3,500 psi (S-02)',
             '8   2-#4 horizontal bars (S-02). Bar positions diagrammatic', '9   #5 vertical dowels @ 3\'-0" lapped into the wall (S-02).\n     Wall bars are not specified (Log S-01)', '10  #2 crushed stone 6" deep under the footing (S-05).\n     Footing centred on the wall: scaled from S-05 (D-13)']),
            (5.3, 'FIRST FLOOR AT WALL', ['11  1/2" GWB, primed and painted (S-05)', '12  Weather barrier and exterior siding (S-05). Siding type\n     not given', '13  Continuous 2x12 PT ledger on the concrete core (S-05)',
-            '14  Simpson ICFVL brackets @ 16" max., or 1/2" anchor bolts\n     embedded 5" @ 16" with 2"x2"x3/16" plate washers (S-05)', '15  TJI 560 I-joists, 18" deep @ 16", web stiffeners at\n     bearing (S-02)',
-            '16  Min. 48/24 T&G floor sheathing, subfloor adhesive (S-02)', '17  Resilient channel @ 16" and 1/2" Type C GWB (S-02)', 'D-17: a 2x12 ledger with LUS210 hangers (S-05) does not\n     match 18" I-joists (S-02). Drawn as noted; not resolved']),
+            '14  Simpson ICFVL brackets @ 16" max., or 1/2" anchor bolts\n     embedded 5" @ 16" with 2"x2"x3/16" plate washers (S-05)', '15  Floor joists, east bay: 2x10 min. @ 12" or 2x12 @ 16";\n     west bay 2x12 min. (S-02 view 2). 2x10 drawn',
+            '16  Subfloor: not specified for this floor on S-02;\n     3/4" T&G carried (Log A-16)', '17  Face-mount joist hangers, Simpson LUS210 (S-05).\n     Ceiling below is not specified; none drawn']),
            (9.9, 'TOP OF WALL AND EAVE', ['18  2x8 sleeper (S-05)', '19  1/2" anchor bolts @ 6\'-0", embedded 7" min.; 32" o.c. at\n     gable-end overhangs and high-uplift zones (S-02, S-05)',
             '20  Architectural shingles on 5/8" ZIP sheathing (S-05).\n     Alternate: insulated standing-seam metal', '21  Vented soffit (S-05). Overhang assumed (A-01c)',
             '22  Vaulted trusses by manufacturer @ 24" (S-05). Heel and\n     pitch assumed (A-01a, A-01d); truss shape not drawn', '23  R-49 batt or spray foam with baffles; 1/2" ceiling GWB\n     (S-05). Ceiling line shown dashed is schematic'])]

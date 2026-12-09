@@ -1,4 +1,4 @@
-# Crowell Residence visual views - change log, r1 to r2
+# Crowell Residence visual views and takeoff - change log, r1 to r2
 
 Date 2026-12-09. Sources: permit set dated 11/23/2026 (Sheets 00-05) and the `Assumptions_Log` tab.
 Shorthand: S-03 v4 = Sheet 03 view 4 "First Floor - Dimensioning". A-xx / S-xx = existing log IDs.
@@ -10,12 +10,13 @@ D-xx = rows added to the log in r2. r1 files and the original scripts are untouc
 |---|---|
 | `outputs/crowell_visual_views_r2.pdf` | 12 sheets A-00 to A-11, 17 x 11 in, true scale |
 | `outputs/A-xx_*_r2.png` | the same sheets as images |
-| `outputs/Crowell_Residence_Takeoff_WITH_ASSUMPTIONS_r2.xlsx` | copy of the r1 workbook with rows D-01 to D-19 appended to `Assumptions_Log`; no existing cell changed; no prices |
+| `outputs/Crowell_Residence_Takeoff_WITH_ASSUMPTIONS_r2.xlsx` | r2 takeoff, rebuilt on the r2 model. `Changes_r2` tab lists every quantity that moved; `Assumptions_Log` has rows D-01 to D-22; no prices |
+| `phase1_takeoff_audit.md`, `outputs/verify_takeoff_r2.txt` | audit of the r1 takeoff and the r2 takeoff checks |
 | `phase1_audit.md` | Phase 1 audit of r1 |
 | `outputs/verify_r2.txt` | Phase 3 check output |
-| `crowell_model_r2.py`, `draw_r2.py`, `make_views_r2.py`, `sheets_extra_r2.py`, `make_log_r2.py`, `verify_r2.py` | the r2 scripts |
+| `crowell_model_r2.py`, `draw_r2.py`, `make_views_r2.py`, `sheets_extra_r2.py`, `make_takeoff_r2.py`, `verify_r2.py`, `verify_takeoff_r2.py` | the r2 scripts |
 
-To rebuild: `python3 make_views_r2.py`, `python3 make_log_r2.py`, `python3 verify_r2.py`.
+To rebuild: `python3 make_views_r2.py`, `python3 make_takeoff_r2.py`, `python3 verify_r2.py`, `python3 verify_takeoff_r2.py`.
 
 ## 2. Corrections to r1, with the sheet that proves each
 
@@ -78,23 +79,22 @@ garage door section lines, deck baluster pattern, earth and grade fill pattern, 
 | D-14 | East patio length | 46'-4" as written; parts add to 46'-3 1/2" | S-03 Basement |
 | D-15 | Wall thickness on plan | 13 1/4" drawn; S-03 linework shows 14 3/4" | S-05, S-03 |
 | D-16 | Slab strength and dowel notes | Log A-07 and S-01 not changed | S-02 |
-| D-17 | First-floor ledger | Drawn as noted on S-05 | S-05 2x12 ledger with LUS210 against S-02 18" TJI 560 |
+| D-17 | First-floor joists (closed) | 2x12 west bay, 2x10 min. east bay | Corrected: the TJI 560 note is the suite floor, S-02 view 3. No ledger conflict |
 | D-18 | Illustrative graphics | Graphic only | See section 4 |
 | D-19 | True north | Plan north only | S-01: angle between plan and true north not written |
+| D-20 | Roof framing zones | Trusses west and east of the cross gable; roof joists between | S-02 view 4; limits scaled |
+| D-21 | Loft joists | 13 lines x 2 pieces as drawn; floor area on the written loft size | S-02 view 3 against S-03 Second Floor |
+| D-22 | First-floor joist count, subfloor, ceiling below | 37 per bay by spacing (36 drawn); subfloor and ceiling not specified | S-02 view 2 |
 
 ## 6. Source conflicts recorded, not resolved
 
-D-10, D-14, D-15, D-16, D-17 above, plus three already in the log or noted on A-00: lintel schedule marks
+D-10, D-14, D-15, D-16, D-21 above, plus three already in the log or noted on A-00: lintel schedule marks
 WIN F and WIN G are not in the window schedule (S-02 against S-03, log A-18); second-floor exterior walls
 are drawn about 7 3/4" thick on S-03 while Top of Blocks is 13'-8" on S-04 (bears on A-03a, A-03c); the
-drain stone is called 12" x 12" and "6 inches deep" on the same S-05 detail (log A-14). Log A-03d cites
-2x8 joists; S-02 shows 2x8 over the loft and 2x10 elsewhere on the second floor.
+drain stone is called 12" x 12" and "6 inches deep" on the same S-05 detail (log A-14).
 
 ## 7. Still open / could not be verified
 
-- **Takeoff not re-run for D-06.** The cross gable is 1'-2 1/8" wider in r2 than in r1. Takeoff lines
-  that use the cross-gable width (log A-01b, A-04: roof area, gable wall, loft) still carry the r1 width.
-  No takeoff quantity was changed in r2.
 - Roof pitch, overhang, heel, ridge height, cross-gable pitch and ridge level (A-01a to A-01d). No
   pitch, overhang or heel text is on any sheet.
 - Second-floor level, every ceiling height, knee walls (A-03a to A-03e).
@@ -119,3 +119,32 @@ drain stone is called 12" x 12" and "6 inches deep" on the same S-05 detail (log
 - Every sheet was rendered and looked at; fixes made are in the script history.
 - The registration check covers those 16 jambs only. Scaled items (D-01 to D-07) were placed
   from the linework, so comparing them to the same linework proves nothing and they are excluded.
+
+## 9. Takeoff r2 (added in the second pass)
+
+The takeoff was re-run on the r2 model with the same three phases. Full audit: `phase1_takeoff_audit.md`.
+54 'From plans' and 'Alternate' lines are identical to the draft, cell for cell. 109 lines are populated
+on assumptions (blue). 17 are still held on owner or builder selections. No prices.
+
+| Line | r1 | r2 | Proof |
+|---|---|---|---|
+| R01 roof trusses | 33 | 23 | S-02 view 4: trusses only west and east of the cross gable (zone limits scaled, D-20) |
+| R02 roof joists | 34 | 70 | S-02 view 4: the whole centre section is roof joists. Size and spacing not given (A-10) |
+| R03 ridge and valley members | 64.5 LF | 89.2 LF | S-02 view 4: main ridge over the centre section is not in a truss |
+| R12 hurricane ties | 100 | 74 | S-02 Structural Note 4; follows R01 and R02 |
+| FR10 loft joists | 22 | 26 | S-02 view 3: 13 lines in two pieces are drawn (conflict D-21) |
+| M01 cabinets | 43.0 LF | 40.6 LF | S-03 First Floor counter linework (scaled, D-11) |
+| M02 countertops | 64.6 SF | 60.1 SF | S-03 First Floor: peninsula drawn 3.00 ft deep; no overhang on the plans |
+| 13 roof, fascia, gutter and gable lines | | under 2 LF or 2 SF each | S-03 Second Floor: 21'-5 1/4" is an interior dimension (D-06) |
+| Sq Ft, second floor | 1,147.0 | 1,153.8 | S-03 Second Floor and D-06 |
+
+Log wording corrected on A-04, A-10 and S-05 (no assumed value changed).
+
+**Correction to the first issue of r2.** Sheets A-09 and A-10 showed the first floor as 18" TJI 560
+I-joists and the log recorded a ledger conflict (D-17). That was a misread: on S-02 the TJI note is on
+view 3, the suite floor over the garage. The first floor is 2x10 / 2x12 lumber (S-02 view 2). Both
+sheets, the log row and audit rows C4 and C10 are corrected.
+
+Still open on the takeoff: everything in `phase1_takeoff_audit.md` sections 4 and 5. The ones that move
+real money: roof joist size and spacing (A-10), the loft joist extent (D-21), footing steps (A-02),
+second-floor level (A-03a), and the basement slab strength (2,500 psi on S-02 against 3,500 psi on log A-07).
