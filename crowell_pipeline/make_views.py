@@ -34,6 +34,7 @@ def new_sheet(title, num, scale_note='TRUE TO SCALE (equal axes)'):
     fig.text(0.015, 0.012, f'{scale_note}.   BLACK = from permit set.   ', ha='left', fontsize=8, color=BLK)
     fig.text(0.33, 0.012, 'DARK BLUE = (ASSUMED) pending RFI - verify w/ EOR.   Not for construction.', ha='left', fontsize=8, color=BLU, weight='bold')
     fig.add_artist(plt.Line2D([0.01, 0.99], [0.065, 0.065], color=BLK, lw=1.2))
+    fig.add_artist(Rectangle((0.006, 0.006), 0.988, 0.988, transform=fig.transFigure, fc='none', ec=BLK, lw=1.6))
     return fig
 
 def ax_full(fig, rect=(0.02, 0.08, 0.96, 0.9)):
@@ -62,19 +63,28 @@ WB = dict(fc='white', ec='none', pad=0.5)
 
 def rnd(v):
     """feet-inches text to the nearest 1/4 in"""
-    return ftin(round(v * 48) / 48.0)
+    s = ftin(round(v * 48) / 48.0)
+    return s[3:] if s.startswith("0'-") else s
+
+def ft_per_char(ax, fs):
+    """plot feet taken by one character of text at this axes' current scale"""
+    bb = ax.get_position(); fw, fh = ax.figure.get_size_inches()
+    xr = abs(ax.get_xlim()[1] - ax.get_xlim()[0]); yr = abs(ax.get_ylim()[1] - ax.get_ylim()[0])
+    s = min(bb.width * fw / xr, bb.height * fh / yr)
+    return 0.6 * fs / 72.0 / s
 
 def chain(ax, segs, pos, orient='h', fs=5.6, tick=0.3, label=None, char=0.36):
     """running dimension string.  segs = [(a, b, text or None, colour)], end to end.
     Text that does not fit its segment drops to the other side of the line."""
     sl = tick * 0.56; k = 0
+    if char == 'auto': char = ft_per_char(ax, fs) * 5.6 / fs
     for a, b, text, c in segs:
         text = text or rnd(b - a)
         if orient == 'h': ax.plot([a, b], [pos, pos], color=c, lw=0.6, zorder=30)
         else: ax.plot([pos, pos], [a, b], color=c, lw=0.6, zorder=30)
         fits = (b - a) >= len(text) * char * fs / 5.6
         if not fits: k += 1
-        o = 0.28 if fits else -(0.3 + 0.75 * ((k + 1) % 2))
+        o = 0.93 * tick if fits else -(tick + 2.5 * tick * ((k + 1) % 2))
         if orient == 'h':
             ax.text((a + b) / 2, pos + o, text, ha='center', va='bottom' if fits else 'top', fontsize=fs, color=c, zorder=41, bbox=WB)
         else:
@@ -86,7 +96,7 @@ def chain(ax, segs, pos, orient='h', fs=5.6, tick=0.3, label=None, char=0.36):
             ax.plot([pos - tick, pos + tick], [e, e], color=BLK, lw=0.6, zorder=30); ax.plot([pos - sl, pos + sl], [e - sl, e + sl], color=BLK, lw=0.9, zorder=30)
     if label:
         a0 = min(s[0] for s in segs)
-        if orient == 'h': ax.text(a0 - 0.8, pos, label, ha='right', va='center', fontsize=fs, color=BLK, zorder=41, bbox=WB)
+        if orient == 'h': ax.text(a0 - 2.7 * tick, pos, label, ha='right', va='center', fontsize=fs, color=BLK, zorder=41, bbox=WB)
         else: ax.text(pos, a0 - 0.8, label, ha='center', va='top', rotation=90, fontsize=fs, color=BLK, zorder=41, bbox=WB)
 
 BANDS = (('LOWER LEVEL', lambda z: z < 0), ('FIRST FLOOR', lambda z: 0 <= z < 9), ('SECOND FLOOR', lambda z: z >= 9))
@@ -556,12 +566,52 @@ def elev_north():
 # ---------------------------------------------------------------- interior elevations
 def in_(v): return v / 12.0
 
+def scalebar(ax, x, y, marks=(0, 1, 2, 4), h=0.18, fs=5.5):
+    """graphic scale in feet"""
+    for i, (a, b) in enumerate(zip(marks, marks[1:])):
+        ax.add_patch(Rectangle((x + a, y), b - a, h, fc=BLK if i % 2 == 0 else 'white', ec=BLK, lw=0.6, zorder=40))
+    for m in marks: ax.text(x + m, y + h * 1.5, f"{m}'", ha='center', va='bottom', fontsize=fs, zorder=41)
+    ax.text(x + marks[-1] + h * 2, y + h / 2, 'FT', ha='left', va='center', fontsize=fs, zorder=41)
+
+def title_bubble(ax, x, y, tag, title, r=None, fs=8.5):
+    fpc = ft_per_char(ax, fs); r = r or 2.3 * fpc
+    ax.add_patch(Circle((x, y), r, fc='white', ec=BLK, lw=1.2, zorder=40))
+    ax.text(x, y, tag, ha='center', va='center', fontsize=fs - 1, weight='bold', zorder=41)
+    ax.text(x + r * 1.5, y + r * 0.15, title, ha='left', va='bottom', fontsize=fs, weight='bold', zorder=41)
+    ax.plot([x + r, x + r * 1.5 + len(title) * fpc * 1.02], [y, y], color=BLK, lw=1.0, zorder=40)
+
 def room_ax(fig, rect, title, w, h, note=None):
     ax = fig.add_axes(rect); ax.set_aspect('equal'); ax.axis('off')
-    ax.set_xlim(-2.6, w + 2.6); ax.set_ylim(-2.6, h + 2.4)
-    ax.text(-2.2, -2.3, title, fontsize=9, weight='bold', va='bottom')
-    if note: ax.text(w + 2.3, -2.3, note, fontsize=6.5, color=BLU, ha='right', va='bottom')
+    ax.set_xlim(-3.0, w + 4.0); ax.set_ylim(-5.0, h + 2.4)
+    rg = max(0.95, 5.6 * ft_per_char(ax, 5.6)); ax._rg = rg                 # spacing of dimension rows for this view
+    ax.set_xlim(-(2.6 * rg + 0.6), w + 3.4 * rg + 0.6); ax.set_ylim(-(5.6 * rg), h + 2.4)
+    tag, _, rest = title.partition('  ')
+    title_bubble(ax, -1.6 * rg, -4.1 * rg, tag, rest.strip())
+    fpc = ft_per_char(ax, 5.5)
+    scalebar(ax, -1.6 * rg + 3.6 * ft_per_char(ax, 8.5), -5.0 * rg, h=1.4 * fpc)
+    if note: ax.text(0, h + 0.35, note, fontsize=6.5, color=BLU, ha='left', va='bottom')
     return ax
+
+def row(ax, i):
+    """offset of dimension row / column i outside a room elevation"""
+    return -(0.8 + i) * ax._rg
+
+def ich(ax, pts, pos, orient='h', c=BLU, texts=None, cols=None, fs=5.6):
+    """interior running dimension through the points pts"""
+    segs = [(a, b, (texts or {}).get(i), (cols or {}).get(i, c)) for i, (a, b) in enumerate(zip(pts, pts[1:])) if b - a > 0.01]
+    chain(ax, segs, pos, orient, fs=fs, tick=0.15, char='auto')
+
+def lvl_tag(ax, x, z, text, c=BLK, fs=5.8):
+    """finish-level target"""
+    ax.add_patch(Polygon([(x, z), (x + 0.22, z + 0.3), (x - 0.22, z + 0.3)], closed=True, fc=c, ec=c, zorder=40))
+    ax.plot([x - 0.4, x + 0.5], [z, z], color=c, lw=0.7, zorder=40)
+    ax.text(x + 0.6, z, text, ha='left', va='center', fontsize=fs, color=c, zorder=41)
+
+def note(ax, xy, xytext, text, c=BLK, fs=6.0, ha='left'):
+    """keynote with leader"""
+    ax.annotate(text, xy=xy, xytext=xytext, fontsize=fs, color=c, ha=ha, va='center', zorder=45,
+                arrowprops=dict(arrowstyle='-|>', color=c, lw=0.6, shrinkA=1, shrinkB=0, mutation_scale=6),
+                bbox=dict(fc='white', ec='none', pad=0.6))
 
 def cab(ax, u0, u1, z0, z1, doors=None, c=BLU, drawers=False):
     ax.add_patch(Rectangle((u0, z0), u1 - u0, z1 - z0, fc='#fbfbfb', ec=c, lw=0.9, zorder=3))
@@ -604,8 +654,17 @@ def sheet_kitchen():
     ax.add_patch(Polygon([(U(rng[1]), upt), (U(rng[0]), upt), (U(rng[0]), upt - 1.0), (U(rng[0]) - 0.3, base + bs + 1.0), (U(rng[1]) + 0.3, base + bs + 1.0), (U(rng[1]), upt - 1.0)], closed=True, fc='#e4e4e4', ec=BLU, lw=0.8, zorder=4))
     ax.text(U(rng[1]) + 1.25, upt - 0.5, 'HOOD', ha='center', fontsize=6.5, color=BLU, zorder=6)
     ax.add_patch(Rectangle((U(isl[0]), base), isl[0] - y_s, bs, fc='#f3f6fa', ec=BLU, lw=0.4, ls=':', zorder=2))
-    dim_v(ax, -0.7, 0, base, '36" base', BLU, fs=6.5); dim_v(ax, -0.7, base, base + bs, '18" splash', BLU, fs=6.5)
-    dim_v(ax, -1.7, 0, upt, '84" top of uppers (ASSUMED)', BLU, fs=6.5)
+    ich(ax, [0, 0.33, base, base + bs, upt, H], row(ax, 0), 'v', texts={0: '4" toe', 3: '30" uppers'})
+    ich(ax, [0, base, upt, H], row(ax, 1), 'v', texts={0: '36" counter', 1: "to 84\" (ASSUMED)", 2: rnd(H - upt) + ' to T/Blocks'})
+    ich(ax, [0, U(isl[1]), U(isl[0]), U(rng[1]), U(rng[0]), U(sink[1]), U(dw[1]), U(dw[0]), W1], row(ax, 0))
+    wl, wr = U(yc + wc[0] / 2), U(yc - wc[0] / 2)
+    ich(ax, [0, wl, wr, W1], row(ax, 1), cols={1: BLK})
+    ich(ax, [0, W1], row(ax, 2), texts={0: rnd(W1) + ' kitchen east wall shown (scaled from S-03 - verify)'})
+    lvl_tag(ax, W1 + 2.5, 0, "FIN. FLR 0'-0\"")
+    note(ax, (5.4, base + 0.8), (0.3, 6.4), 'tile backsplash, 18" (ASSUMED)', BLU)
+    note(ax, (U(11.65), upt - 0.6), (U(11.65) - 2.5, 11.0), 'range hood, ducted to exterior (O-33)', BLU)
+    note(ax, (U(6.8) + 0.9, base - 0.06), (W1 - 4.6, 10.4), 'sink below WIN C', BLK)
+    note(ax, (1.0, 12.5), (3.0, 12.0), '1/2" GWB on ICF, painted (S-05)', BLK)
     dim_v(ax, W1 + 0.9, 0, H, "13'-8\" Top of Blocks (S-04)", fs=6.5, side='right')
     dim_v(ax, U(yc) , 0, wc[2], "sill 3'-4\" (S-03)", fs=6, off=0.2)
     dim_h(ax, U(yc + wc[0] / 2), U(yc - wc[0] / 2), wc[2] + wc[1] + 1.1, "C: 3'-5\" x 3'-6\" (S-03)", fs=6.5)
@@ -623,7 +682,14 @@ def sheet_kitchen():
     ax.plot([U2(ref[1]) + 1.55] * 2, [0.3, 5.6], color=BLK, lw=0.5, zorder=6)
     cab(ax, 0, U2(ref[1]), base + bs, upt); cab(ax, U2(ref[0]), W2 - 0.4, base + bs, upt); cab(ax, U2(ref[1]), U2(ref[0]), 6.0, upt, doors=2)
     ax.add_patch(Rectangle((W2 - 0.4, 0), 0.4, H, fc='#bdbdbd', ec=BLK, lw=0.8, zorder=5))
-    dim_v(ax, -0.9, 0, base, '36"', BLU, fs=6.5); dim_v(ax, -0.9, base, base + bs, '18"', BLU, fs=6.5); dim_v(ax, -1.8, 0, upt, '84" (ASSUMED)', BLU, fs=6.5)
+    ich(ax, [0, 0.33, base, base + bs, upt, H], row(ax, 0), 'v', texts={0: '4" toe', 3: '30" uppers'})
+    ich(ax, [0, base, upt, H], row(ax, 1), 'v', texts={0: '36" counter', 1: 'to 84" (ASSUMED)'})
+    ich(ax, [0, 2.08, U2(ref[1]), U2(ref[0]), W2 - 0.4, W2], row(ax, 0), texts={4: '4 1/2" wall'})
+    ich(ax, [0, W2], row(ax, 1), texts={0: rnd(W2) + ' (scaled from S-03 - verify)'})
+    ich(ax, [0, 5.83], U2(ref[0]) + 0.35, 'v', texts={0: "REF 5'-10\""})
+    dim_v(ax, W2 + 0.9, 0, H, "13'-8\" Top of Blocks (S-04)", fs=6.2, side='right', tick=0.2); lvl_tag(ax, W2 + 2.4, 0, "FIN. FLR")
+    note(ax, (1.0, base + 0.8), (0.8, 9.3), 'tile backsplash (ASSUMED)', BLU)
+    note(ax, (W2 - 0.2, 10.5), (W2 - 4.6, 11.4), 'partition end (S-03)', BLK)
     dim_h(ax, U2(ref[1]), U2(ref[0]), 6.0 - 0.1 + 1.25, 'REF (S-03/S-05 dedicated outlet)', fs=6.3)
     ax.text(W2 / 2, H - 1.0, "ICF wall to 13'-8\"; ceiling vaults north (ASSUMED 3:12)", color=BLU, fontsize=7, ha='center')
     # K3 island north face
@@ -635,11 +701,15 @@ def sheet_kitchen():
         for dx_ in (0.1, 1.2): ax.plot([sx + dx_, sx + dx_ + (0.12 if dx_ < 0.5 else -0.12)], [2.0, 0], color=BLK, lw=0.8, zorder=6)
         ax.plot([sx + 0.2, sx + 1.1], [0.7, 0.7], color=BLK, lw=0.6, zorder=6)
     dim_h(ax, 0, 7.75, 3.7, "island 7'-9\" x 3'-6\", 4 stools (scaled from S-03 linework - ASSUMED)", BLU, fs=6.5)
-    dim_v(ax, -0.9, 0, base, '36" (ASSUMED)', BLU, fs=6.5)
-    ax.set_ylim(-2.6, 6)
+    ich(ax, [0, base - 0.125, base], row(ax, 0), 'v', texts={0: '34 1/2" cab.', 1: '1 1/2" top'})
+    ich(ax, [0, 2.0], 7.75 + 0.7, 'v', texts={0: '24" stool'})
+    ich(ax, [0, 1.4, 3.4, 5.4, 7.4, 7.75], row(ax, 0))
+    lvl_tag(ax, 7.75 + 2.0, 0, 'FIN. FLR')
+    note(ax, (3.9, base - 0.06), (4.6, 4.6), 'countertop overhang 12" at seating side (ASSUMED)', BLU)
+    ax.set_ylim(-5.6 * ax._rg, 6)
     # G1 great room north wall
     x0g, x1g = 47.6, G['x_e_in']; Wg = x1g - x0g
-    ax = room_ax(fig, (0.34, 0.10, 0.64, 0.38), 'G1  GREAT ROOM - NORTH WALL  (looking north, fireplace)', Wg, H + 1)
+    ax = room_ax(fig, (0.34, 0.085, 0.64, 0.40), 'G1  GREAT ROOM - NORTH WALL  (looking north, fireplace)', Wg, H + 2.2)
     Ug = lambda x: x - x0g
     ax.add_patch(Rectangle((0, 0), Wg, H, fc='white', ec=BLK, lw=1.2))
     for c in (L - 3.3, L - 13.26):
@@ -649,12 +719,18 @@ def sheet_kitchen():
     ax.add_patch(Rectangle((fc0 - 0.3, 0), fw + 0.6, 1.0, fc='#d9d9d9', ec=BLK, lw=0.9, zorder=4)); ax.text(fc0 + fw / 2, 0.5, 'HEARTH (S-05)', fontsize=5.8, ha='center', va='center', zorder=6)
     ax.add_patch(Rectangle((fc0 + fw / 2 - 1.5, 1.0), 3.0, 2.33, fc='#3a3a3a', ec=BLK, lw=1.0, zorder=5)); ax.text(fc0 + fw / 2, 2.15, 'WOOD\nINSERT\n(S-05)', color='white', fontsize=5.5, ha='center', va='center', zorder=6)
     ax.add_patch(Rectangle((fc0 - 0.2, 3.33 + 2.25), fw + 0.4, 0.33, fc='#c9b79c', ec=BLK, lw=0.8, zorder=5))
-    dim_v(ax, fc0 + fw + 0.7, 3.33, 3.33 + 2.25, '27" min. clear to mantel (S-05)', fs=6.3, side='right')
+    ich(ax, [0, 1.0, 3.33, 5.58, 5.91, H], fc0 + fw - 0.75, 'v', texts={0: '12" hearth', 1: '28" insert', 2: '27" min. (S-05)', 3: '4" mantel'}, cols={2: BLK})
+    w_, h_, s_ = WIN['D']; c1, c2 = Ug(L - 13.26), Ug(L - 3.3)
+    ich(ax, [0, c1 - w_ / 2, c1 + w_ / 2, fc0, fc0 + fw, c2 - w_ / 2, c2 + w_ / 2, Wg], row(ax, 0), cols={1: BLK, 5: BLK})
+    ich(ax, [fc0 - 0.3, fc0 + fw / 2 - 1.5, fc0 + fw / 2 + 1.5, fc0 + fw + 0.3], row(ax, 1), texts={1: '36" insert'})
+    ich(ax, [0, Wg], row(ax, 2), texts={0: rnd(Wg) + ' great room north wall shown (scaled - verify)'})
+    ich(ax, [0, s_, s_ + h_, H], Wg + 0.8, 'v', c=BLK, texts={2: rnd(H - s_ - h_)})
+    lvl_tag(ax, Wg + 1.9, 0, "FIN. FLR 0'-0\""); lvl_tag(ax, Wg + 1.9, H, "T/BLOCKS 13'-8\"")
+    ax.text(fc0 + 0.3, 10.6, 'chase face: non-combustible\nfinish (O-35)', color=BLU, fontsize=6, zorder=41)
+    note(ax, (fc0 + 1.6, 5.8), (fc0 + 0.3, 7.6), 'mantel (O-35)', BLU)
     dim_h(ax, fc0, fc0 + fw, H + 0.4, f"chase {ftin(fw)} (ASSUMED, A-12)", BLU, fs=6.5)
     dim_v(ax, -0.9, 0, H, "13'-8\" (S-04)", fs=6.5)
-    ax.text(Wg - 0.3, 9.5, "sill 3'-0\" (S-03)", fontsize=6.3, ha='right')
-    ax.text(1.2, H - 0.9, 'vault springs here (ASSUMED 3:12 scissor)', color=BLU, fontsize=6.5)
-    ax.text(fc0 + fw / 2, 9.0, 'insert opening 36" x 28",\nhearth 12" high (ASSUMED)', color=BLU, fontsize=6.3, ha='center')
+    ax.text(Wg / 2, H + 2.6, 'ceiling vault springs at this wall (ASSUMED 3:12 scissor)', color=BLU, fontsize=6.5, ha='center')
     return ('A-08_interior_kitchen_greatroom', fig)
 
 def toilet(ax, u, side=False):
@@ -670,7 +746,6 @@ def vanity(ax, u0, u1, n=1, h=2.83):
         c = u0 + (u1 - u0) * (i + 0.5) / n
         ax.add_patch(Rectangle((c - 1.0, 3.6), 2.0, 2.6, fc='#eef3f7', ec=BLU, lw=0.8, zorder=4))
         ax.plot([c, c], [h, h + 0.5], color=BLK, lw=1.4, zorder=6)
-    dim_v(ax, u0 - 0.5, 0, h, '34" vanity (ASSUMED)', BLU, fs=6)
 
 def tile(ax, u0, u1, z0, z1):
     ax.add_patch(Rectangle((u0, z0), u1 - u0, z1 - z0, fc='#f3f6fa', ec=BLU, lw=0.6, hatch='++', zorder=2, alpha=0.7))
@@ -687,6 +762,13 @@ def sheet_baths():
     vanity(ax, U(31.3), U(36.5), n=2)
     dim_h(ax, U(31.3), U(36.5), 6.6, "double vanity 5'-2\" (scaled from S-03 - ASSUMED)", BLU, fs=6.3)
     dim_v(ax, Wb + 0.9, 0, H1, f"{ftin(H1)} clg under loft (ASSUMED)", BLU, fs=6.5, side='right')
+    ich(ax, [0, 2.83, 3.6, 6.2, H1], row(ax, 0), 'v', texts={0: '34" vanity', 1: '9"', 2: '31" mirror'})
+    ich(ax, [0, 7.0, H1], row(ax, 1), 'v', texts={0: "7'-0\" linen cabinet"})
+    ich(ax, [0, U(28.5), U(30.85), U(31.3), U(36.5), Wb], row(ax, 0))
+    ich(ax, [0, Wb], row(ax, 1), texts={0: rnd(Wb) + ' bath 1 (scaled from S-03 - verify)'})
+    lvl_tag(ax, Wb + 1.7, 0, "FIN. FLR 0'-0\"")
+    note(ax, (U(33.9), 4.9), (0.2, 7.9), 'mirrors 24" x 31" (ASSUMED)', BLU)
+    note(ax, (U(34.0), 2.83), (0.2, 6.2), 'vanity top, 2 bowls (O-36)', BLU)
     ax.text(1.5, 4.5, 'door 03\n(south wall)', fontsize=6.3, color=GRY, ha='center')
     # B2 east wall: looking east, north on left
     ax = room_ax(fig, (0.51, 0.54, 0.47, 0.42), 'B2  BATH 1 (first floor) - EAST WALL  (looking east: tub + shower)', Wb, H1)
@@ -700,8 +782,12 @@ def sheet_baths():
     ax.add_patch(Rectangle((s0 + 0.15, 0.33), s1 - s0 - 0.3, 6.33, fc='none', ec=BLK, lw=0.9, zorder=6)); ax.text((s0 + s1) / 2, 3.5, 'SHOWER\n(S-03)', fontsize=7, ha='center', zorder=6)
     ax.plot([(s0 + s1) / 2] * 2, [6.3, 6.9], color=BLK, lw=1.2); ax.plot([t0 + 0.6] * 2, [5.6, 6.3], color=BLK, lw=1.2)
     dim_h(ax, t0, t1, 7.4, "tub 5'-5\" alcove (scaled) - 60\" tub ASSUMED", BLU, fs=6.3)
-    dim_v(ax, t1 + 0.25, 0, 1.75, '21"', BLU, fs=6, off=0.15, side='right'); dim_v(ax, -0.9, 0, 7.0, 'tile to 84" (ASSUMED)', BLU, fs=6.3)
-    dim_v(ax, Wb + 0.9, 0, H1, f"{ftin(H1)} (ASSUMED)", BLU, fs=6.5, side='right')
+    ich(ax, [0, 1.75, 7.0, H1], row(ax, 0), 'v', texts={0: '21" tub rim', 1: 'tile to 84" (ASSUMED)'})
+    ich(ax, [0, 0.33, 6.66, 8.0, H1], Wb + 0.9, 'v', texts={0: '4" curb', 1: "6'-4\" glass", 2: 'tile to 8\'-0"'})
+    ich(ax, [0, U(36.5) + 0.65, t0, t1, s0, s1, Wb], row(ax, 0), texts={0: '15" to c/l WC'})
+    ich(ax, [0, Wb], row(ax, 1), texts={0: rnd(Wb) + ' bath 1 (scaled from S-03 - verify)'})
+    lvl_tag(ax, Wb + 1.9, 0, 'FIN. FLR'); ax.text(Wb + 1.6, H1, f'CLG {ftin(H1)} (ASSUMED)', fontsize=5.8, color=BLU, va='center')
+    note(ax, (t0 + 0.6, 4.3), (0.15, 5.4), 'wall tile on\ncement board (O-36)', BLU)
     # Bath 2 (second floor)
     x0, x1 = 14.5, 25.2; W2 = x1 - x0; K = ASSUME['knee']; C = ASSUME['clg_2f']
     ax = room_ax(fig, (0.02, 0.09, 0.47, 0.42), 'B3  BATH 2 (second floor) - NORTH KNEE WALL  (looking north)', W2, C)
@@ -712,7 +798,12 @@ def sheet_baths():
     toilet(ax, U(14.9)); cab(ax, U(16.9), U(19.5), 0, K - 0.2, doors=2); ax.text(U(18.2), 2.0, 'LINEN (S-03)', fontsize=6.5, ha='center', zorder=6)
     tb0, tb1 = U(20.1), U(25.0)
     ax.add_patch(Polygon([(tb0, 1.9), (tb1, 1.9), (tb1 - 0.35, 0.25), (tb0 + 0.35, 0.25)], closed=True, fc='white', ec=BLK, lw=1.0, zorder=5)); ax.text((tb0 + tb1) / 2, 1.0, 'FREESTANDING TUB (S-03)', fontsize=6.5, ha='center', zorder=6)
-    dim_v(ax, -0.9, 0, K, "4'-6\" knee wall (ASSUMED)", BLU, fs=6.5); dim_v(ax, W2 + 0.9, 0, C, "8'-0\" flat ceiling (ASSUMED)", BLU, fs=6.5, side='right')
+    ich(ax, [0, K, C], row(ax, 0), 'v', texts={0: "4'-6\" knee wall (ASSUMED)", 1: "3'-6\" rise"})
+    dim_v(ax, W2 + 0.9, 0, C, "8'-0\" flat ceiling (ASSUMED)", BLU, fs=6.5, side='right')
+    ich(ax, [0, U(14.9) + 0.65, U(16.9), U(19.5), tb0, tb1, W2], row(ax, 0), texts={0: 'c/l WC'})
+    ich(ax, [0, 1.9, K], tb1 - 0.25, 'v', texts={0: '23" tub'})
+    lvl_tag(ax, W2 + 1.7, 0, f"FIN. FLR {ftin(G['z_2f'])}", BLU)
+    note(ax, (U(18.2), K - 0.1), (U(18.2) - 1.2, K + 0.7), 'cabinet held 2" under the slope', BLU)
     dim_h(ax, 0, W2, C + 0.5, "11'-2 1/2\" (S-03, to loft wall) - clear width shown", fs=6.5)
     ax = room_ax(fig, (0.51, 0.09, 0.47, 0.42), 'B4  BATH 2 (second floor) - SOUTH WALL  (looking south: shower, door 06A, vanity)', W2, C)
     ax.add_patch(Rectangle((0, 0), W2, C, fc='white', ec=BLK, lw=1.2))
@@ -723,7 +814,12 @@ def sheet_baths():
     dw_, dh_ = DOOR['06A']; d0 = U(20.3)
     ax.add_patch(Rectangle((d0, 0), dw_, dh_, fc='white', ec=BLK, lw=1.0, zorder=5)); ax.text(d0 + dw_ / 2, 3.3, "06A\n2'-8\" x 6'-8\"\n(S-03)", fontsize=6.5, ha='center', zorder=6)
     vanity(ax, U(17.3), U(14.3) - 0.2, n=1)
-    dim_v(ax, W2 + 0.9, 0, C, "8'-0\" flat ceiling (ASSUMED)", BLU, fs=6.5, side='right'); dim_v(ax, -0.9, 0, C, 'tile full height at shower (ASSUMED)', BLU, fs=6.3)
+    dim_v(ax, W2 + 0.9, 0, C, "8'-0\" flat ceiling (ASSUMED)", BLU, fs=6.5, side='right'); ich(ax, [0, 0.33, 6.66, C], row(ax, 0), 'v', texts={0: '4" curb', 1: "6'-4\" glass", 2: 'tile to clg (ASSUMED)'})
+    ich(ax, [0, s1, d0, d0 + dw_, U(17.3), U(14.3) - 0.2, W2], row(ax, 0), cols={2: BLK})
+    ich(ax, [0, W2], row(ax, 1), texts={0: rnd(W2) + ' bath 2 (scaled from S-03 - verify)'})
+    ich(ax, [0, 2.83, 3.6, 6.2, C], W2 - 0.25, 'v', texts={0: '34"', 1: '9"', 2: '31" mirror'})
+    lvl_tag(ax, W2 + 1.7, 0, f"FIN. FLR {ftin(G['z_2f'])}", BLU)
+    note(ax, (d0 + dw_ / 2, dh_), (d0 + dw_ / 2 - 0.4, 7.5), "head 6'-8\" (S-03)", BLK)
     return ('A-09_interior_bathrooms', fig)
 
 # ---------------------------------------------------------------- section
@@ -755,7 +851,7 @@ def sheet_section():
     icf(ax, xs1 - T, G['z_bfdn'], ASSUME['common_top'])
     icf(ax, xe, G['tof_walkout'], G['z_tob'], assumed=True)
     hatch_rect(ax, xe - 0.05, -10, T + 0.1, DOOR['E04'][1], fc='white', z=7)                 # E04 opening in the cut
-    ax.text(xe + T + 0.4, -6.7, "E04 10'-0\" x 6'-8\"\nfolding door (S-03)", fontsize=6.3, va='center', zorder=20)
+    ax.text(xe + T + 3.6, -6.7, "E04 10'-0\" x 6'-8\"\nfolding door (S-03)", fontsize=6.3, va='center', zorder=20)
     # separation wall 2x6 to roof
     hatch_rect(ax, xs0, 0, G['t_sep'], zroof - 0.45, fc='#e9d9b6', z=5)
     # slabs
@@ -792,16 +888,43 @@ def sheet_section():
     for (x, z, s, c) in (((T + xs0) / 2, 1.0, "GARAGE\nT/slab -5'-0\"", BLK), ((T + xs0) / 2, z2 + 3.6, 'SUITE OVER GARAGE', BLK),
                          ((xs1 + xe) / 2 - 8, -6.0, "WALKOUT BASEMENT\nT/slab -10'-0\"", BLK), ((xs1 + xe) / 2 - 2, 5.0, 'FIRST FLOOR  (bedroom / kitchen)\nvaulted over great room', BLK)):
         ax.text(x, z, s, fontsize=8, weight='bold', ha='center', va='center', color=c, zorder=20)
-    ax.text(xs0 - 0.4, 3.2, '2x6 separation wall to roof (S-02)\n1/2" GWB each side (S-00)', fontsize=6.3, ha='right', zorder=20)
     ax.text(xs1 - T - 0.4, -7.6, "garage/basement wall:\n8\" core ICF, -10'-10\" to 0'-0\"\n(ASSUMED, A-02)", fontsize=6.3, color=BLU, ha='right', va='center', zorder=20)
     ax.text(T + 0.8, G['tof_garage'] - 1.3, f"T/FTG {ftin(G['tof_garage'])} (ASSUMED)", fontsize=6.3, color=BLU, zorder=20)
     ax.text(xe - 0.8, G['tof_walkout'] - 1.3, f"T/FTG {ftin(G['tof_walkout'])} (ASSUMED)", fontsize=6.3, color=BLU, ha='right', zorder=20)
-    dim_v(ax, xs1 + 3.0, -10, 0, "10'-0\" floor to floor (S-04)", fs=6.5)
-    dim_v(ax, T + 3.0, -5, z2, f"{ftin(z2 + 5)} garage slab to 2nd floor (ASSUMED)", BLU, fs=6.5)
-    dim_v(ax, T + 6.5, z2, zcl_s, "8'-0\" (ASSUMED)", BLU, fs=6.5)
-    dim_h(ax, T, xs0, -13.2, "24'-1\" (S-03)", off=0.3); dim_h(ax, xs1, xe, -15.6, "36'-1\" (S-03)", off=0.3)
+    dim_v(ax, xs1 + 3.0, -10, 0, "10'-0\" floor to floor (S-04)", fs=6.5, tick=0.3)
+    dim_v(ax, T + 3.0, -5, z2, f"{ftin(z2 + 5)} garage slab to 2nd floor (ASSUMED)", BLU, fs=6.5, tick=0.3)
+    dim_v(ax, T + 6.5, z2, zcl_s, "8'-0\" (ASSUMED)", BLU, fs=6.5, tick=0.3)
+    chain(ax, [(0, T, '13 1/4"', BLK), (T, xs0, "24'-1\" clear (S-03)", BLK), (xs0, xs1, '6 3/4"', BLK), (xs1, xl, rnd(xl - xs1) + ' to LVL line (ASSUMED)', BLU),
+               (xl, xe, rnd(xe - xl), BLU), (xe, L, '13 1/4"', BLK)], -17.6, fs=6.2)
+    chain(ax, [(xs1, xe, "36'-1\" clear (S-03)", BLK)], -19.6, fs=6.2)
+    chain(ax, [(0, L, f"{ftin(L)} out-to-out", BLK)], -21.6, fs=6.8)
+    # storey strings, west side
+    xv = -5.0
+    chain(ax, [(G['tof_garage'] - G['ftg_d'], G['tof_garage'], '7" ftg', BLK), (G['tof_garage'], -5.0, rnd(-5 - G['tof_garage']) + ' (ASSUMED)', BLU), (-5.0, 0.0, None, BLK),
+               (0.0, z2, rnd(z2) + ' (ASSUMED)', BLU), (z2, G['z_tob'], rnd(G['z_tob'] - z2), BLU), (G['z_tob'], zroof, rnd(zroof - G['z_tob']) + ' roof at cut', BLU)], xv, orient='v', fs=6.0)
+    chain(ax, [(-5.0, 0.0, None, BLK), (0.0, G['z_tob'], "13'-8\" (S-04)", BLK), (G['z_tob'], G['z_ridge'], rnd(G['z_ridge'] - G['z_tob']) + ' (ASSUMED)', BLU)], xv - 2.8, orient='v', fs=6.0)
+    chain(ax, [(-5.0, G['z_ridge'], rnd(G['z_ridge'] + 5) + ' garage grade to ridge (ASSUMED)', BLU)], xv - 5.6, orient='v', fs=6.0)
+    # east side
+    xr = L + 4.2
+    chain(ax, [(G['tof_walkout'] - G['ftg_d'], G['tof_walkout'], '7" ftg', BLK), (G['tof_walkout'], -10.0, rnd(-10 - G['tof_walkout']) + ' (ASSUMED)', BLU), (-10.0, -10 + DOOR['E04'][1], "6'-8\" E04", BLK),
+               (-10 + DOOR['E04'][1], 0.0, rnd(10 - DOOR['E04'][1]), BLK), (0.0, G['z_tob'], "13'-8\"", BLK)], xr - 1.4, orient='v', fs=6.0)
+    # clear heights inside
+    cb = 10 - 0.94 - sub; cg = 5 + z2 - sub - tji - 0.06
+    dim_v(ax, xs1 + 17.0, -10, -10 + cb, f"{rnd(cb)} clear to joists", fs=6.2, tick=0.3)
+    dim_v(ax, T + 19.0, -5, -5 + cg, f"{rnd(cg)} clear (ASSUMED)", BLU, fs=6.2, tick=0.3)
+    dim_v(ax, xe - 3.0, 0, zsc, f"{rnd(zsc)} to ceiling at cut (ASSUMED)", BLU, fs=6.2, tick=0.3)
+    # assembly keynotes
+    note(ax, (L * 0.30, zroof - 0.2), (L * 0.30 - 6, zroof + 5.6), 'ROOF: arch. shingles / underlayment / 5/8" ZIP (S-05)\ntrusses @ 24" o.c., R-49 at ceiling; 6:12 (ASSUMED)')
+    note(ax, (xe + T / 2, 6.0), (L + 5.0, 9.4), 'ICF WALL 13 1/4" (S-05):\n2 5/8" EPS / 8" core\n/ 2 5/8" EPS; GWB in,\nsiding out', fs=5.6)
+    note(ax, (xs1 + 14.0, -10 - G['slab_t'] / 2), (xs1 + 11.0, -12.9), 'SLAB: 5" conc. w/ radiant tube + WWM / 2" rigid / 6 mil VB / 6" stone (S-02, S-05)')
+    note(ax, (T + 16.0, -5 - G['slab_t'] / 2), (T + 3.0, -11.6), 'GARAGE SLAB: 5" conc. / 2 layers 2" rigid / 6" stone (ASSUMED, A-07)', BLU)
+    note(ax, (xs1 + 8.0, -0.5), (xs1 + 4.6, 2.0), 'FLOOR: 3/4" T&G on joists @ 16" o.c. (S-02)')
+    note(ax, (xs0 + G['t_sep'] / 2, 11.5), (xs0 + 2.2, 12.3), '2x6 separation wall to roof (S-02), 1/2" GWB each side (S-00)')
+    note(ax, (xe + T / 2 - G['ftg_w'] / 2 + 0.2, G['tof_walkout'] - 0.3), (xe - 9.5, G['tof_walkout'] - 2.6), 'FTG 21" x 7", (2) #4 cont. (S-02); 4" perf. drain in 12" stone (S-05)')
+    scalebar(ax, L + 22, -19.5, marks=(0, 4, 8, 16), h=0.5, fs=6)
+    title_bubble(ax, -12.5, -20.6, 'A', 'BUILDING SECTION A-A', r=1.5, fs=9)
     datums(ax, L + 18, L + 23)
-    ax.set_xlim(-16, L + 50); ax.set_ylim(-17.5, 27)
+    ax.set_xlim(-16, L + 50); ax.set_ylim(-23.5, 28)
     # --- transverse profiles
     def profile(rect, title, garage):
         a = fig.add_axes(rect); a.set_aspect('equal'); a.axis('off')
@@ -839,8 +962,14 @@ def sheet_section():
         dim_h(a, -oe, 0, G['z_eave'] + 1.4, "1'-6\"", BLU, fs=6); dim_h(a, D, D + oe, G['z_eave'] + 1.4, "1'-6\"", BLU, fs=6)
         a.plot([-6, D + 6], [G['z_tob']] * 2, color=BLK, lw=0.5, ls=(0, (8, 3, 2, 3))); a.text(D + 6.3, G['z_tob'], "T/Blocks 13'-8\"", fontsize=6.3, va='center')
         a.plot([-6, D + 6], [G['z_ridge']] * 2, color=BLU, lw=0.5, ls=(0, (8, 3, 2, 3))); a.text(D + 6.3, G['z_ridge'], f"ridge {ftin(G['z_ridge'])} (ASSUMED)", fontsize=6.3, va='center', color=BLU)
-        a.set_xlim(-18, D + 30); a.set_ylim(-17, 27.5)
-        a.text(-17, 26.5, title, fontsize=8.5, weight='bold', va='top')
+        zlo = -5.0 if garage else -10.0
+        chain(a, [(0, T, '13 1/4"', BLK), (T, D - T, "36'-0\" clear (S-03)", BLK), (D - T, D, '13 1/4"', BLK)], -17.8, fs=5.8, tick=0.4, char=0.5)
+        chain(a, [(0, D, f"{ftin(D)} out-to-out", BLK)], -20.2, fs=6.2, tick=0.4, char=0.5)
+        chain(a, [(zlo, 0.0, None, BLK), (0.0, G['z_tob'], None, BLK), (G['z_tob'], G['z_ridge'], rnd(G['z_ridge'] - G['z_tob']) + ' (ASSUMED)', BLU)], -11.5, orient='v', fs=5.8, tick=0.4, char=0.5)
+        chain(a, [(0, D / 2, rnd(D / 2) + ' to ridge', BLU), (D / 2, D, rnd(D / 2), BLU)], G['z_ridge'] + 1.6, fs=5.8, tick=0.4, char=0.5)
+        scalebar(a, D + 10, -20.4, marks=(0, 4, 8, 16), h=0.6, fs=5.5)
+        a.set_xlim(-18, D + 30); a.set_ylim(-23, 31.5)
+        a.text(-17, 31.0, title, fontsize=8.5, weight='bold', va='top')
     profile((0.02, 0.075, 0.47, 0.37), 'PROFILE 1 - N-S through garage + suite (looking east)', True)
     profile((0.51, 0.075, 0.47, 0.37), 'PROFILE 2 - N-S through great room + walkout basement (looking east)', False)
     return ('A-10_section_A-A', fig)
