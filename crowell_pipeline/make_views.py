@@ -43,20 +43,103 @@ TICK = 0.5
 
 def dim_h(ax, x0, x1, y, text, c=BLK, off=0.35, fs=7.5, tick=None):
     tick = tick or TICK; sl = tick * 0.56
-    ax.plot([x0, x1], [y, y], color=c, lw=0.7)
+    ax.plot([x0, x1], [y, y], color=c, lw=0.7, zorder=30)
     for x in (x0, x1):
-        ax.plot([x, x], [y - tick, y + tick], color=c, lw=0.7)
-        ax.plot([x - sl, x + sl], [y - sl, y + sl], color=c, lw=1.0)
-    ax.text((x0 + x1) / 2, y + off, text, ha='center', va='bottom', fontsize=fs, color=c)
+        ax.plot([x, x], [y - tick, y + tick], color=c, lw=0.7, zorder=30)
+        ax.plot([x - sl, x + sl], [y - sl, y + sl], color=c, lw=1.0, zorder=30)
+    ax.text((x0 + x1) / 2, y + off, text, ha='center', va='bottom', fontsize=fs, color=c, zorder=31)
 
 def dim_v(ax, x, y0, y1, text, c=BLK, off=0.35, fs=7.5, tick=None, side='left'):
     tick = tick or TICK; sl = tick * 0.56
-    ax.plot([x, x], [y0, y1], color=c, lw=0.7)
+    ax.plot([x, x], [y0, y1], color=c, lw=0.7, zorder=30)
     for y in (y0, y1):
-        ax.plot([x - tick, x + tick], [y, y], color=c, lw=0.7)
-        ax.plot([x - sl, x + sl], [y - sl, y + sl], color=c, lw=1.0)
+        ax.plot([x - tick, x + tick], [y, y], color=c, lw=0.7, zorder=30)
+        ax.plot([x - sl, x + sl], [y - sl, y + sl], color=c, lw=1.0, zorder=30)
     ax.text(x - off if side == 'left' else x + off, (y0 + y1) / 2, text, ha='right' if side == 'left' else 'left',
-            va='center', rotation=90, fontsize=fs, color=c)
+            va='center', rotation=90, fontsize=fs, color=c, zorder=31)
+
+WB = dict(fc='white', ec='none', pad=0.5)
+
+def rnd(v):
+    """feet-inches text to the nearest 1/4 in"""
+    return ftin(round(v * 48) / 48.0)
+
+def chain(ax, segs, pos, orient='h', fs=5.6, tick=0.3, label=None, char=0.36):
+    """running dimension string.  segs = [(a, b, text or None, colour)], end to end.
+    Text that does not fit its segment drops to the other side of the line."""
+    sl = tick * 0.56; k = 0
+    for a, b, text, c in segs:
+        text = text or rnd(b - a)
+        if orient == 'h': ax.plot([a, b], [pos, pos], color=c, lw=0.6, zorder=30)
+        else: ax.plot([pos, pos], [a, b], color=c, lw=0.6, zorder=30)
+        fits = (b - a) >= len(text) * char * fs / 5.6
+        if not fits: k += 1
+        o = 0.28 if fits else -(0.3 + 0.75 * ((k + 1) % 2))
+        if orient == 'h':
+            ax.text((a + b) / 2, pos + o, text, ha='center', va='bottom' if fits else 'top', fontsize=fs, color=c, zorder=41, bbox=WB)
+        else:
+            ax.text(pos - o, (a + b) / 2, text, ha='right' if fits else 'left', va='center', rotation=90, fontsize=fs, color=c, zorder=41, bbox=WB)
+    for e in sorted({s[0] for s in segs} | {s[1] for s in segs}):
+        if orient == 'h':
+            ax.plot([e, e], [pos - tick, pos + tick], color=BLK, lw=0.6, zorder=30); ax.plot([e - sl, e + sl], [pos - sl, pos + sl], color=BLK, lw=0.9, zorder=30)
+        else:
+            ax.plot([pos - tick, pos + tick], [e, e], color=BLK, lw=0.6, zorder=30); ax.plot([pos - sl, pos + sl], [e - sl, e + sl], color=BLK, lw=0.9, zorder=30)
+    if label:
+        a0 = min(s[0] for s in segs)
+        if orient == 'h': ax.text(a0 - 0.8, pos, label, ha='right', va='center', fontsize=fs, color=BLK, zorder=41, bbox=WB)
+        else: ax.text(pos, a0 - 0.8, label, ha='center', va='top', rotation=90, fontsize=fs, color=BLK, zorder=41, bbox=WB)
+
+BANDS = (('LOWER LEVEL', lambda z: z < 0), ('FIRST FLOOR', lambda z: 0 <= z < 9), ('SECOND FLOOR', lambda z: z >= 9))
+
+def opening_segs(face, band, start, end, coord=None):
+    """gap / opening / gap ... along a face between start and end.
+    Opening widths are schedule sizes (black); the spaces between are scaled (blue)."""
+    coord = coord or (lambda c: c)
+    ops = sorted((coord(o[3]) - o[5] / 2, coord(o[3]) + o[5] / 2) for o in OPEN if o[2] == face and band(o[4]))
+    ops = [o for o in ops if o[0] >= start - 0.01 and o[1] <= end + 0.01]
+    if not ops: return []
+    segs, x = [], start
+    for a, b in ops:
+        if a - x > 0.02: segs.append((x, a, None, BLU))
+        segs.append((a, b, None, BLK)); x = b
+    if end - x > 0.02: segs.append((x, end, None, BLU))
+    return segs
+
+def dimension_elev(ax, face, width, xv, z0=-18.4, low=-10.0):
+    """opening chains under the elevation, storey-height strings at xv, sill and head heights"""
+    z = z0
+    for name, band in BANDS:
+        segs = opening_segs(face, band, 0, width, lambda c: proj(face, c))
+        if not segs: continue
+        chain(ax, segs, z, label=name); z -= 2.3
+        lo = min((o for o in OPEN if o[2] == face and band(o[4])), key=lambda o: proj(face, o[3]))
+        if lo[1] == 'win':
+            ref = max(l for l in (-10.0, -5.0, 0.0, G['z_2f']) if l <= lo[4] + 1e-6)
+            u = proj(face, lo[3]) - lo[5] / 2 - 0.55
+            chain(ax, [(ref, lo[4], None, BLK), (lo[4], lo[4] + lo[6], None, BLK)], u, orient='v', fs=5.2, tick=0.2)
+    z -= 0.9
+    chain(ax, [(0, width, f"{ftin(width)} out-to-out", BLK)], z, fs=6.5)
+    ax.text(0, z - 3.0, "Opening widths: S-03 schedules (black).  Spaces between openings: scaled from S-04 linework (blue, verify).", ha='left', va='top', fontsize=5.8, color=BLU, zorder=41)
+    # storey heights
+    zr = G['z_ridge']
+    chain(ax, [(low, -5.0, None, BLK), (-5.0, 0.0, None, BLK), (0.0, G['z_tob'], None, BLK), (G['z_tob'], zr, rnd(zr - G['z_tob']) + ' (ASSUMED)', BLU)] if low < -5 else
+              [(-5.0, 0.0, None, BLK), (0.0, G['z_tob'], None, BLK), (G['z_tob'], zr, rnd(zr - G['z_tob']) + ' (ASSUMED)', BLU)], xv, orient='v', fs=6.2)
+    chain(ax, [(0.0, G['z_2f'], rnd(G['z_2f']) + ' (ASSUMED)', BLU), (G['z_2f'], G['z_clg2'], "8'-0\" clg (ASSUMED)", BLU)], xv - 2.6, orient='v', fs=6.2)
+    chain(ax, [(low, zr, f"{rnd(zr - low)} {'walkout' if low < -5 else 'garage'} grade to ridge (ASSUMED)", BLU)], xv - 5.2, orient='v', fs=6.2)
+    for lv in (low, -5.0, 0.0, G['z_2f'], G['z_tob'], G['z_clg2'], zr):
+        ax.plot([xv - 5.8, xv + 0.6], [lv, lv], color=GRY, lw=0.3, zorder=29)
+    sizes = sorted({(o[0], o[5], o[6]) for o in OPEN if o[2] == face})
+    ax.text(0, z - 1.5, 'UNIT SIZES (w x h, S-03):  ' + '   '.join(f"{m} {rnd(w_)} x {rnd(h_)}" for m, w_, h_ in sizes), ha='left', va='top', fontsize=5.8, color=BLK, zorder=41)
+
+def dimension_plan(ax, band, sides, x0=0.0):
+    """opening chains around a plan.  sides = {face: offset from the wall face}"""
+    for face, off in sides.items():
+        if face in 'SN':
+            segs = opening_segs(face, band, x0, L)
+            if segs: chain(ax, segs, -off if face == 'S' else D + off)
+        else:
+            segs = opening_segs(face, band, 0, D)
+            if segs: chain(ax, segs, -off if face == 'W' else L + off, orient='v')
 
 def level(ax, x0, x1, z, name, c=BLK, fs=7.5):
     ax.plot([x0, x1], [z, z], color=c, lw=0.6, ls=(0, (8, 3, 2, 3)))
@@ -207,16 +290,16 @@ def plan_sheet(pdf_page, key, reg, title, num):
     ax = ax_full(fig)
     clip, ox, oy = reg[key][:3]
     ext = plan_underlay(ax, pdf_page, clip, ox, oy)
-    ax.set_xlim(ext[0] - 16, ext[1] + 16); ax.set_ylim(ext[2] - 6, ext[3] + 8)
+    ax.set_xlim(ext[0] - 22, ext[1] + 16); ax.set_ylim(ext[2] - 6, ext[3] + 8)
     cx, cy = L / 2, D / 2
     if key == 'basement': cx = G['x_sep0'] + 19
-    ax.set_ylim(min(ext[2], -22) - 1, D + 19)
+    ax.set_ylim(min(ext[2], -22) - 3, D + 24)
     elev_arrow(ax, 12.5 if key != 'basement' else cx, -11, 'N', 'SOUTH', ('1', 'A-04'))
-    elev_arrow(ax, ext[0] - 9 if key != 'basement' else G['x_sep0'] - 9, cy, 'E', 'WEST', ('2', 'A-05'))
-    elev_arrow(ax, cx, D + 14, 'S', 'NORTH', ('3', 'A-06'))
+    elev_arrow(ax, ext[0] - 14 if key != 'basement' else G['x_sep0'] - 9, cy, 'E', 'WEST', ('2', 'A-05'))
+    elev_arrow(ax, cx, D + 18.5, 'S', 'NORTH', ('3', 'A-06'))
     elev_arrow(ax, ext[1] + 9, cy, 'W', 'EAST', ('4', 'A-07'))
-    xa0 = -5 if key != 'basement' else G['x_sep0'] - 8
-    section_line(ax, xa0, L + (16 if key == 'basement' else 5))
+    xa0 = -13 if key != 'basement' else G['x_sep0'] - 8
+    section_line(ax, xa0, L + (16 if key == 'basement' else 11.5))
     return fig, ax
 
 def sheet_plans(pdf):
@@ -235,12 +318,17 @@ def sheet_plans(pdf):
     ax.text(x0 + 3, 21.5, "BASEMENT  T/SLAB -10'-0\"\n5\" radiant slab (S-02)", fontsize=7.5, color=BLK, bbox=dict(fc='white', ec='none', alpha=0.85))
     ax.text(x0 - T - 1.0, D / 2 + 6, "Garage/basement wall: 8\" core ICF, T/FTG -10'-10\" to 0'-0\" (ASSUMED, A-02)", fontsize=7, color=BLU, rotation=90, ha='right', va='center', bbox=dict(fc='white', ec=BLU, lw=0.5))
     ax.text(L + 1.5, -4.5, f"E wall T/FTG {ftin(G['tof_walkout'])} (ASSUMED 48\" frost cover at walkout)", fontsize=7, color=BLU, rotation=0, bbox=dict(fc='white', ec=BLU, lw=0.5))
-    ax.text(L - G['n_low'] - G['n_mid'], D + 9.8, f"N wall footing steps (ASSUMED): east {ftin(G['n_low'])} @ {ftin(G['tof_walkout'])}, next {ftin(G['n_mid'])} @ {ftin(G['tof_mid'])}, then -10'-10\"",
+    ax.text(L - G['n_low'] - G['n_mid'], D + 10.6, f"N wall footing steps (ASSUMED): east {ftin(G['n_low'])} @ {ftin(G['tof_walkout'])}, next {ftin(G['n_mid'])} @ {ftin(G['tof_mid'])}, then -10'-10\"",
             fontsize=7, color=BLU, ha='center', bbox=dict(fc='white', ec=BLU, lw=0.5))
     for d_, tof in ((G['n_low'], None), (G['n_low'] + G['n_mid'], None)):
         ax.plot([L - d_, L - d_], [D - 2.2, D + 1.2], color=BLU, lw=1.6); ax.text(L - d_, D + 1.4, 'STEP', color=BLU, fontsize=6.5, ha='center')
     for d_ in (G['s_low'], G['s_low'] + G['s_mid']):
         ax.plot([L - d_, L - d_], [-1.2, 2.2], color=BLU, lw=1.6); ax.text(L - d_, -1.9, 'STEP', color=BLU, fontsize=6.5, ha='center')
+    lowb = lambda z: z < -5
+    dimension_plan(ax, lowb, {'N': 4.6, 'E': 4.8}, x0=G['x_sep1'] - T)
+    chain(ax, [(G['x_sep1'] - T, G['x_sep1'], '8" core ICF', BLU), (G['x_sep1'], G['x_e_in'], "36'-1\" clear (S-03)", BLK), (G['x_e_in'], L, '13 1/4"', BLK)], D + 7.2, fs=6.5)
+    chain(ax, [(0, T, '13 1/4"', BLK), (T, D - T, "36'-0\" clear (S-03)", BLK), (D - T, D, '13 1/4"', BLK)], L + 19.6, orient='v', fs=6.5)
+    chain(ax, [(0, D, f"{ftin(D)} out-to-out", BLK)], L + 22.2, orient='v', fs=6.5)
     figs.append(('A-01_basement_plan', fig))
     # ---- first floor
     fig, ax = plan_sheet(page, 'first', reg, "FIRST FLOOR PLAN - ANNOTATED   (0'-0\"; garage slab -5'-0\")", 'A-02')
@@ -251,10 +339,15 @@ def sheet_plans(pdf):
     ax.text(51.0, 24.0, 'GREAT ROOM', fontsize=8, weight='bold', color='#b01515', ha='center')
     ax.text(57.0, 3.3, 'KITCHEN', fontsize=8, weight='bold', color='#b01515', ha='center', bbox=dict(fc='white', ec='none', alpha=0.8))
     ax.text(43.6, 23.0, 'BATH 1', fontsize=7.5, weight='bold', color='#b01515', ha='center', bbox=dict(fc='white', ec='none', alpha=0.8))
-    dim_h(ax, T, G['x_sep0'], D + 4.2, "24'-1\"", off=0.3); dim_h(ax, G['x_sep1'], G['x_e_in'], D + 4.2, "36'-1\"", off=0.3)
-    dim_h(ax, 0, L, D + 7.0, f"{ftin(L)} out-to-out (24'-1\" + 36'-1\" + 6 3/4\" + 2 x 13 1/4\" ICF)", off=0.3)
-    dim_v(ax, -3.2, T, D - T, "36'-0\"", off=0.4)
-    dim_h(ax, G['x_sep0'], L, -20.5, "37'-9\" x 12'-0\" SOUTH DECK (S-03)", off=0.3)
+    first = lambda z: -5 <= z < 9
+    dimension_plan(ax, first, {'N': 5.2, 'S': 4.4, 'W': 4.6, 'E': 4.8})
+    chain(ax, [(0, T, '13 1/4"', BLK), (T, G['x_sep0'], "24'-1\" clear", BLK), (G['x_sep0'], G['x_sep1'], '6 3/4"', BLK), (G['x_sep1'], G['x_e_in'], "36'-1\" clear", BLK), (G['x_e_in'], L, '13 1/4"', BLK)], D + 8.0, fs=6.5)
+    chain(ax, [(0, L, f"{ftin(L)} out-to-out", BLK)], D + 10.6, fs=7)
+    chain(ax, [(0, T, '13 1/4"', BLK), (T, D - T, "36'-0\" clear", BLK), (D - T, D, '13 1/4"', BLK)], -7.4, orient='v', fs=6.5)
+    chain(ax, [(0, D, f"{ftin(D)} out-to-out", BLK)], -10.0, orient='v', fs=7)
+    chain(ax, [(-G['deck_d'], 0, "12'-0\" deck", BLK)], L + 4.8, orient='v', fs=6.5)
+    ax.text(L + 18, -14.5, "Opening widths: S-03 schedules (black).\nSpaces between openings: scaled from\nS-04 linework (blue, verify).", ha='right', va='top', fontsize=5.8, color=BLU, zorder=41)
+    dim_h(ax, G['x_sep0'], L, -20.5, "37'-9\" SOUTH DECK (S-03)", off=0.3)
     ax.text(12.5, 14.5, "GARAGE  T/SLAB -5'-0\"", fontsize=7.5, ha='center', bbox=dict(fc='white', ec='none', alpha=0.85))
     ax.text(12.5, 12.6, f"Suite above: FF {ftin(G['z_2f'])} (ASSUMED)", fontsize=7.5, ha='center', color=BLU, bbox=dict(fc='white', ec='none', alpha=0.85))
     ax.text(G['x_sep1'] + ASSUME['lvl_from_sep'], D + 1.6, "LVL line 20'-1\" from garage wall (ASSUMED position, A-16)", fontsize=6.8, color=BLU, ha='center')
@@ -273,8 +366,13 @@ def sheet_plans(pdf):
     ax.text(T + 0.6, T + run8 + 0.3, f"clg reaches 8'-0\" {ftin(run8)} in from ICF (ASSUMED 6:12)", fontsize=6.5, color=BLU)
     ax.text(T + 0.6, T + 0.35, "4'-6\" knee wall = ICF to T/Blocks + 2x8 sleeper (ASSUMED)", fontsize=6.5, color=BLU)
     ax.text(54.5, 16, 'OPEN TO BELOW\n(vaulted great room,\nscissor trusses - ASSUMED 3:12 clg)', fontsize=7.5, color=BLU, ha='center')
-    ax.text(G['xgc'], D + 5.2, f"NORTH CROSS GABLE over loft: 8:12 (ASSUMED), ridge level with main ridge {ftin(G['z_ridge'])}", fontsize=7, color=BLU, ha='center', bbox=dict(fc='white', ec=BLU, lw=0.5))
+    ax.text(G['xgc'], D + 14.0, f"NORTH CROSS GABLE over loft: 8:12 (ASSUMED), ridge level with main ridge {ftin(G['z_ridge'])}", fontsize=7, color=BLU, ha='center', bbox=dict(fc='white', ec=BLU, lw=0.5))
     dim_h(ax, T, G['x_sep1'], -4.2, "24'-7 3/4\" (S-03) = 24'-1\" + 6 3/4\" wall", off=0.3)
+    dimension_plan(ax, lambda z: z >= 9, {'N': 8.6, 'W': 6.4})
+    chain(ax, [(T, D - T, "36'-0\" clear (S-03)", BLK)], -9.4, orient='v', fs=6.5)
+    lx0 = G['xgc'] - G['ghw']
+    chain(ax, [(lx0, lx0 + PLANS['loft'][0], "21'-5 1/4\" loft (S-03)", BLK)], D + 11.2, fs=6.5)
+    chain(ax, [(T, T + run8, rnd(run8) + ' (ASSUMED)', BLU), (T + run8, D - T - run8, rnd(D - 2 * T - 2 * run8) + " flat clg at 8'-0\" (ASSUMED)", BLU), (D - T - run8, D - T, rnd(run8), BLU)], G['x_sep1'] + 2.2, orient='v', fs=6.2)
     figs.append(('A-03_second_floor_plan', fig))
     return figs
 
@@ -325,10 +423,11 @@ def elev_south():
     footing(ax, xa, xb, G['tof_mid'], note=ftin(G['tof_mid'])); footing(ax, xb, L, G['tof_walkout'], note=f"{ftin(G['tof_walkout'])} (ASSUMED)")
     datums(ax, L + 14, L + 19)
     dim_h(ax, -orr, 0, G['z_ridge'] + 1.3, "1'-6\" (ASSUMED)", BLU, fs=6.5); dim_h(ax, 0, L, G['z_ridge'] + 1.3, f"{ftin(L)}  (24'-1\" + 36'-1\" clear + walls, S-03)")
-    dim_h(ax, G['x_sep0'], L, -18.0, "37'-9\" deck (S-03)", off=0.3)
+    dimension_elev(ax, 'S', L, -6.0)
+    dim_h(ax, G['x_sep0'], L, 10.4, "37'-9\" deck (S-03)", off=0.25, fs=6.5, tick=0.3)
     ax.text(L / 2, (G['z_eave'] + G['z_ridge']) / 2, '6:12 MAIN ROOF (ASSUMED) - architectural shingles on 5/8" ZIP', color=BLU, fontsize=8, ha='center', va='center', zorder=6, bbox=dict(fc='white', ec=BLU, lw=0.5))
     ax.text(13.25, -5.6, "E02 12'-0\" x 10'-0\"", fontsize=6.5, ha='center', va='top', zorder=12)
-    ax.set_xlim(-14, L + 44); ax.set_ylim(-20, 29)
+    ax.set_xlim(-18, L + 44); ax.set_ylim(-30, 30)
     whitebox(ax)
     return ('A-04_south_elevation', fig)
 
@@ -384,8 +483,9 @@ def elev_east():
     dim_h(ax, -G['oh_eave'], 0, G['z_eave'] + 1.6, "1'-6\"", BLU, fs=6.5); ax.text(-G['oh_eave'] - 0.3, G['z_eave'] + 1.0, '(ASSUMED)', color=BLU, fontsize=6, ha='right')
     ax.text(uc1 + 0.6, G['chase_top'] - 1, f"fireplace chase {ftin(G['chase_proj'])} proj.,\ntop {ftin(G['chase_top'])}, flue cap {ftin(G['flue_top'])}\n(ASSUMED, A-12)", color=BLU, fontsize=6.5, va='top', zorder=15)
     ax.text(D * 0.80, G['z_gridge'] + 0.5, 'north cross gable beyond, 8:12 (ASSUMED)', color=BLU, fontsize=6.5, ha='center')
-    dim_h(ax, -dd, 0, -11.5 - 6, "12'-0\" deck (S-03)", off=0.3)
-    ax.set_xlim(-30, D + 48); ax.set_ylim(-20, 29)
+    dimension_elev(ax, 'E', D, -22.0)
+    dim_h(ax, -dd, 0, 5.2, "12'-0\" deck (S-03)", off=0.25, fs=6.5, tick=0.3)
+    ax.set_xlim(-32, D + 48); ax.set_ylim(-30, 30)
     whitebox(ax)
     return ('A-07_east_elevation', fig)
 
@@ -402,12 +502,13 @@ def elev_west():
     yN = D - T; wd = WIN['D'][0]
     u0 = proj('W', yN); u1 = proj('W', yN - ft(6, 4)); cs = [proj('W', yN - (ft(6, 4) + wd / 2 + 8 * k)) for k in range(3)]
     dim_h(ax, u0, u1, 4.6, "6'-4\"", fs=6.5); dim_h(ax, cs[0], cs[1], 4.6, "8'-0\"", fs=6.5); dim_h(ax, cs[1], cs[2], 4.6, "8'-0\"", fs=6.5)
-    ax.text(D / 2, G['z_2f'] + 3.0 - 0.5, "suite windows: sill 3'-0\" above assumed 2nd floor; 1'-4\" between pairs (S-03)", fontsize=6.5, color=BLU, ha='center', va='top', zorder=8)
-    ax.text(D / 2, G['z_tob'] + 0.25, 'frame gable above Top of Blocks: 2x6 @ 16" o.c. (ASSUMED, A-09)', fontsize=6.5, color=BLU, ha='center', zorder=8)
+    ax.text(13.2, G['z_2f'] + 1.2, "suite windows: sill 3'-0\" above assumed 2nd floor; 1'-4\" between pairs (S-03)", fontsize=6.5, color=BLU, ha='left', va='top', zorder=8)
+    ax.text(13.2, G['z_2f'] + 2.2, 'frame gable above Top of Blocks: 2x6 @ 16" o.c. (ASSUMED, A-09)', fontsize=6.5, color=BLU, ha='left', va='top', zorder=8)
     # deck beyond (south = right)
     ax.add_patch(Rectangle((D, -0.95), dd, 0.95, fc='white', ec=BLK, lw=0.8, zorder=1.4)); ax.plot([D, D + dd], [3, 3], color=BLK, lw=0.8, zorder=1.4)
     ax.text(D + dd / 2, 3.4, 'deck beyond', fontsize=6.3, ha='center')
-    ax.set_xlim(-26, D + 52); ax.set_ylim(-20, 29)
+    dimension_elev(ax, 'W', D, -6.0, low=-5.0)
+    ax.set_xlim(-26, D + 52); ax.set_ylim(-30, 30)
     whitebox(ax)
     return ('A-05_west_elevation', fig)
 
@@ -445,9 +546,10 @@ def elev_north():
     ax.text(ug, G['z_gridge'] + 1.0, '8:12 NORTH CROSS GABLE (ASSUMED) - ridge level with main ridge', color=BLU, fontsize=7.5, ha='center', zorder=20)
     ax.text(L * 0.80, (G['z_eave'] + G['z_ridge']) / 2, '6:12 MAIN ROOF (ASSUMED)', color=BLU, fontsize=8, ha='center', va='center', zorder=6, bbox=dict(fc='white', ec=BLU, lw=0.5))
     dim_h(ax, ug - hw, ug + hw, G['z_ridge'] + 3.0, "21'-5 1/4\" loft gable (S-03)")
-    dim_h(ax, 0, L, -18.3, f"{ftin(L)} out-to-out", off=0.3)
+    dimension_elev(ax, 'N', L, -6.0)
+    chain(ax, [(c0, c1, "6'-0\" chase (ASSUMED)", BLU)], G['chase_top'] - 2.0, fs=5.8)
     ax.text(3, -11.2, 'walkout grade -10\'-0"', fontsize=6.3, zorder=20); ax.text(L - 14, -6.2, "grade -5'-0\"", fontsize=6.3, zorder=20)
-    ax.set_xlim(-14, L + 44); ax.set_ylim(-20, 30)
+    ax.set_xlim(-18, L + 44); ax.set_ylim(-30, 31)
     whitebox(ax)
     return ('A-06_north_elevation', fig)
 
